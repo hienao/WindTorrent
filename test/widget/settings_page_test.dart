@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
+import 'package:windwalker/features/monetization/domain/monetization_models.dart';
 import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
 
@@ -161,6 +163,56 @@ void main() {
       await tester.pump();
 
       expect(gateway.purchaseCalls, 1);
+    });
+
+    testWidgets('canceling Play purchase re-enables remove ads row', (
+      tester,
+    ) async {
+      final gateway = FakeMonetizationGateway();
+      final monetization = MonetizationController(
+        buildConfig: const MonetizationBuildConfig(
+          enabled: true,
+          overviewAdUnitId: 'test-overview',
+          removeAdsProductId: 'remove_ads',
+        ),
+        gateway: gateway,
+        entitlementStore: MemoryAdEntitlementStore(),
+        eventTracker: ignoreMonetizationEvent,
+      );
+      await monetization.initialize();
+
+      await tester.pumpWidget(
+        createTestApp(
+          downloaderController: downloaderController,
+          settingsController: settingsController,
+          monetizationController: monetization,
+          initialLocation: '/settings',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Remove ads permanently'));
+      await tester.pump();
+
+      expect(gateway.purchaseCalls, 1);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      gateway.emitPurchase(
+        const MonetizationPurchaseUpdate(
+          productId: '',
+          status: MonetizationPurchaseStatus.canceled,
+          verificationData: '',
+          pendingCompletePurchase: false,
+          source: 'fake-cancellation',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.tap(find.text('Remove ads permanently'));
+      await tester.pump();
+      expect(gateway.purchaseCalls, 2);
     });
   });
 }
