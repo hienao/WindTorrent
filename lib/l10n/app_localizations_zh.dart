@@ -1220,6 +1220,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aria2Leech => '下载';
 
   @override
+  String get advertisement => '广告';
+
+  @override
+  String get monetization => '支持与广告';
+
+  @override
+  String get removeAds => '永久移除广告';
+
+  @override
+  String removeAdsDesc(String price) {
+    return '一次性购买 · $price';
+  }
+
+  @override
+  String get removeAdsUnavailable => 'Google Play 暂未提供此商品';
+
+  @override
+  String get adsRemoved => '广告已移除';
+
+  @override
+  String get adsRemovedDesc => '感谢您支持 WindTorrent';
+
+  @override
+  String get restorePurchases => '恢复购买';
+
+  @override
+  String get restorePurchasesDesc => '恢复之前购买的永久去广告权益';
+
+  @override
+  String get restorePurchasesRequested => '已请求恢复购买';
+
+  @override
+  String get purchaseFailed => '购买未能完成，请稍后重试。';
+
+  @override
+  String get adPrivacyOptions => '广告隐私选项';
+
+  @override
+  String get adPrivacyOptionsDesc => '查看或修改广告隐私选择';
+
+  @override
+  String get adPrivacyOptionsFailed => '无法打开广告隐私选项';
+
+  @override
   String get backupRestore => '备份与恢复';
 
   @override

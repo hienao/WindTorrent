@@ -12,6 +12,8 @@ import 'package:windwalker/features/home/presentation/pages/management_tab.dart'
 import 'package:windwalker/features/add_task/presentation/pages/add_task_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_config_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_editor_page.dart';
+import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
+import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
 import 'package:windwalker/features/tasks/presentation/pages/tasks_page.dart';
 import 'package:windwalker/features/add_task/presentation/services/torrent_file_picker.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
@@ -31,6 +33,8 @@ import 'package:windwalker/models/downloader_speed_config.dart';
 import 'package:windwalker/models/speed_config_descriptor.dart';
 import 'package:windwalker/models/transmission_realtime_snapshot.dart';
 import 'package:windwalker/services/connection_result.dart';
+
+import '../helpers/fake_monetization.dart';
 
 /// Mock TaskController — extends real controller so
 /// Provider resolves correctly. Records addTask calls for assertions.
@@ -189,6 +193,7 @@ Widget createTestApp({
   SettingsController? settingsController,
   SettingsBackupController? settingsBackupController,
   UpdateController? updateController,
+  MonetizationController? monetizationController,
   String initialLocation = '/',
   Widget? child,
 }) {
@@ -289,6 +294,18 @@ Widget createTestApp({
             buildUpdateControllerForTest(
               result: const UpdateCheckResult.unknown(),
               shouldOfferDialog: false,
+            ),
+      ),
+      ChangeNotifierProvider<MonetizationController>.value(
+        value:
+            monetizationController ??
+            MonetizationController(
+              buildConfig: const MonetizationBuildConfig(
+                enabled: false,
+                overviewAdUnitId: '',
+                removeAdsProductId: 'remove_ads',
+              ),
+              entitlementStore: MemoryAdEntitlementStore(),
             ),
       ),
     ],
