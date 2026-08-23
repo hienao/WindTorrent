@@ -206,7 +206,14 @@ class MonetizationController extends ChangeNotifier {
   Future<void> _handlePurchaseUpdate(
     MonetizationPurchaseUpdate purchase,
   ) async {
-    if (purchase.productId != _buildConfig.removeAdsProductId) return;
+    final isCurrentProduct =
+        purchase.productId == _buildConfig.removeAdsProductId;
+    final isProductlessTerminalUpdate =
+        _purchasePending &&
+        purchase.productId.isEmpty &&
+        (purchase.status == MonetizationPurchaseStatus.canceled ||
+            purchase.status == MonetizationPurchaseStatus.error);
+    if (!isCurrentProduct && !isProductlessTerminalUpdate) return;
 
     switch (purchase.status) {
       case MonetizationPurchaseStatus.pending:

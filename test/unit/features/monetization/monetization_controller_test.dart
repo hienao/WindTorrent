@@ -142,4 +142,37 @@ void main() {
     expect(controller.purchaseError, isNotNull);
     expect(gateway.completeCalls, 0);
   });
+
+  test('productless cancellation clears pending purchase for retry', () async {
+    final gateway = FakeMonetizationGateway();
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: MemoryAdEntitlementStore(),
+      eventTracker: ignoreMonetizationEvent,
+    );
+    await controller.initialize();
+
+    await controller.buyRemoveAds();
+    expect(controller.purchasePending, isTrue);
+    expect(gateway.purchaseCalls, 1);
+
+    gateway.emitPurchase(
+      const MonetizationPurchaseUpdate(
+        productId: '',
+        status: MonetizationPurchaseStatus.canceled,
+        verificationData: '',
+        pendingCompletePurchase: false,
+        source: 'fake-cancellation',
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.purchasePending, isFalse);
+    expect(controller.purchaseError, isNull);
+
+    await controller.buyRemoveAds();
+    expect(controller.purchasePending, isTrue);
+    expect(gateway.purchaseCalls, 2);
+  });
 }
