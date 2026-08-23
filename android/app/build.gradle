@@ -63,6 +63,8 @@ def playCredentialsPath = System.getenv('PLAY_SERVICE_ACCOUNT_FILE')
 def playCredentialsFile = (playCredentialsPath != null && playCredentialsPath.trim())
         ? file(playCredentialsPath)
         : rootProject.file("play-credentials.json")
+def admobAndroidAppId = System.getenv('ADMOB_ANDROID_APP_ID')
+def admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
 def buildSplitApks = providers.gradleProperty("windtorrent.splitApks")
         .map { it.toBoolean() }
         .getOrElse(false)
@@ -112,9 +114,15 @@ android {
     productFlavors {
         play {
             dimension "distribution"
+            manifestPlaceholders.admobAppId = (admobAndroidAppId != null && admobAndroidAppId.trim())
+                    ? admobAndroidAppId
+                    : admobTestAppId
         }
         github {
             dimension "distribution"
+            // The plugin requires an application ID in the manifest even
+            // though the GitHub channel never initializes or requests ads.
+            manifestPlaceholders.admobAppId = admobTestAppId
         }
     }
 
@@ -158,6 +166,12 @@ gradle.taskGraph.whenReady { taskGraph ->
     }
     if (releaseTaskRequested && !hasReleaseSigning) {
         throw new GradleException("Release signing is not fully configured. Please set ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD.")
+    }
+    def playReleaseTaskRequested = taskGraph.allTasks.any { task ->
+        task.name.toLowerCase().contains('playrelease')
+    }
+    if (playReleaseTaskRequested && !(admobAndroidAppId != null && admobAndroidAppId.trim())) {
+        throw new GradleException("Play release requires ADMOB_ANDROID_APP_ID.")
     }
 }
 

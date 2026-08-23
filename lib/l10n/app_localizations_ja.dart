@@ -1224,6 +1224,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aria2Leech => 'リーチ';
 
   @override
+  String get advertisement => '広告';
+
+  @override
+  String get monetization => 'サポートと広告';
+
+  @override
+  String get removeAds => '広告を永久に削除';
+
+  @override
+  String removeAdsDesc(String price) {
+    return '1回限りの購入 · $price';
+  }
+
+  @override
+  String get removeAdsUnavailable => 'この商品はまだ Google Play で利用できません';
+
+  @override
+  String get adsRemoved => '広告を削除しました';
+
+  @override
+  String get adsRemovedDesc => 'WindTorrent をご支援いただきありがとうございます';
+
+  @override
+  String get restorePurchases => '購入を復元';
+
+  @override
+  String get restorePurchasesDesc => '以前購入した広告削除を復元します';
+
+  @override
+  String get restorePurchasesRequested => '購入の復元をリクエストしました';
+
+  @override
+  String get purchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
+
+  @override
+  String get adPrivacyOptions => '広告プライバシー設定';
+
+  @override
+  String get adPrivacyOptionsDesc => '広告に関するプライバシー設定を確認・変更します';
+
+  @override
+  String get adPrivacyOptionsFailed => '広告プライバシー設定を開けませんでした';
+
+  @override
   String get backupRestore => 'バックアップと復元';
 
   @override

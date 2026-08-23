@@ -7,6 +7,7 @@ import 'package:windwalker/core/theme/neo_theme_extension.dart';
 import 'package:windwalker/core/utils/responsive_layout.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_backup_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
+import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -19,6 +20,8 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   String? _lastSeenError;
   String? _lastSeenSummary;
+  String? _lastSeenPurchaseError;
+  bool? _lastSeenAdsRemoved;
 
   @override
   Widget build(BuildContext context) {
@@ -28,117 +31,246 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       backgroundColor: tokens.baseBackground,
       body: SafeArea(
-        child: Consumer2<SettingsController, SettingsBackupController>(
-          builder: (context, settings, backup, _) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) {
-                return;
-              }
-              if (backup.errorMessage != null &&
-                  backup.errorMessage != _lastSeenError) {
-                _lastSeenError = backup.errorMessage;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(backup.errorMessage!),
-                    action: SnackBarAction(
-                      label: l10n.cancel,
-                      onPressed: () => backup.clearError(),
-                    ),
-                  ),
-                );
-              }
-              if (backup.lastOperationSummary != null &&
-                  backup.lastOperationSummary != _lastSeenSummary) {
-                _lastSeenSummary = backup.lastOperationSummary;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(backup.lastOperationSummary!)),
-                );
-              }
-            });
+        child:
+            Consumer3<
+              SettingsController,
+              SettingsBackupController,
+              MonetizationController
+            >(
+              builder: (context, settings, backup, monetization, _) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) {
+                    return;
+                  }
+                  if (backup.errorMessage != null &&
+                      backup.errorMessage != _lastSeenError) {
+                    _lastSeenError = backup.errorMessage;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(backup.errorMessage!),
+                        action: SnackBarAction(
+                          label: l10n.cancel,
+                          onPressed: () => backup.clearError(),
+                        ),
+                      ),
+                    );
+                  }
+                  if (backup.lastOperationSummary != null &&
+                      backup.lastOperationSummary != _lastSeenSummary) {
+                    _lastSeenSummary = backup.lastOperationSummary;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(backup.lastOperationSummary!)),
+                    );
+                  }
+                  if (monetization.purchaseError != null &&
+                      monetization.purchaseError != _lastSeenPurchaseError) {
+                    _lastSeenPurchaseError = monetization.purchaseError;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.purchaseFailed)),
+                    );
+                  }
+                  if (_lastSeenAdsRemoved == false &&
+                      monetization.hasRemovedAds) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(l10n.adsRemoved)));
+                  }
+                  _lastSeenAdsRemoved = monetization.hasRemovedAds;
+                });
 
-            return ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              children: [
-                NeoPageHeader(
-                  title: l10n.settings,
-                  subtitle: l10n.generalSettings,
-                  onBack: () => context.pop(),
-                ),
-                ResponsiveContainer(
-                  child: Column(
-                    children: [
-                      NeoSettingRow(
-                        icon: Icons.palette_outlined,
-                        title: l10n.themeMode,
-                        subtitle: _themeModeLabel(
-                          context,
-                          settings.appThemeMode,
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => _showThemeModePicker(context, settings),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      NeoSettingRow(
-                        icon: Icons.language_rounded,
-                        title: l10n.language,
-                        subtitle: _localeLabel(context, settings.appLocale),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => _showLanguagePicker(context, settings),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      _sectionLabel(context, l10n.backupRestore),
-                      NeoSettingRow(
-                        icon: Icons.file_upload_outlined,
-                        title: l10n.exportConfigBackup,
-                        subtitle: l10n.backupIncludesCredentials,
-                        trailing: backup.isExporting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                return ListView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    NeoPageHeader(
+                      title: l10n.settings,
+                      subtitle: l10n.generalSettings,
+                      onBack: () => context.pop(),
+                    ),
+                    ResponsiveContainer(
+                      child: Column(
+                        children: [
+                          NeoSettingRow(
+                            icon: Icons.palette_outlined,
+                            title: l10n.themeMode,
+                            subtitle: _themeModeLabel(
+                              context,
+                              settings.appThemeMode,
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () =>
+                                _showThemeModePicker(context, settings),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          NeoSettingRow(
+                            icon: Icons.language_rounded,
+                            title: l10n.language,
+                            subtitle: _localeLabel(context, settings.appLocale),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _showLanguagePicker(context, settings),
+                          ),
+                          if (monetization.isSupported) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            _sectionLabel(context, l10n.monetization),
+                            NeoSettingRow(
+                              icon: monetization.hasRemovedAds
+                                  ? Icons.verified_rounded
+                                  : Icons.block_rounded,
+                              title: monetization.hasRemovedAds
+                                  ? l10n.adsRemoved
+                                  : l10n.removeAds,
+                              subtitle: monetization.hasRemovedAds
+                                  ? l10n.adsRemovedDesc
+                                  : _removeAdsSubtitle(l10n, monetization),
+                              trailing: monetization.purchasePending
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : monetization.hasRemovedAds
+                                  ? const Icon(Icons.check_circle_rounded)
+                                  : const Icon(Icons.chevron_right_rounded),
+                              onTap:
+                                  monetization.hasRemovedAds ||
+                                      !monetization.purchaseAvailable ||
+                                      monetization.purchasePending
+                                  ? null
+                                  : monetization.buyRemoveAds,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            NeoSettingRow(
+                              icon: Icons.restore_rounded,
+                              title: l10n.restorePurchases,
+                              subtitle: l10n.restorePurchasesDesc,
+                              trailing: monetization.restorePending
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.chevron_right_rounded),
+                              onTap: monetization.restorePending
+                                  ? null
+                                  : () => _restorePurchases(
+                                      context,
+                                      monetization,
+                                    ),
+                            ),
+                            if (monetization.privacyOptionsRequired) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              NeoSettingRow(
+                                icon: Icons.privacy_tip_outlined,
+                                title: l10n.adPrivacyOptions,
+                                subtitle: l10n.adPrivacyOptionsDesc,
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
                                 ),
-                              )
-                            : const Icon(Icons.chevron_right_rounded),
-                        onTap: backup.isExporting ? null : backup.exportBackup,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      NeoSettingRow(
-                        icon: Icons.file_download_outlined,
-                        title: l10n.importConfigBackup,
-                        subtitle: l10n.importBackupValidationNotice,
-                        trailing: backup.isImporting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                                onTap: () => _showAdPrivacyOptions(
+                                  context,
+                                  monetization,
                                 ),
-                              )
-                            : const Icon(Icons.chevron_right_rounded),
-                        onTap: backup.isImporting
-                            ? null
-                            : () => _confirmImport(context, backup),
+                              ),
+                            ],
+                          ],
+                          const SizedBox(height: AppSpacing.lg),
+                          _sectionLabel(context, l10n.backupRestore),
+                          NeoSettingRow(
+                            icon: Icons.file_upload_outlined,
+                            title: l10n.exportConfigBackup,
+                            subtitle: l10n.backupIncludesCredentials,
+                            trailing: backup.isExporting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.chevron_right_rounded),
+                            onTap: backup.isExporting
+                                ? null
+                                : backup.exportBackup,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          NeoSettingRow(
+                            icon: Icons.file_download_outlined,
+                            title: l10n.importConfigBackup,
+                            subtitle: l10n.importBackupValidationNotice,
+                            trailing: backup.isImporting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.chevron_right_rounded),
+                            onTap: backup.isImporting
+                                ? null
+                                : () => _confirmImport(context, backup),
+                          ),
+                          if (backup.canUndoLastRestore) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            NeoSettingRow(
+                              icon: Icons.undo_rounded,
+                              title: l10n.undoLastRestore,
+                              subtitle: l10n.restoreCreatesRollbackSnapshot,
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: backup.undoLastRestore,
+                            ),
+                          ],
+                        ],
                       ),
-                      if (backup.canUndoLastRestore) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        NeoSettingRow(
-                          icon: Icons.undo_rounded,
-                          title: l10n.undoLastRestore,
-                          subtitle: l10n.restoreCreatesRollbackSnapshot,
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: backup.undoLastRestore,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+                    ),
+                  ],
+                );
+              },
+            ),
       ),
     );
+  }
+
+  String _removeAdsSubtitle(
+    AppLocalizations l10n,
+    MonetizationController monetization,
+  ) {
+    final price = monetization.removeAdsPrice;
+    return price == null
+        ? l10n.removeAdsUnavailable
+        : l10n.removeAdsDesc(price);
+  }
+
+  Future<void> _restorePurchases(
+    BuildContext context,
+    MonetizationController monetization,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    await monetization.restorePurchases();
+    if (context.mounted && monetization.purchaseError == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.restorePurchasesRequested)));
+    }
+  }
+
+  Future<void> _showAdPrivacyOptions(
+    BuildContext context,
+    MonetizationController monetization,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await monetization.showPrivacyOptions();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.adPrivacyOptionsFailed)));
+      }
+    }
   }
 
   String _themeModeLabel(BuildContext context, AppThemeMode mode) {

@@ -1,4 +1,4 @@
-name: Build Android Beta or Release
+name: Build GitHub Beta or Play Release
 
 on:
   push:
@@ -136,7 +136,7 @@ jobs:
           fi
 
           if [[ "$release_track" == "stable" ]]; then
-            artifact_name="WindTorrent-github-stable-${current_name}"
+            artifact_name="WindTorrent-play-stable-${current_name}"
             release_tag="v${current_name}"
           else
             artifact_name="WindTorrent-github-beta-${current_name}-${current_code}"
@@ -154,6 +154,7 @@ jobs:
           echo "Accepted $release_track build: floor $required_floor -> $current_code"
 
   build-github:
+    if: github.ref_name == 'beta'
     needs: verify-merged-pr-and-version
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -396,11 +397,7 @@ jobs:
               --title "$RELEASE_TITLE"
               --notes-file "$notes_file"
             )
-            if [[ "$RELEASE_TRACK" == "beta" ]]; then
-              release_args+=(--prerelease)
-            else
-              release_args+=(--latest)
-            fi
+            release_args+=(--prerelease)
             gh "${release_args[@]}"
           fi
 
@@ -452,6 +449,8 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_B64 }}
+          ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+          ADMOB_OVERVIEW_AD_UNIT_ID: ${{ secrets.ADMOB_OVERVIEW_AD_UNIT_ID }}
         run: |
           set -euo pipefail
 
@@ -460,6 +459,8 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
           test -n "$PLAY_SERVICE_ACCOUNT_JSON_B64"
+          test -n "$ADMOB_ANDROID_APP_ID"
+          test -n "$ADMOB_OVERVIEW_AD_UNIT_ID"
 
           keystore_file="$RUNNER_TEMP/windtorrent-upload-key.jks"
           play_credentials_file="$RUNNER_TEMP/windtorrent-play-credentials.json"
@@ -474,6 +475,8 @@ jobs:
             echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
             echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
             echo "PLAY_SERVICE_ACCOUNT_FILE=$play_credentials_file"
+            echo "ADMOB_ANDROID_APP_ID=$ADMOB_ANDROID_APP_ID"
+            echo "ADMOB_OVERVIEW_AD_UNIT_ID=$ADMOB_OVERVIEW_AD_UNIT_ID"
           } >> "$GITHUB_ENV"
 
       - name: Build signed Play App Bundle
@@ -481,7 +484,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 -w0)"
+          dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 -w0),$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 -w0)"
           ./gradlew --stacktrace \
             -Pdart-defines="$dart_defines" \
             :app:bundlePlayRelease
@@ -497,13 +500,13 @@ jobs:
           install -m 0644 "$source_aab" "$play_dir/WindTorrent-play-stable.aab"
           echo "PLAY_ARTIFACT_DIR=$play_dir" >> "$GITHUB_ENV"
 
-      - name: Publish App Bundle to Google Play internal testing as Draft
+      - name: Publish App Bundle to Google Play internal testing
         working-directory: android
         run: >-
           ./gradlew --no-daemon --stacktrace :app:publishPlayReleaseBundle
           --artifact-dir "$PLAY_ARTIFACT_DIR"
           --track internal
-          --release-status draft
+          --release-status completed
 
       - name: Remove credentials
         if: always()
