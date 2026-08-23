@@ -47,7 +47,8 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/path_provider'),
-          (MethodCall methodCall) async => '/tmp/test_windwalker',
+          (MethodCall methodCall) async =>
+              '/tmp/test_windwalker_settings_backup_controller',
         );
     await GetStorage.init();
   });
