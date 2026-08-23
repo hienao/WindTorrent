@@ -142,9 +142,9 @@ android {
             if (hasReleaseSigning) {
                 signingConfig signingConfigs.projectKeystore
             }
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            optimization {
+                enable = true
+            }
         }
     }
 }
@@ -166,6 +166,9 @@ flutter {
 }
 
 dependencies {
+    // WindowCompat.enableEdgeToEdge(Window) supports FlutterActivity without
+    // requiring a switch to ComponentActivity/FlutterFragmentActivity.
+    implementation "androidx.core:core:1.17.0"
 }
 
 play {

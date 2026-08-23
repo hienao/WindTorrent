@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
@@ -112,6 +113,15 @@ class WindTorrentApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: settings.effectiveThemeMode,
+            builder: (context, child) {
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                key: const ValueKey<String>('app-edge-to-edge-system-ui'),
+                value: AppTheme.systemUiOverlayStyle(
+                  Theme.of(context).brightness,
+                ),
+                child: child!,
+              );
+            },
             // 国际化配置
             locale: settings.effectiveLocale,
             localizationsDelegates: const [
