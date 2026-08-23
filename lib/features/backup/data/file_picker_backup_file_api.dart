@@ -23,20 +23,15 @@ class FilePickerBackupFileApi implements BackupFileApi {
 
   @override
   Future<PickedBackupFile?> pickBackup() async {
-    final result = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       dialogTitle: 'Import WindTorrent backup',
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      withData: true,
     );
-    final file = result?.files.singleOrNull;
     if (file == null) {
       return null;
     }
-    final bytes = file.bytes;
-    if (bytes == null) {
-      throw const FormatException('The selected file could not be read');
-    }
+    final bytes = await file.readAsBytes();
     return PickedBackupFile(fileName: file.name, bytes: bytes);
   }
 }

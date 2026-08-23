@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -20,6 +21,10 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applyApplicationNightMode(readStoredThemeMode(this))
+        // Android 15 enforces edge-to-edge for targetSdk 35+ apps. Enabling it
+        // here keeps the native launch window and older Android versions on the
+        // same layout contract before Flutter renders its first frame.
+        WindowCompat.enableEdgeToEdge(window)
         super.onCreate(savedInstanceState)
     }
 

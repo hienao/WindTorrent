@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
 
 /// WindTorrent unified design tokens based on DESIGN.md (2026-04-27)
@@ -113,6 +114,25 @@ class AppElevation {
 
 class AppTheme {
   AppTheme._();
+
+  /// Transparent system bars with icons that remain legible over the app's
+  /// light and dark edge-to-edge backgrounds.
+  static SystemUiOverlayStyle systemUiOverlayStyle(Brightness brightness) {
+    final iconBrightness = brightness == Brightness.light
+        ? Brightness.dark
+        : Brightness.light;
+
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarBrightness: brightness,
+      statusBarIconBrightness: iconBrightness,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: iconBrightness,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static ThemeData get lightTheme {
     final scheme = ColorScheme.fromSeed(

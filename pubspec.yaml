@@ -1,7 +1,7 @@
 name: windwalker
 description: "WindTorrent - Remote manager for Aria2, qBittorrent, and Transmission"
 publish_to: 'none'
-version: 1.1.6+2026082301
+version: 1.1.7+2026082302
 
 environment:
   sdk: '>=3.11.0 <3.20.0'
@@ -28,10 +28,7 @@ dependencies:
   device_info_plus: ^13.2.0
   url_launcher: ^6.3.1
   share_plus: ^13.2.0
-  # Beta: device_info_plus ^13.1.0 requires win32 ^6.0.1, conflicts with file_picker <12.
-  # Track: upgrade to stable 12.x once officially released.
-  # 12.0.0-beta.7 misses Android FileUtils.kt and fails compileDebugKotlin.
-  file_picker: 12.0.0-beta.5
+  file_picker: ^12.0.0
 
 dev_dependencies:
   flutter_test:
