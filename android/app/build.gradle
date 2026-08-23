@@ -108,6 +108,7 @@ android {
         targetSdkVersion flutter.targetSdkVersion
         versionCode appVersionCode.toInteger()
         versionName appVersionName
+        multiDexEnabled true
     }
 
     flavorDimensions "distribution"
@@ -152,6 +153,9 @@ android {
             }
             optimization {
                 enable = true
+                keepRules {
+                    files.add(file("proguard-rules.pro"))
+                }
             }
         }
     }
