@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
+import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
+import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
 
+import '../helpers/fake_monetization.dart';
 import 'test_helpers.dart';
 
 void main() {
@@ -120,6 +123,44 @@ void main() {
         find.text('The file is validated before any configuration is replaced'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('Play build exposes remove ads, restore, and privacy choices', (
+      tester,
+    ) async {
+      final gateway = FakeMonetizationGateway();
+      final monetization = MonetizationController(
+        buildConfig: const MonetizationBuildConfig(
+          enabled: true,
+          overviewAdUnitId: 'test-overview',
+          removeAdsProductId: 'remove_ads',
+        ),
+        gateway: gateway,
+        entitlementStore: MemoryAdEntitlementStore(),
+        eventTracker: ignoreMonetizationEvent,
+      );
+      await monetization.initialize();
+
+      await tester.pumpWidget(
+        createTestApp(
+          downloaderController: downloaderController,
+          settingsController: settingsController,
+          monetizationController: monetization,
+          initialLocation: '/settings',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Support & Ads'), findsOneWidget);
+      expect(find.text('Remove ads permanently'), findsOneWidget);
+      expect(find.text(r'One-time purchase · $2.99'), findsOneWidget);
+      expect(find.text('Restore purchases'), findsOneWidget);
+      expect(find.text('Ad privacy options'), findsOneWidget);
+
+      await tester.tap(find.text('Remove ads permanently'));
+      await tester.pump();
+
+      expect(gateway.purchaseCalls, 1);
     });
   });
 }

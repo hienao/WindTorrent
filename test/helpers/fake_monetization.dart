@@ -1,0 +1,103 @@
+import 'dart:async';
+
+import 'package:windwalker/features/monetization/data/ad_entitlement_store.dart';
+import 'package:windwalker/features/monetization/data/monetization_gateway.dart';
+import 'package:windwalker/features/monetization/domain/monetization_models.dart';
+
+Future<void> ignoreMonetizationEvent(
+  String name, {
+  Map<String, Object>? params,
+}) async {}
+
+class MemoryAdEntitlementStore implements AdEntitlementStore {
+  MemoryAdEntitlementStore({bool hasRemovedAds = false})
+    : _hasRemovedAds = hasRemovedAds;
+
+  bool _hasRemovedAds;
+
+  @override
+  bool get hasRemovedAds => _hasRemovedAds;
+
+  @override
+  Future<void> setHasRemovedAds(bool value) async {
+    _hasRemovedAds = value;
+  }
+}
+
+class FakeMonetizationGateway implements MonetizationGateway {
+  final StreamController<MonetizationPurchaseUpdate> _purchases =
+      StreamController<MonetizationPurchaseUpdate>.broadcast();
+
+  bool adsEnabled = true;
+  bool consentAllowsAds = true;
+  bool privacyOptionsRequired = true;
+  MonetizationProduct? product = const MonetizationProduct(
+    id: 'remove_ads',
+    price: r'$2.99',
+  );
+  int consentUpdateCalls = 0;
+  int mobileAdsInitializeCalls = 0;
+  int purchaseCalls = 0;
+  int restoreCalls = 0;
+  int completeCalls = 0;
+  int privacyOptionsCalls = 0;
+
+  @override
+  Stream<MonetizationPurchaseUpdate> get purchaseUpdates => _purchases.stream;
+
+  void emitPurchase(MonetizationPurchaseUpdate purchase) {
+    _purchases.add(purchase);
+  }
+
+  @override
+  Future<bool> fetchAdsEnabled() async => adsEnabled;
+
+  @override
+  Future<void> requestConsentUpdate() async {
+    consentUpdateCalls++;
+  }
+
+  @override
+  Future<void> showConsentFormIfRequired() async {}
+
+  @override
+  Future<bool> canRequestAds() async => consentAllowsAds;
+
+  @override
+  Future<bool> isPrivacyOptionsRequired() async => privacyOptionsRequired;
+
+  @override
+  Future<void> showPrivacyOptions() async {
+    privacyOptionsCalls++;
+  }
+
+  @override
+  Future<void> initializeMobileAds() async {
+    mobileAdsInitializeCalls++;
+  }
+
+  @override
+  Future<MonetizationProduct?> initializePurchases(String productId) async =>
+      product;
+
+  @override
+  Future<bool> buyRemoveAds() async {
+    purchaseCalls++;
+    return true;
+  }
+
+  @override
+  Future<void> restorePurchases() async {
+    restoreCalls++;
+  }
+
+  @override
+  Future<void> completePurchase(MonetizationPurchaseUpdate purchase) async {
+    completeCalls++;
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _purchases.close();
+  }
+}

@@ -1243,6 +1243,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aria2Leech => 'LEECH';
 
   @override
+  String get advertisement => 'Advertisement';
+
+  @override
+  String get monetization => 'Support & Ads';
+
+  @override
+  String get removeAds => 'Remove ads permanently';
+
+  @override
+  String removeAdsDesc(String price) {
+    return 'One-time purchase · $price';
+  }
+
+  @override
+  String get removeAdsUnavailable =>
+      'This product is not available from Google Play yet';
+
+  @override
+  String get adsRemoved => 'Ads removed';
+
+  @override
+  String get adsRemovedDesc => 'Thank you for supporting WindTorrent';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get restorePurchasesDesc =>
+      'Restore a previous permanent ad-removal purchase';
+
+  @override
+  String get restorePurchasesRequested => 'Purchase restoration requested';
+
+  @override
+  String get purchaseFailed =>
+      'Purchase could not be completed. Please try again.';
+
+  @override
+  String get adPrivacyOptions => 'Ad privacy options';
+
+  @override
+  String get adPrivacyOptionsDesc =>
+      'Review or change your advertising privacy choices';
+
+  @override
+  String get adPrivacyOptionsFailed => 'Unable to open ad privacy options';
+
+  @override
   String get backupRestore => 'Backup & Restore';
 
   @override

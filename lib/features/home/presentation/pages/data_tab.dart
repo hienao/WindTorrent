@@ -7,6 +7,7 @@ import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/core/utils/responsive_layout.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/home/presentation/widgets/neo_overview_widgets.dart';
+import 'package:windwalker/features/monetization/presentation/widgets/overview_ad_slot.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 
 class DataTab extends StatelessWidget {
@@ -100,6 +101,14 @@ class DataTab extends StatelessWidget {
                       onStatusTap: onShowTasks,
                     ),
                   ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: ResponsiveContainer(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: ResponsiveLayout.getPadding(context).left,
+                  ),
+                  child: const OverviewAdSlot(),
                 ),
               ),
               SliverToBoxAdapter(

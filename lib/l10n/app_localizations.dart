@@ -2410,6 +2410,90 @@ abstract class AppLocalizations {
   /// **'LEECH'**
   String get aria2Leech;
 
+  /// No description provided for @advertisement.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisement'**
+  String get advertisement;
+
+  /// No description provided for @monetization.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & Ads'**
+  String get monetization;
+
+  /// No description provided for @removeAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads permanently'**
+  String get removeAds;
+
+  /// No description provided for @removeAdsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase · {price}'**
+  String removeAdsDesc(String price);
+
+  /// No description provided for @removeAdsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is not available from Google Play yet'**
+  String get removeAdsUnavailable;
+
+  /// No description provided for @adsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads removed'**
+  String get adsRemoved;
+
+  /// No description provided for @adsRemovedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for supporting WindTorrent'**
+  String get adsRemovedDesc;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @restorePurchasesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a previous permanent ad-removal purchase'**
+  String get restorePurchasesDesc;
+
+  /// No description provided for @restorePurchasesRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase restoration requested'**
+  String get restorePurchasesRequested;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase could not be completed. Please try again.'**
+  String get purchaseFailed;
+
+  /// No description provided for @adPrivacyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy options'**
+  String get adPrivacyOptions;
+
+  /// No description provided for @adPrivacyOptionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Review or change your advertising privacy choices'**
+  String get adPrivacyOptionsDesc;
+
+  /// No description provided for @adPrivacyOptionsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open ad privacy options'**
+  String get adPrivacyOptionsFailed;
+
   /// Settings section: backup and restore group title
   ///
   /// In en, this message translates to:
