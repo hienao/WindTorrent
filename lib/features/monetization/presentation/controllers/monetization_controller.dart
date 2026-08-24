@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/features/monetization/data/ad_entitlement_store.dart';
@@ -52,9 +53,11 @@ class MonetizationController extends ChangeNotifier
   bool _hasRemovedAds = false;
   bool _purchasePending = false;
   bool _restorePending = false;
+  bool _debugResetPending = false;
   bool _observingLifecycle = false;
   String? _operationalError;
   String? _purchaseError;
+  String? _debugResetError;
 
   MonetizationPhase get phase => _phase;
   bool get isSupported => _buildConfig.enabled;
@@ -62,10 +65,12 @@ class MonetizationController extends ChangeNotifier
   bool get privacyOptionsRequired => _privacyOptionsRequired;
   bool get purchasePending => _purchasePending;
   bool get restorePending => _restorePending;
+  bool get debugResetPending => _debugResetPending;
   bool get purchaseAvailable => _removeAdsProduct != null;
   String? get removeAdsPrice => _removeAdsProduct?.price;
   String? get operationalError => _operationalError;
   String? get purchaseError => _purchaseError;
+  String? get debugResetError => _debugResetError;
   String get overviewAdUnitId => _buildConfig.overviewAdUnitId;
 
   MonetizationGateway get _activeGateway =>
@@ -210,6 +215,48 @@ class MonetizationController extends ChangeNotifier
     await _reconcileActivePurchases();
     if (hadRemovedAds && !_hasRemovedAds) {
       await _initializeAds();
+    }
+  }
+
+  Future<bool> debugResetRemoveAdsPurchase() async {
+    if (!kDebugMode) {
+      throw UnsupportedError(
+        'Remove-ads purchase reset is only available in Debug builds.',
+      );
+    }
+    if (!isSupported || _debugResetPending) return false;
+
+    _debugResetError = null;
+    _debugResetPending = true;
+    notifyListeners();
+
+    try {
+      final purchases = await _activeGateway.queryActivePurchases();
+      final activeRemoveAdsPurchases = purchases.where(
+        (purchase) =>
+            purchase.productId == _buildConfig.removeAdsProductId &&
+            (purchase.status == MonetizationPurchaseStatus.purchased ||
+                purchase.status == MonetizationPurchaseStatus.restored),
+      );
+      for (final purchase in activeRemoveAdsPurchases) {
+        await _activeGateway.consumePurchase(purchase);
+      }
+
+      final hadRemovedAds = _hasRemovedAds;
+      await _entitlementStore.setHasRemovedAds(false);
+      _hasRemovedAds = false;
+      if (hadRemovedAds) {
+        await _initializeAds();
+      }
+      unawaited(_eventTracker('debug_remove_ads_purchase_reset'));
+      return true;
+    } catch (error, stackTrace) {
+      _debugResetError = error.toString();
+      Log.e('Debug 重置去广告购买失败', error: error, stackTrace: stackTrace, tag: _tag);
+      return false;
+    } finally {
+      _debugResetPending = false;
+      notifyListeners();
     }
   }
 

@@ -1256,6 +1256,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get restorePurchasesRequested => '購入の復元をリクエストしました';
 
   @override
+  String get debugResetRemoveAds => '広告削除購入をリセット（Debug）';
+
+  @override
+  String get debugResetRemoveAdsDesc => 'Google Play の現在の購入を消費し、ローカル権利を取り消します';
+
+  @override
+  String get debugResetRemoveAdsConfirmTitle => '広告削除購入をリセットしますか？';
+
+  @override
+  String get debugResetRemoveAdsConfirmBody =>
+      '現在の購入を消費し、広告を復元して remove_ads を再購入できるようにします。テスト専用です。';
+
+  @override
+  String get debugResetRemoveAdsConfirmAction => '購入をリセット';
+
+  @override
+  String get debugResetRemoveAdsSucceeded => '広告削除購入をリセットしました。再購入できます。';
+
+  @override
+  String get debugResetRemoveAdsFailed =>
+      'リセットに失敗しました。Google Play への接続を確認して再試行してください。';
+
+  @override
   String get purchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
 
   @override

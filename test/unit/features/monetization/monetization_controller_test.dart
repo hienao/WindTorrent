@@ -214,6 +214,67 @@ void main() {
     expect(gateway.mobileAdsInitializeCalls, 1);
   });
 
+  test('Debug reset consumes the active purchase and revokes access', () async {
+    const purchase = MonetizationPurchaseUpdate(
+      productId: 'remove_ads',
+      status: MonetizationPurchaseStatus.purchased,
+      verificationData: 'signed-receipt',
+      pendingCompletePurchase: false,
+      source: 'active-purchase',
+    );
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [purchase];
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    final succeeded = await controller.debugResetRemoveAdsPurchase();
+
+    expect(succeeded, isTrue);
+    expect(controller.hasRemovedAds, isFalse);
+    expect(store.hasRemovedAds, isFalse);
+    expect(controller.canShowAds, isTrue);
+    expect(controller.debugResetError, isNull);
+    expect(gateway.consumeCalls, 1);
+    expect(gateway.activePurchases, isEmpty);
+  });
+
+  test('Debug reset failure retains the existing entitlement', () async {
+    const purchase = MonetizationPurchaseUpdate(
+      productId: 'remove_ads',
+      status: MonetizationPurchaseStatus.purchased,
+      verificationData: 'signed-receipt',
+      pendingCompletePurchase: false,
+      source: 'active-purchase',
+    );
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [purchase]
+      ..consumeError = StateError('consume failed');
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    final succeeded = await controller.debugResetRemoveAdsPurchase();
+
+    expect(succeeded, isFalse);
+    expect(controller.hasRemovedAds, isTrue);
+    expect(store.hasRemovedAds, isTrue);
+    expect(controller.debugResetError, contains('consume failed'));
+    expect(gateway.consumeCalls, 1);
+  });
+
   test(
     'verified purchase persists entitlement and completes transaction',
     () async {

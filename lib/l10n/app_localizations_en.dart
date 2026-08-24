@@ -1277,6 +1277,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restorePurchasesRequested => 'Purchase restoration requested';
 
   @override
+  String get debugResetRemoveAds => 'Reset ad-removal purchase (Debug)';
+
+  @override
+  String get debugResetRemoveAdsDesc =>
+      'Consume the active Google Play purchase and revoke local access';
+
+  @override
+  String get debugResetRemoveAdsConfirmTitle =>
+      'Reset the ad-removal purchase?';
+
+  @override
+  String get debugResetRemoveAdsConfirmBody =>
+      'This consumes the current purchase, restores ads, and allows remove_ads to be purchased again. For testing only.';
+
+  @override
+  String get debugResetRemoveAdsConfirmAction => 'Reset purchase';
+
+  @override
+  String get debugResetRemoveAdsSucceeded =>
+      'Ad-removal purchase reset. It can now be purchased again.';
+
+  @override
+  String get debugResetRemoveAdsFailed =>
+      'Reset failed. Check the Google Play connection and try again.';
+
+  @override
   String get purchaseFailed =>
       'Purchase could not be completed. Please try again.';
 

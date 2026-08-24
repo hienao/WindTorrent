@@ -37,11 +37,13 @@ class FakeMonetizationGateway implements MonetizationGateway {
   );
   List<MonetizationPurchaseUpdate> activePurchases = const [];
   Object? activePurchaseQueryError;
+  Object? consumeError;
   int consentUpdateCalls = 0;
   int mobileAdsInitializeCalls = 0;
   int purchaseCalls = 0;
   int activePurchaseQueryCalls = 0;
   int completeCalls = 0;
+  int consumeCalls = 0;
   int privacyOptionsCalls = 0;
 
   @override
@@ -99,6 +101,16 @@ class FakeMonetizationGateway implements MonetizationGateway {
   @override
   Future<void> completePurchase(MonetizationPurchaseUpdate purchase) async {
     completeCalls++;
+  }
+
+  @override
+  Future<void> consumePurchase(MonetizationPurchaseUpdate purchase) async {
+    consumeCalls++;
+    final error = consumeError;
+    if (error != null) throw error;
+    activePurchases = activePurchases
+        .where((candidate) => !identical(candidate, purchase))
+        .toList(growable: false);
   }
 
   @override
