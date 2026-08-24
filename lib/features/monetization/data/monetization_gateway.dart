@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:windwalker/features/monetization/domain/monetization_models.dart';
 
 abstract interface class MonetizationGateway {
@@ -24,9 +25,9 @@ abstract interface class MonetizationGateway {
 
   Future<MonetizationProduct?> initializePurchases(String productId);
 
-  Future<bool> buyRemoveAds();
+  Future<List<MonetizationPurchaseUpdate>> queryActivePurchases();
 
-  Future<void> restorePurchases();
+  Future<bool> buyRemoveAds();
 
   Future<void> completePurchase(MonetizationPurchaseUpdate purchase);
 
@@ -137,11 +138,26 @@ class GoogleMonetizationGateway implements MonetizationGateway {
     _removeAdsProduct = response.productDetails.singleWhere(
       (product) => product.id == productId,
     );
-    await _inAppPurchase.restorePurchases();
     return MonetizationProduct(
       id: _removeAdsProduct!.id,
       price: _removeAdsProduct!.price,
     );
+  }
+
+  @override
+  Future<List<MonetizationPurchaseUpdate>> queryActivePurchases() async {
+    final addition = _inAppPurchase
+        .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+    final response = await addition.queryPastPurchases();
+    final error = response.error;
+    if (error != null) {
+      throw StateError(
+        'Google Play purchase query failed: ${error.code}: ${error.message}',
+      );
+    }
+    return response.pastPurchases
+        .map(_toPurchaseUpdate)
+        .toList(growable: false);
   }
 
   @override
@@ -156,9 +172,6 @@ class GoogleMonetizationGateway implements MonetizationGateway {
   }
 
   @override
-  Future<void> restorePurchases() => _inAppPurchase.restorePurchases();
-
-  @override
   Future<void> completePurchase(MonetizationPurchaseUpdate purchase) async {
     final details = purchase.source as PurchaseDetails;
     if (details.pendingCompletePurchase) {
@@ -168,23 +181,25 @@ class GoogleMonetizationGateway implements MonetizationGateway {
 
   void _handlePurchaseDetails(List<PurchaseDetails> detailsList) {
     for (final details in detailsList) {
-      _purchaseController.add(
-        MonetizationPurchaseUpdate(
-          productId: details.productID,
-          status: switch (details.status) {
-            PurchaseStatus.pending => MonetizationPurchaseStatus.pending,
-            PurchaseStatus.purchased => MonetizationPurchaseStatus.purchased,
-            PurchaseStatus.restored => MonetizationPurchaseStatus.restored,
-            PurchaseStatus.error => MonetizationPurchaseStatus.error,
-            PurchaseStatus.canceled => MonetizationPurchaseStatus.canceled,
-          },
-          verificationData: details.verificationData.serverVerificationData,
-          pendingCompletePurchase: details.pendingCompletePurchase,
-          source: details,
-          errorMessage: details.error?.message,
-        ),
-      );
+      _purchaseController.add(_toPurchaseUpdate(details));
     }
+  }
+
+  MonetizationPurchaseUpdate _toPurchaseUpdate(PurchaseDetails details) {
+    return MonetizationPurchaseUpdate(
+      productId: details.productID,
+      status: switch (details.status) {
+        PurchaseStatus.pending => MonetizationPurchaseStatus.pending,
+        PurchaseStatus.purchased => MonetizationPurchaseStatus.purchased,
+        PurchaseStatus.restored => MonetizationPurchaseStatus.restored,
+        PurchaseStatus.error => MonetizationPurchaseStatus.error,
+        PurchaseStatus.canceled => MonetizationPurchaseStatus.canceled,
+      },
+      verificationData: details.verificationData.serverVerificationData,
+      pendingCompletePurchase: details.pendingCompletePurchase,
+      source: details,
+      errorMessage: details.error?.message,
+    );
   }
 
   @override

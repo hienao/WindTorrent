@@ -35,10 +35,12 @@ class FakeMonetizationGateway implements MonetizationGateway {
     id: 'remove_ads',
     price: r'$2.99',
   );
+  List<MonetizationPurchaseUpdate> activePurchases = const [];
+  Object? activePurchaseQueryError;
   int consentUpdateCalls = 0;
   int mobileAdsInitializeCalls = 0;
   int purchaseCalls = 0;
-  int restoreCalls = 0;
+  int activePurchaseQueryCalls = 0;
   int completeCalls = 0;
   int privacyOptionsCalls = 0;
 
@@ -81,14 +83,17 @@ class FakeMonetizationGateway implements MonetizationGateway {
       product;
 
   @override
-  Future<bool> buyRemoveAds() async {
-    purchaseCalls++;
-    return true;
+  Future<List<MonetizationPurchaseUpdate>> queryActivePurchases() async {
+    activePurchaseQueryCalls++;
+    final error = activePurchaseQueryError;
+    if (error != null) throw error;
+    return activePurchases;
   }
 
   @override
-  Future<void> restorePurchases() async {
-    restoreCalls++;
+  Future<bool> buyRemoveAds() async {
+    purchaseCalls++;
+    return true;
   }
 
   @override
