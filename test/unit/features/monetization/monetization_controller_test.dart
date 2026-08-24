@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
 import 'package:windwalker/features/monetization/domain/monetization_models.dart';
@@ -6,6 +7,8 @@ import 'package:windwalker/features/monetization/presentation/controllers/moneti
 import '../../../helpers/fake_monetization.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const enabledConfig = MonetizationBuildConfig(
     enabled: true,
     overviewAdUnitId: 'test-overview',
@@ -24,6 +27,7 @@ void main() {
       entitlementStore: MemoryAdEntitlementStore(),
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
 
     await controller.initialize();
 
@@ -41,6 +45,7 @@ void main() {
       entitlementStore: MemoryAdEntitlementStore(),
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
 
     await controller.initialize();
 
@@ -61,6 +66,7 @@ void main() {
       entitlementStore: MemoryAdEntitlementStore(),
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
 
     await controller.initialize();
 
@@ -69,20 +75,143 @@ void main() {
     expect(gateway.mobileAdsInitializeCalls, 0);
   });
 
-  test('cached entitlement suppresses ads before purchase restore', () async {
-    final gateway = FakeMonetizationGateway();
+  test(
+    'successful empty active-purchase query revokes cached entitlement',
+    () async {
+      final gateway = FakeMonetizationGateway();
+      final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+      final controller = MonetizationController(
+        buildConfig: enabledConfig,
+        gateway: gateway,
+        entitlementStore: store,
+        eventTracker: ignoreMonetizationEvent,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.initialize();
+
+      expect(controller.hasRemovedAds, isFalse);
+      expect(store.hasRemovedAds, isFalse);
+      expect(controller.canShowAds, isTrue);
+      expect(gateway.activePurchaseQueryCalls, 1);
+      expect(gateway.consentUpdateCalls, 1);
+      expect(gateway.mobileAdsInitializeCalls, 1);
+    },
+  );
+
+  test('active purchase preserves cached entitlement', () async {
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [
+        MonetizationPurchaseUpdate(
+          productId: 'remove_ads',
+          status: MonetizationPurchaseStatus.purchased,
+          verificationData: 'signed-receipt',
+          pendingCompletePurchase: false,
+          source: 'active-purchase',
+        ),
+      ];
     final controller = MonetizationController(
       buildConfig: enabledConfig,
       gateway: gateway,
       entitlementStore: MemoryAdEntitlementStore(hasRemovedAds: true),
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
 
     await controller.initialize();
 
     expect(controller.hasRemovedAds, isTrue);
     expect(controller.canShowAds, isFalse);
     expect(gateway.consentUpdateCalls, 0);
+    expect(gateway.completeCalls, 1);
+  });
+
+  test('active-purchase query failure retains cached entitlement', () async {
+    final gateway = FakeMonetizationGateway()
+      ..activePurchaseQueryError = StateError('Play unavailable');
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+
+    expect(controller.hasRemovedAds, isTrue);
+    expect(store.hasRemovedAds, isTrue);
+    expect(controller.canShowAds, isFalse);
+    expect(controller.operationalError, contains('Play unavailable'));
+    expect(gateway.consentUpdateCalls, 0);
+  });
+
+  test(
+    'manual restore reconciles a refunded purchase and initializes ads',
+    () async {
+      final gateway = FakeMonetizationGateway()
+        ..activePurchases = const [
+          MonetizationPurchaseUpdate(
+            productId: 'remove_ads',
+            status: MonetizationPurchaseStatus.purchased,
+            verificationData: 'signed-receipt',
+            pendingCompletePurchase: false,
+            source: 'active-purchase',
+          ),
+        ];
+      final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+      final controller = MonetizationController(
+        buildConfig: enabledConfig,
+        gateway: gateway,
+        entitlementStore: store,
+        eventTracker: ignoreMonetizationEvent,
+      );
+      addTearDown(controller.dispose);
+      await controller.initialize();
+
+      gateway.activePurchases = const [];
+      await controller.restorePurchases();
+
+      expect(controller.hasRemovedAds, isFalse);
+      expect(store.hasRemovedAds, isFalse);
+      expect(controller.canShowAds, isTrue);
+      expect(gateway.activePurchaseQueryCalls, 2);
+      expect(gateway.consentUpdateCalls, 1);
+      expect(gateway.mobileAdsInitializeCalls, 1);
+    },
+  );
+
+  test('resuming the app reconciles a refunded purchase', () async {
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [
+        MonetizationPurchaseUpdate(
+          productId: 'remove_ads',
+          status: MonetizationPurchaseStatus.purchased,
+          verificationData: 'signed-receipt',
+          pendingCompletePurchase: false,
+          source: 'active-purchase',
+        ),
+      ];
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    gateway.activePurchases = const [];
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.hasRemovedAds, isFalse);
+    expect(store.hasRemovedAds, isFalse);
+    expect(gateway.activePurchaseQueryCalls, 2);
+    expect(gateway.mobileAdsInitializeCalls, 1);
   });
 
   test(
@@ -96,6 +225,7 @@ void main() {
         entitlementStore: store,
         eventTracker: ignoreMonetizationEvent,
       );
+      addTearDown(controller.dispose);
       await controller.initialize();
 
       gateway.emitPurchase(
@@ -125,6 +255,7 @@ void main() {
       entitlementStore: store,
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
     await controller.initialize();
 
     gateway.emitPurchase(
@@ -151,6 +282,7 @@ void main() {
       entitlementStore: MemoryAdEntitlementStore(),
       eventTracker: ignoreMonetizationEvent,
     );
+    addTearDown(controller.dispose);
     await controller.initialize();
 
     await controller.buyRemoveAds();

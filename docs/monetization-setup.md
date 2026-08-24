@@ -30,11 +30,15 @@ To use a different product ID, build with:
 --dart-define=REMOVE_ADS_PRODUCT_ID=your_product_id
 ```
 
-The current release verifies that Google Play classified the event as a
-purchased/restored transaction and that receipt data is present. Before the app
-needs strong refund/revocation or tamper resistance, replace
-`ReceiptPresencePurchaseVerifier` with server-side Google Play Developer API
-verification and Real-time Developer Notifications.
+The app reconciles the locally cached entitlement against Google Play's active
+purchases at startup, when the app returns to the foreground, and when the user
+requests purchase restoration. A successful query without `remove_ads` revokes
+the cached entitlement; a failed query preserves the last known state instead
+of treating a store error as a refund. Purchase delivery still verifies only
+that Google Play classified the transaction as purchased/restored and that
+receipt data is present. For stronger tamper resistance or near-real-time
+revocation, replace `ReceiptPresencePurchaseVerifier` with server-side Google
+Play Developer API verification and Real-time Developer Notifications.
 
 ## app-ads.txt and store declarations
 
