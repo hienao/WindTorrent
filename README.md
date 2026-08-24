@@ -156,7 +156,7 @@ dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 | tr -d '\n'),$(print
 
 Google Play 审核所需的隔离下载器环境位于
 [`deploy/play-review/`](deploy/play-review/README.md)，可通过 Docker Compose
-部署 Aria2、qBittorrent、Transmission 和自动 HTTPS 反向代理。真实域名与审核凭据仅写入该目录中被忽略的 `.env`，禁止提交到 Git。
+部署 Aria2、qBittorrent 和 Transmission。审核凭据仅写入该目录中被忽略的 `.env`，禁止提交到 Git。
 
 GitHub 发布规则：
 

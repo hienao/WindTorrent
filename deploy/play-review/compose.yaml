@@ -7,30 +7,6 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
-      ARIA2_DOMAIN: ${ARIA2_DOMAIN:?Set ARIA2_DOMAIN in .env}
-      QBIT_DOMAIN: ${QBIT_DOMAIN:?Set QBIT_DOMAIN in .env}
-      TRANSMISSION_DOMAIN: ${TRANSMISSION_DOMAIN:?Set TRANSMISSION_DOMAIN in .env}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ${DATA_ROOT:-./runtime}/caddy/data:/data
-      - ${DATA_ROOT:-./runtime}/caddy/config:/config
-    depends_on:
-      - aria2
-      - qbittorrent
-      - transmission
-    networks:
-      - review
-    logging: *default-logging
-
   aria2:
     image: p3terx/aria2-pro:latest
     restart: unless-stopped
@@ -45,39 +21,34 @@ services:
       DISK_CACHE: ${ARIA2_DISK_CACHE:-64M}
       IPV6_MODE: "false"
       UPDATE_TRACKERS: "true"
-    expose:
-      - "6800"
     ports:
-      - "127.0.0.1:${ARIA2_ADMIN_PORT:-6800}:6800"
+      - "${ARIA2_RPC_PORT:-6800}:6800"
       - "${ARIA2_PEER_PORT:-6888}:${ARIA2_PEER_PORT:-6888}"
       - "${ARIA2_PEER_PORT:-6888}:${ARIA2_PEER_PORT:-6888}/udp"
     volumes:
       - ${DATA_ROOT:-./runtime}/aria2/config:/config
       - ${DOWNLOAD_ROOT:-./runtime/downloads}/aria2:/downloads
-    networks:
-      - review
     logging: *default-logging
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: qbittorrentofficial/qbittorrent-nox:latest
     restart: unless-stopped
+    stop_grace_period: 30m
+    read_only: false
     environment:
+      QBT_LEGAL_NOTICE: confirm
+      QBT_WEBUI_PORT: ${QBIT_WEBUI_PORT:-8080}
+      QBT_TORRENTING_PORT: ${QBIT_PEER_PORT:-6881}
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
       TZ: ${TZ:-Etc/UTC}
-      WEBUI_PORT: "8080"
-      TORRENTING_PORT: ${QBIT_PEER_PORT:-6881}
-    expose:
-      - "8080"
     ports:
-      - "127.0.0.1:${QBIT_ADMIN_PORT:-8080}:8080"
+      - "${QBIT_WEBUI_PORT:-8080}:${QBIT_WEBUI_PORT:-8080}"
       - "${QBIT_PEER_PORT:-6881}:${QBIT_PEER_PORT:-6881}"
       - "${QBIT_PEER_PORT:-6881}:${QBIT_PEER_PORT:-6881}/udp"
     volumes:
       - ${DATA_ROOT:-./runtime}/qbittorrent/config:/config
       - ${DOWNLOAD_ROOT:-./runtime/downloads}/qbittorrent:/downloads
-    networks:
-      - review
     logging: *default-logging
 
   transmission:
@@ -90,20 +61,12 @@ services:
       USER: ${TRANSMISSION_USERNAME:?Set TRANSMISSION_USERNAME in .env}
       PASS: ${TRANSMISSION_PASSWORD:?Set TRANSMISSION_PASSWORD in .env}
       PEERPORT: ${TRANSMISSION_PEER_PORT:-51413}
-    expose:
-      - "9091"
     ports:
-      - "127.0.0.1:${TRANSMISSION_ADMIN_PORT:-9091}:9091"
+      - "${TRANSMISSION_WEBUI_PORT:-9091}:9091"
       - "${TRANSMISSION_PEER_PORT:-51413}:${TRANSMISSION_PEER_PORT:-51413}"
       - "${TRANSMISSION_PEER_PORT:-51413}:${TRANSMISSION_PEER_PORT:-51413}/udp"
     volumes:
       - ${DATA_ROOT:-./runtime}/transmission/config:/config
       - ${DOWNLOAD_ROOT:-./runtime/downloads}/transmission:/downloads
       - ${DATA_ROOT:-./runtime}/transmission/watch:/watch
-    networks:
-      - review
     logging: *default-logging
-
-networks:
-  review:
-    driver: bridge

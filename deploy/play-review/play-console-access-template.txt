@@ -14,9 +14,9 @@ To review downloader-management functionality, use the dedicated qBittorrent
 server below. It is publicly accessible worldwide and does not require a VPN,
 OTP, CAPTCHA, QR code, IP allowlisting, or two-factor authentication.
 
-Server address: REPLACE_WITH_QBIT_DOMAIN
-Port: 443
-HTTPS: On
+Server address: REPLACE_WITH_PUBLIC_SERVER_IP_OR_HOST
+Port: 8080
+HTTPS: Off
 Username: REPLACE_WITH_QBITTORRENT_REVIEW_USERNAME
 Password: REPLACE_WITH_QBITTORRENT_REVIEW_PASSWORD
 
@@ -27,7 +27,7 @@ Review steps:
 4. Enter "Google Play Review" as the downloader name.
 5. Select "qBittorrent".
 6. Enter the server address, port, username, and password shown above.
-7. Enable HTTPS.
+7. Keep HTTPS disabled.
 8. Tap "Save Config".
 9. After the connection succeeds, the Data, Downloaders, and Tasks features
    are available for review.

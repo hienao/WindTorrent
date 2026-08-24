@@ -1,25 +1,32 @@
 # Google Play review downloader stack
 
 This Compose project runs isolated Aria2, qBittorrent, and Transmission
-instances for Google Play review. Caddy terminates HTTPS for three dedicated
-hostnames. Downloader administration ports bind only to server loopback;
-BitTorrent peer ports remain public.
+instances for Google Play review. The downloader ports are exposed directly;
+there is no reverse proxy or TLS termination in this stack.
+
+[qBittorrent uses its upstream official image](https://github.com/qbittorrent/docker-qbittorrent-nox).
+Transmission and aria2 do not publish official runtime images, so this stack
+uses the maintained LinuxServer Transmission image and P3TERX Aria2 Pro image
+respectively.
 
 Do not connect this stack to personal downloads or storage. Keep it online and
 globally reachable for as long as the credentials remain in Play Console.
 
-## 1. Prepare DNS and firewall
+## 1. Prepare the server and firewall
 
-Create three DNS A/AAAA records pointing to the Docker server:
+Use a dedicated public server IP or create one DNS A/AAAA record pointing to
+the Docker server. Allow inbound TCP on the three service ports:
 
-- `aria2-review.example.com`
-- `qbit-review.example.com`
-- `transmission-review.example.com`
+- `6800` for Aria2 RPC
+- `8080` for qBittorrent Web API
+- `9091` for Transmission RPC
 
-Allow inbound TCP `80` and TCP/UDP `443`. Also allow the configured peer ports
-on both TCP and UDP: `6888`, `6881`, and `51413` by default. Do not expose host
-ports `6800`, `8080`, or `9091`; Compose binds them to `127.0.0.1` for local
-administration only.
+Also allow the configured peer ports on both TCP and UDP: `6888`, `6881`, and
+`51413` by default.
+
+Because there is no TLS proxy, service credentials travel over plain HTTP.
+Deploy this review stack on an isolated, quota-limited server and do not reuse
+personal or production credentials.
 
 ## 2. Configure the deployment
 
@@ -32,14 +39,14 @@ openssl rand -hex 24
 openssl rand -hex 24
 ```
 
-Edit `.env` and replace every example domain, email address, UID/GID, and
-secret. Credentials must contain ASCII characters only for Play review.
+Edit `.env` and replace every UID/GID and secret. Credentials must contain
+ASCII characters only for Play review. Change the public ports if their
+defaults conflict with another service.
 
 Prepare writable directories before the first start:
 
 ```bash
 mkdir -p \
-  runtime/caddy/data runtime/caddy/config \
   runtime/aria2/config runtime/downloads/aria2 \
   runtime/qbittorrent/config runtime/downloads/qbittorrent \
   runtime/transmission/config runtime/transmission/watch \
@@ -59,35 +66,24 @@ docker compose up -d
 docker compose ps
 ```
 
-Caddy obtains public TLS certificates automatically. DNS must already resolve
-to the server, and ports 80/443 must be reachable for certificate issuance.
-
 ## 3. Set a persistent qBittorrent review account
 
-The LinuxServer qBittorrent image intentionally generates a temporary password
-for the `admin` user on first startup. Read it from the logs:
+The official qBittorrent image generates a temporary password for the `admin`
+user on first startup. Read it from the logs:
 
 ```bash
 docker compose logs qbittorrent
 ```
 
-From an administrator workstation, create an SSH tunnel to the loopback-only
-Web UI:
-
-```bash
-ssh -L 18080:127.0.0.1:8080 SERVER_USER@SERVER_HOST
-```
-
-Open `http://127.0.0.1:18080`, sign in as `admin` with the temporary password,
-then go to **Tools > Options > Web UI** and:
+Open `http://SERVER_HOST:QBIT_WEBUI_PORT`, sign in as `admin` with the temporary
+password, then go to **Tools > Options > Web UI** and:
 
 1. Set a permanent ASCII-only reviewer username and password.
-2. Keep qBittorrent's own HTTPS option disabled; Caddy provides HTTPS.
+2. Keep qBittorrent's HTTPS option disabled.
 3. Keep CSRF and clickjacking protection enabled.
-4. Enable host-header validation and add `*; qbit-review.example.com` to
-   **Server domains**, replacing the example with `QBIT_DOMAIN` from `.env`.
-5. Save the settings and verify a new login through
-   `https://qbit-review.example.com`.
+4. Enable host-header validation and add the public hostname or IP used by the
+   reviewer to **Server domains**.
+5. Save the settings and verify a new login through the public address.
 
 The qBittorrent username/password persists under
 `runtime/qbittorrent/config`. Back up that directory and never delete it while
@@ -99,11 +95,11 @@ Use these values in a Play-track WindTorrent build:
 
 | Downloader | Server address | Port | HTTPS | Credential |
 | --- | --- | ---: | --- | --- |
-| Aria2 | value of `ARIA2_DOMAIN` | 443 | On | `ARIA2_RPC_SECRET` |
-| qBittorrent | value of `QBIT_DOMAIN` | 443 | On | Permanent account from step 3 |
-| Transmission | value of `TRANSMISSION_DOMAIN` | 443 | On | `TRANSMISSION_USERNAME` / `TRANSMISSION_PASSWORD` |
+| Aria2 | public server IP or hostname | `ARIA2_RPC_PORT` | Off | `ARIA2_RPC_SECRET` |
+| qBittorrent | public server IP or hostname | `QBIT_WEBUI_PORT` | Off | Permanent account from step 3 |
+| Transmission | public server IP or hostname | `TRANSMISSION_WEBUI_PORT` | Off | `TRANSMISSION_USERNAME` / `TRANSMISSION_PASSWORD` |
 
-Test from a mobile network, not only from the server LAN. The three hostnames
+Test from a mobile network, not only from the server LAN. All three services
 must work without VPN, IP allowlisting, OTP, CAPTCHA, or location restrictions.
 
 For reviewer-visible content, add only a legal public download such as an
