@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/features/monetization/data/ad_entitlement_store.dart';
 import 'package:windwalker/features/monetization/data/monetization_gateway.dart';
@@ -13,7 +13,8 @@ enum MonetizationPhase { disabled, idle, initializing, ready }
 typedef MonetizationEventTracker =
     Future<void> Function(String name, {Map<String, Object>? params});
 
-class MonetizationController extends ChangeNotifier {
+class MonetizationController extends ChangeNotifier
+    with WidgetsBindingObserver {
   MonetizationController({
     MonetizationBuildConfig? buildConfig,
     MonetizationGateway? gateway,
@@ -51,6 +52,7 @@ class MonetizationController extends ChangeNotifier {
   bool _hasRemovedAds = false;
   bool _purchasePending = false;
   bool _restorePending = false;
+  bool _observingLifecycle = false;
   String? _operationalError;
   String? _purchaseError;
 
@@ -92,6 +94,8 @@ class MonetizationController extends ChangeNotifier {
     await _initializeAds();
 
     _phase = MonetizationPhase.ready;
+    WidgetsBinding.instance.addObserver(this);
+    _observingLifecycle = true;
     notifyListeners();
   }
 
@@ -103,6 +107,20 @@ class MonetizationController extends ChangeNotifier {
     } catch (error, stackTrace) {
       _purchaseError = error.toString();
       Log.e('初始化去广告商品失败', error: error, stackTrace: stackTrace, tag: _tag);
+    }
+
+    if (_removeAdsProduct != null) {
+      try {
+        await _reconcileActivePurchases();
+      } catch (error, stackTrace) {
+        _operationalError = error.toString();
+        Log.e(
+          '同步去广告权益失败，保留本地权益状态',
+          error: error,
+          stackTrace: stackTrace,
+          tag: _tag,
+        );
+      }
     }
     notifyListeners();
   }
@@ -174,7 +192,7 @@ class MonetizationController extends ChangeNotifier {
     _restorePending = true;
     notifyListeners();
     try {
-      await _activeGateway.restorePurchases();
+      await refreshEntitlement();
       unawaited(_eventTracker('remove_ads_restore_requested'));
     } catch (error, stackTrace) {
       _purchaseError = error.toString();
@@ -182,6 +200,72 @@ class MonetizationController extends ChangeNotifier {
     } finally {
       _restorePending = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> refreshEntitlement() async {
+    if (!isSupported || _removeAdsProduct == null) return;
+
+    final hadRemovedAds = _hasRemovedAds;
+    await _reconcileActivePurchases();
+    if (hadRemovedAds && !_hasRemovedAds) {
+      await _initializeAds();
+    }
+  }
+
+  Future<void> _reconcileActivePurchases() async {
+    final purchases = await _activeGateway.queryActivePurchases();
+    final entitledPurchases = purchases
+        .where(
+          (purchase) =>
+              purchase.productId == _buildConfig.removeAdsProductId &&
+              (purchase.status == MonetizationPurchaseStatus.purchased ||
+                  purchase.status == MonetizationPurchaseStatus.restored),
+        )
+        .toList(growable: false);
+
+    if (entitledPurchases.isEmpty) {
+      if (_hasRemovedAds) {
+        await _entitlementStore.setHasRemovedAds(false);
+        _hasRemovedAds = false;
+        notifyListeners();
+      }
+      return;
+    }
+
+    final purchase = entitledPurchases.single;
+    if (!await _purchaseVerifier.verify(purchase)) {
+      throw StateError('Active purchase receipt verification failed.');
+    }
+
+    if (!_hasRemovedAds) {
+      await _entitlementStore.setHasRemovedAds(true);
+      _hasRemovedAds = true;
+    }
+    await _activeGateway.completePurchase(purchase);
+    notifyListeners();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _phase == MonetizationPhase.ready) {
+      unawaited(_refreshEntitlementAfterResume());
+    }
+  }
+
+  Future<void> _refreshEntitlementAfterResume() async {
+    try {
+      await refreshEntitlement();
+    } catch (error, stackTrace) {
+      _operationalError = error.toString();
+      notifyListeners();
+      Log.e(
+        'App 回到前台时同步去广告权益失败，保留本地权益状态',
+        error: error,
+        stackTrace: stackTrace,
+        tag: _tag,
+      );
     }
   }
 
@@ -266,6 +350,9 @@ class MonetizationController extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_observingLifecycle) {
+      WidgetsBinding.instance.removeObserver(this);
+    }
     _purchaseSubscription?.cancel();
     final gateway = _gateway;
     if (gateway != null) {
