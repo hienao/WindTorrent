@@ -154,10 +154,6 @@ dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 | tr -d '\n'),$(print
 
 发布命令需要通过 `ANDROID_KEYSTORE_FILE`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`PLAY_SERVICE_ACCOUNT_FILE`、`ADMOB_ANDROID_APP_ID` 和 `ADMOB_OVERVIEW_AD_UNIT_ID` 提供签名、Google Play 凭证与正式广告配置；这些文件和配置不会提交到 Git。
 
-Google Play 审核所需的隔离下载器环境位于
-[`deploy/play-review/`](deploy/play-review/README.md)，可通过 Docker Compose
-部署 Aria2、qBittorrent 和 Transmission。审核凭据仅写入该目录中被忽略的 `.env`，禁止提交到 Git。
-
 GitHub 发布规则：
 
 - PR 合并到 `beta`：仅构建 `github + beta`，在 GitHub Releases 中创建 Pre-release，不构建或上传 Google Play AAB。
