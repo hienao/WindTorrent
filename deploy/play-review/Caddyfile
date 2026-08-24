@@ -1,0 +1,19 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$ARIA2_DOMAIN} {
+	reverse_proxy aria2:6800
+}
+
+{$QBIT_DOMAIN} {
+	reverse_proxy qbittorrent:8080 {
+		header_up Host qbittorrent:8080
+		header_up X-Forwarded-Host {host}
+	}
+}
+
+{$TRANSMISSION_DOMAIN} {
+	reverse_proxy transmission:9091
+}

@@ -50,3 +50,5 @@ app.*.map.json
 node_modules/
 .superpowers/
 android/.kotlin/
+/deploy/play-review/.env
+/deploy/play-review/runtime/
