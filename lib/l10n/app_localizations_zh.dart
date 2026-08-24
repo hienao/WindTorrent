@@ -1252,28 +1252,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get restorePurchasesRequested => '已请求恢复购买';
 
   @override
-  String get debugResetRemoveAds => '重置去广告购买（Debug）';
-
-  @override
-  String get debugResetRemoveAdsDesc => '消费当前 Google Play 购买并撤销本地权益';
-
-  @override
-  String get debugResetRemoveAdsConfirmTitle => '确认重置去广告购买？';
-
-  @override
-  String get debugResetRemoveAdsConfirmBody =>
-      '这会消费当前购买记录、恢复广告，并允许再次购买 remove_ads。仅用于测试。';
-
-  @override
-  String get debugResetRemoveAdsConfirmAction => '确认重置';
-
-  @override
-  String get debugResetRemoveAdsSucceeded => '去广告购买已重置，可以重新购买。';
-
-  @override
-  String get debugResetRemoveAdsFailed => '重置失败，请检查 Google Play 连接后重试。';
-
-  @override
   String get purchaseFailed => '购买未能完成，请稍后重试。';
 
   @override

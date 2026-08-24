@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -161,30 +160,6 @@ class _SettingsPageState extends State<SettingsPage> {
                                       monetization,
                                     ),
                             ),
-                            if (kDebugMode) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              NeoSettingRow(
-                                icon: Icons.delete_forever_outlined,
-                                title: l10n.debugResetRemoveAds,
-                                subtitle: l10n.debugResetRemoveAdsDesc,
-                                isDestructive: true,
-                                trailing: monetization.debugResetPending
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(Icons.chevron_right_rounded),
-                                onTap: monetization.debugResetPending
-                                    ? null
-                                    : () => _confirmDebugResetRemoveAds(
-                                        context,
-                                        monetization,
-                                      ),
-                              ),
-                            ],
                             if (monetization.privacyOptionsRequired) ...[
                               const SizedBox(height: AppSpacing.sm),
                               NeoSettingRow(
@@ -296,43 +271,6 @@ class _SettingsPageState extends State<SettingsPage> {
         ).showSnackBar(SnackBar(content: Text(l10n.adPrivacyOptionsFailed)));
       }
     }
-  }
-
-  Future<void> _confirmDebugResetRemoveAds(
-    BuildContext context,
-    MonetizationController monetization,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.debugResetRemoveAdsConfirmTitle),
-        content: Text(l10n.debugResetRemoveAdsConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.debugResetRemoveAdsConfirmAction),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
-    final succeeded = await monetization.debugResetRemoveAdsPurchase();
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          succeeded
-              ? l10n.debugResetRemoveAdsSucceeded
-              : l10n.debugResetRemoveAdsFailed,
-        ),
-      ),
-    );
   }
 
   String _themeModeLabel(BuildContext context, AppThemeMode mode) {

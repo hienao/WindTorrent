@@ -2470,48 +2470,6 @@ abstract class AppLocalizations {
   /// **'Purchase restoration requested'**
   String get restorePurchasesRequested;
 
-  /// No description provided for @debugResetRemoveAds.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset ad-removal purchase (Debug)'**
-  String get debugResetRemoveAds;
-
-  /// No description provided for @debugResetRemoveAdsDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Consume the active Google Play purchase and revoke local access'**
-  String get debugResetRemoveAdsDesc;
-
-  /// No description provided for @debugResetRemoveAdsConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset the ad-removal purchase?'**
-  String get debugResetRemoveAdsConfirmTitle;
-
-  /// No description provided for @debugResetRemoveAdsConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This consumes the current purchase, restores ads, and allows remove_ads to be purchased again. For testing only.'**
-  String get debugResetRemoveAdsConfirmBody;
-
-  /// No description provided for @debugResetRemoveAdsConfirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset purchase'**
-  String get debugResetRemoveAdsConfirmAction;
-
-  /// No description provided for @debugResetRemoveAdsSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Ad-removal purchase reset. It can now be purchased again.'**
-  String get debugResetRemoveAdsSucceeded;
-
-  /// No description provided for @debugResetRemoveAdsFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset failed. Check the Google Play connection and try again.'**
-  String get debugResetRemoveAdsFailed;
-
   /// No description provided for @purchaseFailed.
   ///
   /// In en, this message translates to:

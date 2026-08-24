@@ -157,66 +157,12 @@ void main() {
       expect(find.text('Remove ads permanently'), findsOneWidget);
       expect(find.text(r'One-time purchase · $2.99'), findsOneWidget);
       expect(find.text('Restore purchases'), findsOneWidget);
-      expect(find.text('Reset ad-removal purchase (Debug)'), findsOneWidget);
       expect(find.text('Ad privacy options'), findsOneWidget);
 
       await tester.tap(find.text('Remove ads permanently'));
       await tester.pump();
 
       expect(gateway.purchaseCalls, 1);
-    });
-
-    testWidgets('Debug reset requires confirmation and consumes purchase', (
-      tester,
-    ) async {
-      const purchase = MonetizationPurchaseUpdate(
-        productId: 'remove_ads',
-        status: MonetizationPurchaseStatus.purchased,
-        verificationData: 'signed-receipt',
-        pendingCompletePurchase: false,
-        source: 'active-purchase',
-      );
-      final gateway = FakeMonetizationGateway()
-        ..activePurchases = const [purchase];
-      final monetization = MonetizationController(
-        buildConfig: const MonetizationBuildConfig(
-          enabled: true,
-          overviewAdUnitId: 'test-overview',
-          removeAdsProductId: 'remove_ads',
-        ),
-        gateway: gateway,
-        entitlementStore: MemoryAdEntitlementStore(hasRemovedAds: true),
-        eventTracker: ignoreMonetizationEvent,
-      );
-      await monetization.initialize();
-
-      await tester.pumpWidget(
-        createTestApp(
-          downloaderController: downloaderController,
-          settingsController: settingsController,
-          monetizationController: monetization,
-          initialLocation: '/settings',
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final resetRow = find.text('Reset ad-removal purchase (Debug)');
-      await tester.ensureVisible(resetRow);
-      await tester.tap(resetRow);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Reset the ad-removal purchase?'), findsOneWidget);
-      expect(gateway.consumeCalls, 0);
-
-      await tester.tap(find.text('Reset purchase'));
-      await tester.pumpAndSettle();
-
-      expect(gateway.consumeCalls, 1);
-      expect(monetization.hasRemovedAds, isFalse);
-      expect(
-        find.text('Ad-removal purchase reset. It can now be purchased again.'),
-        findsOneWidget,
-      );
     });
 
     testWidgets('canceling Play purchase re-enables remove ads row', (

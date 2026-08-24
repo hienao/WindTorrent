@@ -4,7 +4,6 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
-import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:windwalker/features/monetization/domain/monetization_models.dart';
 
 abstract interface class MonetizationGateway {
@@ -31,8 +30,6 @@ abstract interface class MonetizationGateway {
   Future<bool> buyRemoveAds();
 
   Future<void> completePurchase(MonetizationPurchaseUpdate purchase);
-
-  Future<void> consumePurchase(MonetizationPurchaseUpdate purchase);
 
   Future<void> dispose();
 }
@@ -179,20 +176,6 @@ class GoogleMonetizationGateway implements MonetizationGateway {
     final details = purchase.source as PurchaseDetails;
     if (details.pendingCompletePurchase) {
       await _inAppPurchase.completePurchase(details);
-    }
-  }
-
-  @override
-  Future<void> consumePurchase(MonetizationPurchaseUpdate purchase) async {
-    final details = purchase.source as PurchaseDetails;
-    final addition = _inAppPurchase
-        .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
-    final result = await addition.consumePurchase(details);
-    if (result.responseCode != BillingResponse.ok) {
-      throw StateError(
-        'Google Play purchase consumption failed: '
-        '${result.responseCode.name}: ${result.debugMessage}',
-      );
     }
   }
 
