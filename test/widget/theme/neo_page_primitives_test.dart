@@ -135,7 +135,7 @@ void main() {
     );
     expect(decoration.boxShadow?.first.offset, const Offset(3, 3));
     expect(label.style?.fontSize, 12);
-    expect(label.style?.fontWeight, FontWeight.w800);
+    expect(label.style?.fontWeight, FontWeight.w600);
   });
 
   testWidgets('NeoFilterStrip leaves room for pill shadows', (tester) async {

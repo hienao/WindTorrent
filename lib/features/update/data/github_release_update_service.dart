@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:windwalker/core/config/build_channel_config.dart';
+import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/features/update/data/update_service.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
@@ -125,13 +126,11 @@ class GitHubReleaseUpdateService implements UpdateService {
 
   @override
   Future<void> openUpdatePage(UpdateCheckResult result) async {
-    final rawUrl = result.updatePageUrl;
-    if (rawUrl == null) {
-      throw StateError('GitHub update result has no release page URL.');
-    }
-    final launched = await _urlLauncher(Uri.parse(rawUrl));
+    final launched = await _urlLauncher(Uri.parse(AppConstants.playStoreUrl));
     if (!launched) {
-      throw StateError('Unable to open GitHub Release page: $rawUrl');
+      throw StateError(
+        'Unable to open Google Play listing: ${AppConstants.playStoreUrl}',
+      );
     }
   }
 

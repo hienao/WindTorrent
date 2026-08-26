@@ -121,7 +121,7 @@ class NeoOverviewHeader extends StatelessWidget {
               Text(
                 title,
                 style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
@@ -272,7 +272,7 @@ class _MetricPill extends StatelessWidget {
           child: Text(
             value,
             maxLines: 1,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         const SizedBox(height: 2),
@@ -494,9 +494,9 @@ class _StatusTile extends StatelessWidget {
                 '${item.value}',
                 maxLines: 1,
                 style: textTheme.titleLarge?.copyWith(
-                  fontSize: 22,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -507,8 +507,8 @@ class _StatusTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall?.copyWith(
                 fontSize: 12,
-                height: 1,
-                fontWeight: FontWeight.w700,
+                height: 1.15,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],
@@ -544,7 +544,7 @@ class NeoDownloaderDistribution extends StatelessWidget {
             l10n.downloaderDistribution,
             style: Theme.of(
               context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
           Row(
@@ -629,8 +629,8 @@ class _DownloaderRingPainter extends CustomPainter {
     final textSpan = TextSpan(
       text: '$total',
       style: const TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
         color: Color(0xFF0F172A),
       ),
     );
@@ -669,7 +669,7 @@ class _DownloaderTypeSummary extends StatelessWidget {
       children: [
         Text(
           l10n.multiProtocolDownloaders,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         for (final entry in perType.entries)
@@ -767,7 +767,7 @@ class _DownloaderDistributionRow extends StatelessWidget {
                     Text(
                       '$tasks',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(

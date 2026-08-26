@@ -23,10 +23,12 @@ void main() {
     int selectedIndex = 0,
     required ValueChanged<int> onTabSelected,
     NeoHomeFabConfig? fabConfig,
+    ThemeMode themeMode = ThemeMode.light,
   }) {
     return MaterialApp(
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
       home: NeoHomeShell(
         selectedIndex: selectedIndex,
         onTabSelected: onTabSelected,
@@ -93,5 +95,21 @@ void main() {
 
     expect(find.byTooltip('添加下载器'), findsNothing);
     expect(find.byIcon(Icons.add_rounded), findsNothing);
+  });
+
+  testWidgets('dark theme uses readable muted color for unselected tabs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildSubject(onTabSelected: (_) {}, themeMode: ThemeMode.dark),
+    );
+
+    final selectedIcon = tester.widget<Icon>(find.byIcon(Icons.dashboard));
+    final unselectedIcon = tester.widget<Icon>(
+      find.byIcon(Icons.storage_outlined),
+    );
+
+    expect(selectedIcon.color, const Color(0xFF5B9CFF));
+    expect(unselectedIcon.color, const Color(0xFF94A3B8));
   });
 }

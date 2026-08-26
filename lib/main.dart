@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:windwalker/app.dart';
+import 'package:windwalker/core/utils/app_version.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/core/utils/startup_trace.dart';
 import 'package:windwalker/services/analytics_service.dart';
@@ -70,8 +71,10 @@ void main() async {
   // first_open 上报（基于 GetStorage 标记位，必须在 GetStorage.init() 之后）
   await _trackFirstOpenIfNeeded();
 
+  final appInfo = await AppVersion.info();
+
   StartupTrace.mark('run_app');
-  runApp(const WindTorrentApp());
+  runApp(WindTorrentApp(installTime: appInfo.installTime));
 }
 
 /// 首次安装上报。基于 GetStorage 的 app_first_open 标记位，
