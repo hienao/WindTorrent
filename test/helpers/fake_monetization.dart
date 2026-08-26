@@ -10,17 +10,51 @@ Future<void> ignoreMonetizationEvent(
 }) async {}
 
 class MemoryAdEntitlementStore implements AdEntitlementStore {
-  MemoryAdEntitlementStore({bool hasRemovedAds = false})
-    : _hasRemovedAds = hasRemovedAds;
+  MemoryAdEntitlementStore({
+    bool hasRemovedAds = false,
+    DateTime? lastVerificationAttemptAt,
+  }) : _hasRemovedAds = hasRemovedAds,
+       _lastVerificationAttemptAt = lastVerificationAttemptAt;
 
   bool _hasRemovedAds;
+  DateTime? _lastVerificationAttemptAt;
 
   @override
   bool get hasRemovedAds => _hasRemovedAds;
 
   @override
+  DateTime? get lastVerificationAttemptAt => _lastVerificationAttemptAt;
+
+  @override
   Future<void> setHasRemovedAds(bool value) async {
     _hasRemovedAds = value;
+  }
+
+  @override
+  Future<void> setLastVerificationAttemptAt(DateTime value) async {
+    _lastVerificationAttemptAt = value;
+  }
+}
+
+class FakePurchaseVerifier implements PurchaseVerifier {
+  FakePurchaseVerifier({
+    PurchaseVerificationResult result = const PurchaseVerificationResult(
+      state: PurchaseVerificationState.active,
+      reason: 'test_active',
+    ),
+  }) : _result = result;
+
+  PurchaseVerificationResult _result;
+  int calls = 0;
+
+  set result(PurchaseVerificationResult value) => _result = value;
+
+  @override
+  Future<PurchaseVerificationResult> verify(
+    MonetizationPurchaseUpdate purchase,
+  ) async {
+    calls++;
+    return _result;
   }
 }
 

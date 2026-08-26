@@ -172,7 +172,7 @@
   <main class="container">
     <article class="privacy-content">
       <h1 data-i18n="title">隐私政策</h1>
-      <p class="updated" data-i18n="updated">最后更新：2026年8月23日</p>
+      <p class="updated" data-i18n="updated">最后更新：2026年8月26日</p>
 
       <p data-i18n="intro">WindTorrent（包名：com.hienao.windtorrent）是一款用于管理用户自行配置的 Aria2、qBittorrent 和 Transmission 服务的远程下载管理工具。本政策说明 WindTorrent 如何处理与本地配置、下载器连接、本地文件备份和使用分析有关的数据。</p>
 
@@ -207,6 +207,7 @@
       </ul>
       <p data-i18n="analytics_excluded">WindTorrent 自行定义的分析事件不包含服务器地址、端口、路径、下载 URL、磁力链接、种子文件内容、下载任务名、文件名、邮箱、手机号、用户名、密码、密钥或令牌。我们不会使用分析数据识别您的下载内容。</p>
       <p data-i18n="ads_desc">从 Google Play 分发的 WindTorrent 版本可能在不包含任务名、文件名、下载地址或下载器凭据的总览页面展示 Google Mobile Ads 广告。依据您的地区、设备设置和隐私选择，广告 SDK 可能处理 IP 地址及由其推断的大致位置、应用交互、诊断信息、广告 ID、App Set ID 和其他设备标识符，用于广告投放、衡量和反欺诈。您可以在应用的广告隐私选项中查看或修改适用的选择。</p>
+      <p data-i18n="billing_verification">为了确认永久去广告购买是否仍然有效，Google Play 版本会将 Google Play 购买令牌发送至我们托管在 Cloudflare Workers 上的验证接口，再由该接口向 Google Play Developer API 查询购买状态。验证接口不会持久化购买令牌或查询结果，也不会接收下载器配置、下载地址或下载内容。</p>
 
       <h2 data-i18n="third_title">5. 第三方服务</h2>
       <p data-i18n="third_desc">WindTorrent 使用以下第三方服务：</p>
@@ -214,10 +215,12 @@
         <li data-i18n="third_firebase"><strong>Firebase Analytics：</strong>用于应用使用分析和稳定性改进。</li>
         <li data-i18n="third_ads"><strong>Google Mobile Ads：</strong>用于在 Google Play 版本的总览页面展示和衡量广告。</li>
         <li data-i18n="third_billing"><strong>Google Play Billing：</strong>用于处理永久去广告的一次性应用内购买和恢复购买。</li>
+        <li data-i18n="third_cloudflare"><strong>Cloudflare Workers：</strong>用于安全转发购买令牌并向 Google Play 验证去广告购买状态。</li>
         <li data-i18n="third_review"><strong>Google Play 应用内评价：</strong>用于请求用户在 Google Play 中评价应用。</li>
         <li data-i18n="third_update"><strong>Google Play 应用内更新：</strong>用于检查并提示可用的应用更新。</li>
       </ul>
       <p data-i18n="google_policy">Google 会根据其隐私政策处理相关信息：<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</a></p>
+      <p data-i18n="cloudflare_policy">Cloudflare 会根据其隐私政策处理相关信息：<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">https://www.cloudflare.com/privacypolicy/</a></p>
 
       <h2 data-i18n="sharing_title">6. 数据共享和出售</h2>
       <p data-i18n="sharing_desc">除向您指定的下载器以及上述为实现功能所必需的第三方服务传输数据外，我们不会出售、出租或向广告商提供您的个人信息、下载器配置、凭据或下载内容。</p>
@@ -227,6 +230,7 @@
         <li data-i18n="delete_local"><strong>本地数据：</strong>您可以在应用中删除下载器配置。若要删除全部应用数据和导入回滚快照，可以通过系统设置清除 WindTorrent 的应用数据，或卸载应用。</li>
         <li data-i18n="delete_backup"><strong>导出的备份文件：</strong>备份保存在您通过系统文件选择器指定的位置，需要由您通过系统文件管理器或对应存储服务自行删除。</li>
         <li data-i18n="delete_analytics"><strong>分析数据：</strong>Firebase Analytics 数据的保存和删除遵循 Google/Firebase 的政策与配置。</li>
+        <li data-i18n="delete_verification"><strong>购买验证数据：</strong>购买验证接口不会持久化购买令牌或购买状态；Cloudflare 和 Google 可能依据各自政策处理必要的请求日志与安全数据。</li>
       </ul>
 
       <h2 data-i18n="security_title">8. 数据安全</h2>
@@ -252,7 +256,7 @@
         pageTitle: "隐私政策 - WindTorrent",
         meta_desc: "WindTorrent 隐私政策",
         title: "隐私政策",
-        updated: "最后更新：2026年8月23日",
+        updated: "最后更新：2026年8月26日",
         intro: "WindTorrent（包名：com.hienao.windtorrent）是一款用于管理用户自行配置的 Aria2、qBittorrent 和 Transmission 服务的远程下载管理工具。本政策说明 WindTorrent 如何处理与本地配置、下载器连接、本地文件备份和使用分析有关的数据。",
         no_account: "<strong>无需账号：</strong>WindTorrent 不提供登录或注册功能，不会收集您的姓名、邮箱、手机号或社交账号资料。",
         local_title: "1. 保存在设备本地的数据",
@@ -275,20 +279,24 @@
         analytics_sdk: "<strong>Firebase 自动收集的信息：</strong>Firebase SDK 可能依据设备和系统设置处理应用实例标识、设备信息、广告 ID、Android Privacy Sandbox 标识、IP 地址及由其推断的大致位置，以及诊断或归因相关信息。",
         analytics_excluded: "WindTorrent 自行定义的分析事件不包含服务器地址、端口、路径、下载 URL、磁力链接、种子文件内容、下载任务名、文件名、邮箱、手机号、用户名、密码、密钥或令牌。我们不会使用分析数据识别您的下载内容。",
         ads_desc: "从 Google Play 分发的 WindTorrent 版本可能在不包含任务名、文件名、下载地址或下载器凭据的总览页面展示 Google Mobile Ads 广告。依据您的地区、设备设置和隐私选择，广告 SDK 可能处理 IP 地址及由其推断的大致位置、应用交互、诊断信息、广告 ID、App Set ID 和其他设备标识符，用于广告投放、衡量和反欺诈。您可以在应用的广告隐私选项中查看或修改适用的选择。",
+        billing_verification: "为了确认永久去广告购买是否仍然有效，Google Play 版本会将 Google Play 购买令牌发送至我们托管在 Cloudflare Workers 上的验证接口，再由该接口向 Google Play Developer API 查询购买状态。验证接口不会持久化购买令牌或查询结果，也不会接收下载器配置、下载地址或下载内容。",
         third_title: "5. 第三方服务",
         third_desc: "WindTorrent 使用以下第三方服务：",
         third_firebase: "<strong>Firebase Analytics：</strong>用于应用使用分析和稳定性改进。",
         third_ads: "<strong>Google Mobile Ads：</strong>用于在 Google Play 版本的总览页面展示和衡量广告。",
         third_billing: "<strong>Google Play Billing：</strong>用于处理永久去广告的一次性应用内购买和恢复购买。",
+        third_cloudflare: "<strong>Cloudflare Workers：</strong>用于安全转发购买令牌并向 Google Play 验证去广告购买状态。",
         third_review: "<strong>Google Play 应用内评价：</strong>用于请求用户在 Google Play 中评价应用。",
         third_update: "<strong>Google Play 应用内更新：</strong>用于检查并提示可用的应用更新。",
         google_policy: "Google 会根据其隐私政策处理相关信息：<a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">https://policies.google.com/privacy</a>",
+        cloudflare_policy: "Cloudflare 会根据其隐私政策处理相关信息：<a href=\"https://www.cloudflare.com/privacypolicy/\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.cloudflare.com/privacypolicy/</a>",
         sharing_title: "6. 数据共享和出售",
         sharing_desc: "除向您指定的下载器以及上述为实现功能所必需的第三方服务传输数据外，我们不会出售、出租或向广告商提供您的个人信息、下载器配置、凭据或下载内容。",
         retention_title: "7. 数据保存与删除",
         delete_local: "<strong>本地数据：</strong>您可以在应用中删除下载器配置。若要删除全部应用数据和导入回滚快照，可以通过系统设置清除 WindTorrent 的应用数据，或卸载应用。",
         delete_backup: "<strong>导出的备份文件：</strong>备份保存在您通过系统文件选择器指定的位置，需要由您通过系统文件管理器或对应存储服务自行删除。",
         delete_analytics: "<strong>分析数据：</strong>Firebase Analytics 数据的保存和删除遵循 Google/Firebase 的政策与配置。",
+        delete_verification: "<strong>购买验证数据：</strong>购买验证接口不会持久化购买令牌或购买状态；Cloudflare 和 Google 可能依据各自政策处理必要的请求日志与安全数据。",
         security_title: "8. 数据安全",
         security_desc: "我们采取合理措施减少敏感信息进入分析系统。由于您连接的下载器和导出的 JSON 备份由您自行管理，请使用可信服务器、HTTPS、安全密码，并妥善保管备份文件。任何互联网传输或本地存储方式都无法保证绝对安全。",
         children_title: "9. 儿童隐私",
@@ -304,7 +312,7 @@
         pageTitle: "Privacy Policy - WindTorrent",
         meta_desc: "WindTorrent Privacy Policy",
         title: "Privacy Policy",
-        updated: "Last updated: August 23, 2026",
+        updated: "Last updated: August 26, 2026",
         intro: "WindTorrent (package name: com.hienao.windtorrent) is a remote download manager for user-configured Aria2, qBittorrent, and Transmission services. This policy explains how WindTorrent handles data related to local configuration, downloader connections, local file backups, and usage analytics.",
         no_account: "<strong>No account required:</strong> WindTorrent does not provide sign-in or registration and does not collect your name, email address, phone number, or social account profile.",
         local_title: "1. Data stored locally on your device",
@@ -327,20 +335,24 @@
         analytics_sdk: "<strong>Information collected automatically by Firebase:</strong> depending on device and system settings, the Firebase SDK may process app-instance identifiers, device information, Advertising ID, Android Privacy Sandbox identifiers, IP addresses and approximate location inferred from them, and diagnostic or attribution information.",
         analytics_excluded: "WindTorrent's app-defined analytics events do not include server addresses, ports, paths, download URLs, magnet links, torrent file contents, task names, file names, email addresses, phone numbers, usernames, passwords, secrets, or tokens. We do not use analytics data to identify your downloaded content.",
         ads_desc: "The Google Play distribution of WindTorrent may show Google Mobile Ads on the overview screen, which does not contain task names, file names, download addresses, or downloader credentials. Depending on your region, device settings, and privacy choices, the ads SDK may process IP addresses and approximate location inferred from them, app interactions, diagnostics, Advertising ID, App Set ID, and other device identifiers for ad serving, measurement, and fraud prevention. You can review or change applicable choices through the app's ad privacy options.",
+        billing_verification: "To confirm whether the permanent ad-removal purchase remains valid, the Google Play distribution sends the Google Play purchase token to our verification endpoint hosted on Cloudflare Workers. The endpoint then queries the Google Play Developer API. The endpoint does not persist purchase tokens or query results and does not receive downloader configuration, download addresses, or downloaded content.",
         third_title: "5. Third-party services",
         third_desc: "WindTorrent uses the following third-party services:",
         third_firebase: "<strong>Firebase Analytics:</strong> for usage analytics and stability improvements.",
         third_ads: "<strong>Google Mobile Ads:</strong> to display and measure ads on the overview screen of the Google Play distribution.",
         third_billing: "<strong>Google Play Billing:</strong> to process the one-time permanent ad-removal purchase and purchase restoration.",
+        third_cloudflare: "<strong>Cloudflare Workers:</strong> to securely relay a purchase token and verify the ad-removal purchase state with Google Play.",
         third_review: "<strong>Google Play In-App Review:</strong> to request a review in Google Play.",
         third_update: "<strong>Google Play In-App Updates:</strong> to check for and notify you about available app updates.",
         google_policy: "Google processes related information under its privacy policy: <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">https://policies.google.com/privacy</a>",
+        cloudflare_policy: "Cloudflare processes related information under its privacy policy: <a href=\"https://www.cloudflare.com/privacypolicy/\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.cloudflare.com/privacypolicy/</a>",
         sharing_title: "6. Data sharing and sale",
         sharing_desc: "Except for transmissions to the downloader services you specify and the third-party services required for the features described above, we do not sell, rent, or provide advertisers with your personal information, downloader configuration, credentials, or downloaded content.",
         retention_title: "7. Data retention and deletion",
         delete_local: "<strong>Local data:</strong> You can delete downloader configuration in the app. To remove all app data and the import rollback snapshot, clear WindTorrent app data in system settings or uninstall the app.",
         delete_backup: "<strong>Exported backup files:</strong> Backups remain in the location selected through the system file picker and must be deleted through the system file manager or corresponding storage service.",
         delete_analytics: "<strong>Analytics data:</strong> Firebase Analytics data retention and deletion follow Google/Firebase policies and configuration.",
+        delete_verification: "<strong>Purchase verification data:</strong> the purchase verification endpoint does not persist purchase tokens or purchase states. Cloudflare and Google may process necessary request logs and security data under their respective policies.",
         security_title: "8. Data security",
         security_desc: "We take reasonable measures to reduce sensitive information entering analytics systems. Because you manage the downloader services you connect to and exported JSON backups, use trusted servers, HTTPS, secure passwords, and protect backup files appropriately. No internet transmission or local storage method can be guaranteed absolutely secure.",
         children_title: "9. Children's privacy",

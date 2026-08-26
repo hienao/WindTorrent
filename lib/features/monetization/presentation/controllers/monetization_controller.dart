@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/features/monetization/data/ad_entitlement_store.dart';
+import 'package:windwalker/features/monetization/data/cloudflare_purchase_verifier.dart';
 import 'package:windwalker/features/monetization/data/monetization_gateway.dart';
 import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
 import 'package:windwalker/features/monetization/domain/monetization_models.dart';
@@ -21,13 +22,20 @@ class MonetizationController extends ChangeNotifier
     AdEntitlementStore? entitlementStore,
     PurchaseVerifier? purchaseVerifier,
     MonetizationEventTracker? eventTracker,
+    DateTime Function()? clock,
   }) : _buildConfig =
            buildConfig ?? MonetizationBuildConfig.fromBuildEnvironment(),
        _gateway = gateway,
        _entitlementStore = entitlementStore ?? GetStorageAdEntitlementStore(),
-       _purchaseVerifier =
-           purchaseVerifier ?? const ReceiptPresencePurchaseVerifier(),
-       _eventTracker = eventTracker ?? AnalyticsService.instance.track {
+       _eventTracker = eventTracker ?? AnalyticsService.instance.track,
+       _clock = clock ?? DateTime.now {
+    _purchaseVerifier =
+        purchaseVerifier ??
+        (_buildConfig.purchaseVerificationUrl.isEmpty
+            ? const ReceiptPresencePurchaseVerifier()
+            : CloudflarePurchaseVerifier(
+                endpoint: Uri.parse(_buildConfig.purchaseVerificationUrl),
+              ));
     _hasRemovedAds = _entitlementStore.hasRemovedAds;
     _phase = _buildConfig.enabled
         ? MonetizationPhase.idle
@@ -35,12 +43,14 @@ class MonetizationController extends ChangeNotifier
   }
 
   static const _tag = 'MonetizationController';
+  static const automaticVerificationInterval = Duration(hours: 12);
 
   final MonetizationBuildConfig _buildConfig;
   MonetizationGateway? _gateway;
   final AdEntitlementStore _entitlementStore;
-  final PurchaseVerifier _purchaseVerifier;
+  late final PurchaseVerifier _purchaseVerifier;
   final MonetizationEventTracker _eventTracker;
+  final DateTime Function() _clock;
 
   MonetizationPhase _phase = MonetizationPhase.idle;
   StreamSubscription<MonetizationPurchaseUpdate>? _purchaseSubscription;
@@ -55,6 +65,7 @@ class MonetizationController extends ChangeNotifier
   bool _observingLifecycle = false;
   String? _operationalError;
   String? _purchaseError;
+  Future<void>? _refreshEntitlementInFlight;
 
   MonetizationPhase get phase => _phase;
   bool get isSupported => _buildConfig.enabled;
@@ -111,7 +122,7 @@ class MonetizationController extends ChangeNotifier
 
     if (_removeAdsProduct != null) {
       try {
-        await _reconcileActivePurchases();
+        await refreshEntitlement();
       } catch (error, stackTrace) {
         _operationalError = error.toString();
         Log.e(
@@ -192,7 +203,7 @@ class MonetizationController extends ChangeNotifier
     _restorePending = true;
     notifyListeners();
     try {
-      await refreshEntitlement();
+      await refreshEntitlement(force: true);
       unawaited(_eventTracker('remove_ads_restore_requested'));
     } catch (error, stackTrace) {
       _purchaseError = error.toString();
@@ -203,15 +214,46 @@ class MonetizationController extends ChangeNotifier
     }
   }
 
-  Future<void> refreshEntitlement() async {
+  Future<void> refreshEntitlement({bool force = false}) async {
     if (!isSupported || _removeAdsProduct == null) return;
+    if (!force && !_isAutomaticVerificationDue()) return;
 
+    final inFlight = _refreshEntitlementInFlight;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
+
+    final operation = _performEntitlementRefresh();
+    _refreshEntitlementInFlight = operation;
+    try {
+      await operation;
+    } finally {
+      if (identical(_refreshEntitlementInFlight, operation)) {
+        _refreshEntitlementInFlight = null;
+      }
+    }
+  }
+
+  bool _isAutomaticVerificationDue() {
+    final lastAttempt = _entitlementStore.lastVerificationAttemptAt;
+    if (lastAttempt == null) return true;
+    return _clock().toUtc().difference(lastAttempt) >=
+        automaticVerificationInterval;
+  }
+
+  Future<void> _performEntitlementRefresh() async {
+    await _recordVerificationAttempt();
     final hadRemovedAds = _hasRemovedAds;
     await _reconcileActivePurchases();
-    if (hadRemovedAds && !_hasRemovedAds) {
+    _operationalError = null;
+    if (hadRemovedAds && !_hasRemovedAds && _phase == MonetizationPhase.ready) {
       await _initializeAds();
     }
   }
+
+  Future<void> _recordVerificationAttempt() =>
+      _entitlementStore.setLastVerificationAttemptAt(_clock().toUtc());
 
   Future<void> _reconcileActivePurchases() async {
     final purchases = await _activeGateway.queryActivePurchases();
@@ -225,24 +267,30 @@ class MonetizationController extends ChangeNotifier
         .toList(growable: false);
 
     if (entitledPurchases.isEmpty) {
-      if (_hasRemovedAds) {
-        await _entitlementStore.setHasRemovedAds(false);
-        _hasRemovedAds = false;
-        notifyListeners();
-      }
+      await _setEntitlement(false);
       return;
     }
 
     final purchase = entitledPurchases.single;
-    if (!await _purchaseVerifier.verify(purchase)) {
-      throw StateError('Active purchase receipt verification failed.');
+    final verification = await _purchaseVerifier.verify(purchase);
+    switch (verification.state) {
+      case PurchaseVerificationState.active:
+        await _setEntitlement(true);
+        await _activeGateway.completePurchase(purchase);
+      case PurchaseVerificationState.inactive:
+        await _setEntitlement(false);
+      case PurchaseVerificationState.unknown:
+        throw StateError(
+          'Purchase verification unavailable: ${verification.reason}.',
+        );
     }
+    notifyListeners();
+  }
 
-    if (!_hasRemovedAds) {
-      await _entitlementStore.setHasRemovedAds(true);
-      _hasRemovedAds = true;
-    }
-    await _activeGateway.completePurchase(purchase);
+  Future<void> _setEntitlement(bool value) async {
+    if (_hasRemovedAds == value) return;
+    await _entitlementStore.setHasRemovedAds(value);
+    _hasRemovedAds = value;
     notifyListeners();
   }
 
@@ -306,25 +354,33 @@ class MonetizationController extends ChangeNotifier
       case MonetizationPurchaseStatus.purchased:
       case MonetizationPurchaseStatus.restored:
         try {
-          final verified = await _purchaseVerifier.verify(purchase);
-          if (!verified) {
-            _purchasePending = false;
-            _purchaseError = 'Purchase receipt verification failed.';
-            notifyListeners();
-            return;
+          await _recordVerificationAttempt();
+          final verification = await _purchaseVerifier.verify(purchase);
+          switch (verification.state) {
+            case PurchaseVerificationState.active:
+              await _setEntitlement(true);
+              _purchasePending = false;
+              _purchaseError = null;
+              await _activeGateway.completePurchase(purchase);
+              unawaited(
+                _eventTracker(
+                  purchase.status == MonetizationPurchaseStatus.restored
+                      ? 'remove_ads_purchase_restored'
+                      : 'remove_ads_purchase_completed',
+                ),
+              );
+            case PurchaseVerificationState.inactive:
+              final hadRemovedAds = _hasRemovedAds;
+              await _setEntitlement(false);
+              if (hadRemovedAds) await _initializeAds();
+              _purchasePending = false;
+              _purchaseError =
+                  'Purchase is not active: ${verification.reason}.';
+            case PurchaseVerificationState.unknown:
+              _purchasePending = false;
+              _purchaseError =
+                  'Purchase verification unavailable: ${verification.reason}.';
           }
-          await _entitlementStore.setHasRemovedAds(true);
-          _hasRemovedAds = true;
-          _purchasePending = false;
-          _purchaseError = null;
-          await _activeGateway.completePurchase(purchase);
-          unawaited(
-            _eventTracker(
-              purchase.status == MonetizationPurchaseStatus.restored
-                  ? 'remove_ads_purchase_restored'
-                  : 'remove_ads_purchase_completed',
-            ),
-          );
         } catch (error, stackTrace) {
           _purchasePending = false;
           _purchaseError = error.toString();
