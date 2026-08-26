@@ -126,6 +126,79 @@ void main() {
     expect(gateway.completeCalls, 1);
   });
 
+  test('server inactive result removes cached entitlement', () async {
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [
+        MonetizationPurchaseUpdate(
+          productId: 'remove_ads',
+          status: MonetizationPurchaseStatus.purchased,
+          verificationData: 'revoked-token',
+          pendingCompletePurchase: false,
+          source: 'active-purchase',
+        ),
+      ];
+    final verifier = FakePurchaseVerifier(
+      result: const PurchaseVerificationResult(
+        state: PurchaseVerificationState.inactive,
+        reason: 'cancelled',
+      ),
+    );
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      purchaseVerifier: verifier,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+
+    expect(verifier.calls, 1);
+    expect(controller.hasRemovedAds, isFalse);
+    expect(store.hasRemovedAds, isFalse);
+    expect(gateway.completeCalls, 0);
+    expect(gateway.mobileAdsInitializeCalls, 1);
+  });
+
+  test('server unknown result preserves cached entitlement', () async {
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [
+        MonetizationPurchaseUpdate(
+          productId: 'remove_ads',
+          status: MonetizationPurchaseStatus.purchased,
+          verificationData: 'purchase-token',
+          pendingCompletePurchase: false,
+          source: 'active-purchase',
+        ),
+      ];
+    final verifier = FakePurchaseVerifier(
+      result: const PurchaseVerificationResult(
+        state: PurchaseVerificationState.unknown,
+        reason: 'verification_unavailable',
+      ),
+    );
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      purchaseVerifier: verifier,
+      eventTracker: ignoreMonetizationEvent,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+
+    expect(verifier.calls, 1);
+    expect(controller.hasRemovedAds, isTrue);
+    expect(store.hasRemovedAds, isTrue);
+    expect(controller.operationalError, contains('verification_unavailable'));
+    expect(gateway.completeCalls, 0);
+    expect(gateway.mobileAdsInitializeCalls, 0);
+  });
+
   test('active-purchase query failure retains cached entitlement', () async {
     final gateway = FakeMonetizationGateway()
       ..activePurchaseQueryError = StateError('Play unavailable');
@@ -182,7 +255,8 @@ void main() {
     },
   );
 
-  test('resuming the app reconciles a refunded purchase', () async {
+  test('resuming within 12 hours skips automatic reconciliation', () async {
+    var now = DateTime.utc(2026, 8, 26);
     final gateway = FakeMonetizationGateway()
       ..activePurchases = const [
         MonetizationPurchaseUpdate(
@@ -199,11 +273,48 @@ void main() {
       gateway: gateway,
       entitlementStore: store,
       eventTracker: ignoreMonetizationEvent,
+      clock: () => now,
     );
     addTearDown(controller.dispose);
     await controller.initialize();
 
     gateway.activePurchases = const [];
+    now = now.add(const Duration(hours: 11, minutes: 59));
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.hasRemovedAds, isTrue);
+    expect(store.hasRemovedAds, isTrue);
+    expect(gateway.activePurchaseQueryCalls, 1);
+    expect(gateway.mobileAdsInitializeCalls, 0);
+  });
+
+  test('resuming at 12 hours reconciles and removes entitlement', () async {
+    var now = DateTime.utc(2026, 8, 26);
+    final gateway = FakeMonetizationGateway()
+      ..activePurchases = const [
+        MonetizationPurchaseUpdate(
+          productId: 'remove_ads',
+          status: MonetizationPurchaseStatus.purchased,
+          verificationData: 'signed-receipt',
+          pendingCompletePurchase: false,
+          source: 'active-purchase',
+        ),
+      ];
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+      clock: () => now,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+
+    gateway.activePurchases = const [];
+    now = now.add(MonetizationController.automaticVerificationInterval);
     controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
@@ -214,20 +325,52 @@ void main() {
     expect(gateway.mobileAdsInitializeCalls, 1);
   });
 
+  test('failed automatic attempt is also throttled for 12 hours', () async {
+    var now = DateTime.utc(2026, 8, 26);
+    final gateway = FakeMonetizationGateway()
+      ..activePurchaseQueryError = StateError('Play unavailable');
+    final store = MemoryAdEntitlementStore(hasRemovedAds: true);
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: store,
+      eventTracker: ignoreMonetizationEvent,
+      clock: () => now,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+    expect(gateway.activePurchaseQueryCalls, 1);
+    expect(store.lastVerificationAttemptAt, now);
+
+    now = now.add(const Duration(hours: 1));
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(gateway.activePurchaseQueryCalls, 1);
+    expect(controller.hasRemovedAds, isTrue);
+  });
+
   test(
     'verified purchase persists entitlement and completes transaction',
     () async {
+      var now = DateTime.utc(2026, 8, 26);
       final gateway = FakeMonetizationGateway();
-      final store = MemoryAdEntitlementStore();
+      final store = MemoryAdEntitlementStore(lastVerificationAttemptAt: now);
+      final verifier = FakePurchaseVerifier();
       final controller = MonetizationController(
         buildConfig: enabledConfig,
         gateway: gateway,
         entitlementStore: store,
+        purchaseVerifier: verifier,
         eventTracker: ignoreMonetizationEvent,
+        clock: () => now,
       );
       addTearDown(controller.dispose);
       await controller.initialize();
+      expect(gateway.activePurchaseQueryCalls, 0);
 
+      now = now.add(const Duration(minutes: 5));
       gateway.emitPurchase(
         const MonetizationPurchaseUpdate(
           productId: 'remove_ads',
@@ -243,6 +386,8 @@ void main() {
       expect(store.hasRemovedAds, isTrue);
       expect(controller.canShowAds, isFalse);
       expect(gateway.completeCalls, 1);
+      expect(verifier.calls, 1);
+      expect(store.lastVerificationAttemptAt, now);
     },
   );
 

@@ -31,21 +31,37 @@ class MonetizationPurchaseUpdate {
   final String? errorMessage;
 }
 
-abstract interface class PurchaseVerifier {
-  Future<bool> verify(MonetizationPurchaseUpdate purchase);
+enum PurchaseVerificationState { active, inactive, unknown }
+
+class PurchaseVerificationResult {
+  const PurchaseVerificationResult({required this.state, required this.reason});
+
+  final PurchaseVerificationState state;
+  final String reason;
 }
 
-/// Initial verifier for the client-only release.
-///
-/// Google Play has already classified the event as purchased/restored. The
-/// receipt must also be present before the entitlement is delivered. This
-/// interface deliberately keeps verification replaceable with a server-side
-/// verifier without changing controller or UI code.
+abstract interface class PurchaseVerifier {
+  Future<PurchaseVerificationResult> verify(
+    MonetizationPurchaseUpdate purchase,
+  );
+}
+
+/// Local verifier used by debug and test builds without a server endpoint.
 class ReceiptPresencePurchaseVerifier implements PurchaseVerifier {
   const ReceiptPresencePurchaseVerifier();
 
   @override
-  Future<bool> verify(MonetizationPurchaseUpdate purchase) async {
-    return purchase.verificationData.isNotEmpty;
+  Future<PurchaseVerificationResult> verify(
+    MonetizationPurchaseUpdate purchase,
+  ) async {
+    return purchase.verificationData.isNotEmpty
+        ? const PurchaseVerificationResult(
+            state: PurchaseVerificationState.active,
+            reason: 'receipt_present',
+          )
+        : const PurchaseVerificationResult(
+            state: PurchaseVerificationState.inactive,
+            reason: 'missing_purchase_token',
+          );
   }
 }
