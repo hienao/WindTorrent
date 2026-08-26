@@ -451,6 +451,7 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_B64 }}
           ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
           ADMOB_OVERVIEW_AD_UNIT_ID: ${{ secrets.ADMOB_OVERVIEW_AD_UNIT_ID }}
+          PURCHASE_VERIFICATION_URL: ${{ vars.PURCHASE_VERIFICATION_URL }}
         run: |
           set -euo pipefail
 
@@ -461,6 +462,7 @@ jobs:
           test -n "$PLAY_SERVICE_ACCOUNT_JSON_B64"
           test -n "$ADMOB_ANDROID_APP_ID"
           test -n "$ADMOB_OVERVIEW_AD_UNIT_ID"
+          test -n "$PURCHASE_VERIFICATION_URL"
 
           keystore_file="$RUNNER_TEMP/windtorrent-upload-key.jks"
           play_credentials_file="$RUNNER_TEMP/windtorrent-play-credentials.json"
@@ -477,6 +479,7 @@ jobs:
             echo "PLAY_SERVICE_ACCOUNT_FILE=$play_credentials_file"
             echo "ADMOB_ANDROID_APP_ID=$ADMOB_ANDROID_APP_ID"
             echo "ADMOB_OVERVIEW_AD_UNIT_ID=$ADMOB_OVERVIEW_AD_UNIT_ID"
+            echo "PURCHASE_VERIFICATION_URL=$PURCHASE_VERIFICATION_URL"
           } >> "$GITHUB_ENV"
 
       - name: Build signed Play App Bundle
@@ -484,7 +487,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 -w0),$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 -w0)"
+          dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 -w0),$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 -w0),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 -w0)"
           ./gradlew --stacktrace \
             -Pdart-defines="$dart_defines" \
             :app:bundlePlayRelease
