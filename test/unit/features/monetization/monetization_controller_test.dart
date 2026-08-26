@@ -58,6 +58,61 @@ void main() {
     expect(gateway.mobileAdsInitializeCalls, 1);
   });
 
+  test('new install stays ad-free for the first seven days', () async {
+    var now = DateTime.utc(2026, 8, 7, 23, 59);
+    final gateway = FakeMonetizationGateway();
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: MemoryAdEntitlementStore(),
+      eventTracker: ignoreMonetizationEvent,
+      clock: () => now,
+      installTime: DateTime.utc(2026, 8, 1),
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+
+    expect(controller.phase, MonetizationPhase.ready);
+    expect(controller.purchaseAvailable, isTrue);
+    expect(controller.isInAdFreeInstallPeriod, isTrue);
+    expect(controller.canShowAds, isFalse);
+    expect(controller.adFreeInstallPeriodEndsAt, DateTime.utc(2026, 8, 8));
+    expect(gateway.consentUpdateCalls, 0);
+    expect(gateway.mobileAdsInitializeCalls, 0);
+
+    now = DateTime.utc(2026, 8, 8);
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.isInAdFreeInstallPeriod, isFalse);
+    expect(controller.canShowAds, isTrue);
+    expect(gateway.consentUpdateCalls, 1);
+    expect(gateway.mobileAdsInitializeCalls, 1);
+  });
+
+  test('install exactly seven days old initializes ads normally', () async {
+    final now = DateTime.utc(2026, 8, 8);
+    final gateway = FakeMonetizationGateway();
+    final controller = MonetizationController(
+      buildConfig: enabledConfig,
+      gateway: gateway,
+      entitlementStore: MemoryAdEntitlementStore(),
+      eventTracker: ignoreMonetizationEvent,
+      clock: () => now,
+      installTime: DateTime.utc(2026, 8, 1),
+    );
+    addTearDown(controller.dispose);
+
+    await controller.initialize();
+
+    expect(controller.isInAdFreeInstallPeriod, isFalse);
+    expect(controller.canShowAds, isTrue);
+    expect(gateway.consentUpdateCalls, 1);
+    expect(gateway.mobileAdsInitializeCalls, 1);
+  });
+
   test('remote kill switch prevents consent and ad initialization', () async {
     final gateway = FakeMonetizationGateway()..adsEnabled = false;
     final controller = MonetizationController(

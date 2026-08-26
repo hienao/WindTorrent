@@ -222,7 +222,7 @@ class _NeoHomeTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<NeoThemeTokens>()!;
-    final color = selected ? tokens.primaryAccent : tokens.shadowColor;
+    final color = selected ? tokens.primaryAccent : tokens.mutedForeground;
     final icon = selected ? item.selectedIcon : item.icon;
 
     return Semantics(
@@ -268,8 +268,8 @@ class _NeoHomeTabButton extends StatelessWidget {
                 style: TextStyle(
                   color: color,
                   fontSize: 12,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
+                  height: 1.15,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

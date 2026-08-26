@@ -634,7 +634,7 @@ class _SectionLabel extends StatelessWidget {
           title,
           style: textTheme.titleMedium?.copyWith(
             color: tokens.primaryAccent,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         if (trailing != null) ...[
