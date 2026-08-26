@@ -20,6 +20,6 @@ abstract final class UpdatePresentationCopy {
     required UpdateSource source,
   }) => switch (source) {
     UpdateSource.playStore => l10n.openGooglePlay,
-    UpdateSource.githubRelease => l10n.openGitHubRelease,
+    UpdateSource.githubRelease => l10n.openGooglePlay,
   };
 }

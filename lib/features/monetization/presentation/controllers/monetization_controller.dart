@@ -23,12 +23,14 @@ class MonetizationController extends ChangeNotifier
     PurchaseVerifier? purchaseVerifier,
     MonetizationEventTracker? eventTracker,
     DateTime Function()? clock,
+    DateTime? installTime,
   }) : _buildConfig =
            buildConfig ?? MonetizationBuildConfig.fromBuildEnvironment(),
        _gateway = gateway,
        _entitlementStore = entitlementStore ?? GetStorageAdEntitlementStore(),
        _eventTracker = eventTracker ?? AnalyticsService.instance.track,
-       _clock = clock ?? DateTime.now {
+       _clock = clock ?? DateTime.now,
+       _installTime = installTime?.toUtc() {
     _purchaseVerifier =
         purchaseVerifier ??
         (_buildConfig.purchaseVerificationUrl.isEmpty
@@ -44,6 +46,7 @@ class MonetizationController extends ChangeNotifier
 
   static const _tag = 'MonetizationController';
   static const automaticVerificationInterval = Duration(hours: 12);
+  static const adFreeInstallPeriod = Duration(days: 7);
 
   final MonetizationBuildConfig _buildConfig;
   MonetizationGateway? _gateway;
@@ -51,6 +54,7 @@ class MonetizationController extends ChangeNotifier
   late final PurchaseVerifier _purchaseVerifier;
   final MonetizationEventTracker _eventTracker;
   final DateTime Function() _clock;
+  final DateTime? _installTime;
 
   MonetizationPhase _phase = MonetizationPhase.idle;
   StreamSubscription<MonetizationPurchaseUpdate>? _purchaseSubscription;
@@ -59,6 +63,7 @@ class MonetizationController extends ChangeNotifier
   bool _consentAllowsAds = false;
   bool _privacyOptionsRequired = false;
   bool _mobileAdsInitialized = false;
+  bool _adSetupAttempted = false;
   bool _hasRemovedAds = false;
   bool _purchasePending = false;
   bool _restorePending = false;
@@ -79,6 +84,15 @@ class MonetizationController extends ChangeNotifier
   String? get purchaseError => _purchaseError;
   String get overviewAdUnitId => _buildConfig.overviewAdUnitId;
 
+  bool get isInAdFreeInstallPeriod {
+    final installTime = _installTime;
+    if (installTime == null) return false;
+    return _clock().toUtc().difference(installTime) < adFreeInstallPeriod;
+  }
+
+  DateTime? get adFreeInstallPeriodEndsAt =>
+      _installTime?.add(adFreeInstallPeriod);
+
   MonetizationGateway get _activeGateway =>
       _gateway ??= GoogleMonetizationGateway();
 
@@ -88,6 +102,7 @@ class MonetizationController extends ChangeNotifier
       _remoteAdsEnabled &&
       _consentAllowsAds &&
       _mobileAdsInitialized &&
+      !isInAdFreeInstallPeriod &&
       !_hasRemovedAds;
 
   Future<void> initialize() async {
@@ -137,6 +152,9 @@ class MonetizationController extends ChangeNotifier
   }
 
   Future<void> _initializeAds() async {
+    if (isInAdFreeInstallPeriod || _hasRemovedAds || _adSetupAttempted) return;
+    _adSetupAttempted = true;
+
     try {
       _remoteAdsEnabled = await _activeGateway.fetchAdsEnabled();
     } catch (error, stackTrace) {
@@ -149,7 +167,7 @@ class MonetizationController extends ChangeNotifier
       );
     }
 
-    if (!_remoteAdsEnabled || _hasRemovedAds) return;
+    if (!_remoteAdsEnabled) return;
 
     try {
       await _activeGateway.requestConsentUpdate();
@@ -305,6 +323,8 @@ class MonetizationController extends ChangeNotifier
   Future<void> _refreshEntitlementAfterResume() async {
     try {
       await refreshEntitlement();
+      await _initializeAds();
+      notifyListeners();
     } catch (error, stackTrace) {
       _operationalError = error.toString();
       notifyListeners();
@@ -322,7 +342,10 @@ class MonetizationController extends ChangeNotifier
       await _activeGateway.showPrivacyOptions();
       _consentAllowsAds = await _activeGateway.canRequestAds();
       _privacyOptionsRequired = await _activeGateway.isPrivacyOptionsRequired();
-      if (_consentAllowsAds && !_mobileAdsInitialized && !_hasRemovedAds) {
+      if (_consentAllowsAds &&
+          !_mobileAdsInitialized &&
+          !isInAdFreeInstallPeriod &&
+          !_hasRemovedAds) {
         await _activeGateway.initializeMobileAds();
         _mobileAdsInitialized = true;
       }

@@ -357,7 +357,7 @@ class _DownloaderTypeCard extends StatelessWidget {
               type.label,
               style: textTheme.titleSmall?.copyWith(
                 color: selected ? tokens.primaryAccent : null,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

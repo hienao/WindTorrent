@@ -46,10 +46,13 @@ class ProfileTab extends StatelessWidget {
                             backgroundColor: tokens.primaryAccent.withValues(
                               alpha: 0.14,
                             ),
-                            child: Icon(
-                              Icons.download_rounded,
-                              color: tokens.primaryAccent,
-                              size: 30,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Image.asset(
+                                'assets/branding/app_icon_master.png',
+                                fit: BoxFit.contain,
+                                semanticLabel: l10n.appName,
+                              ),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.md),

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:windwalker/core/config/build_channel_config.dart';
+import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/features/update/data/github_release_update_service.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
 
@@ -108,7 +109,7 @@ void main() {
     expect(result.status, UpdateCheckStatus.upToDate);
   });
 
-  test('opens the selected GitHub Release page', () async {
+  test('opens the Google Play listing for a GitHub channel update', () async {
     Uri? openedUri;
     final service = _service(
       track: ReleaseTrack.beta,
@@ -126,6 +127,6 @@ void main() {
 
     await service.openUpdatePage(result);
 
-    expect(openedUri?.host, 'github.com');
+    expect(openedUri, Uri.parse(AppConstants.playStoreUrl));
   });
 }

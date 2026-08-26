@@ -115,6 +115,81 @@ class AppElevation {
 class AppTheme {
   AppTheme._();
 
+  /// A compact Material 3 type scale tuned for dense downloader dashboards.
+  ///
+  /// Material's stock headline sizes and generous tracking read especially
+  /// large with CJK fallback fonts. Keep body text at accessible defaults,
+  /// while tightening headings and normalizing line height across locales.
+  static TextTheme _textTheme(ColorScheme scheme) {
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme).textTheme;
+
+    return base.copyWith(
+      headlineMedium: base.headlineMedium?.copyWith(
+        fontSize: 26,
+        height: 1.22,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+      ),
+      headlineSmall: base.headlineSmall?.copyWith(
+        fontSize: 22,
+        height: 1.25,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      ),
+      titleLarge: base.titleLarge?.copyWith(
+        fontSize: 20,
+        height: 1.3,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+      titleMedium: base.titleMedium?.copyWith(
+        fontSize: 16,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+      titleSmall: base.titleSmall?.copyWith(
+        fontSize: 14,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+      bodyLarge: base.bodyLarge?.copyWith(
+        fontSize: 16,
+        height: 1.45,
+        letterSpacing: 0,
+      ),
+      bodyMedium: base.bodyMedium?.copyWith(
+        fontSize: 14,
+        height: 1.45,
+        letterSpacing: 0,
+      ),
+      bodySmall: base.bodySmall?.copyWith(
+        fontSize: 12,
+        height: 1.4,
+        letterSpacing: 0,
+      ),
+      labelLarge: base.labelLarge?.copyWith(
+        fontSize: 14,
+        height: 1.25,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+      labelMedium: base.labelMedium?.copyWith(
+        fontSize: 12,
+        height: 1.2,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+      labelSmall: base.labelSmall?.copyWith(
+        fontSize: 11,
+        height: 1.2,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
+      ),
+    );
+  }
+
   /// Transparent system bars with icons that remain legible over the app's
   /// light and dark edge-to-edge backgrounds.
   static SystemUiOverlayStyle systemUiOverlayStyle(Brightness brightness) {
@@ -146,6 +221,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      textTheme: _textTheme(scheme),
       scaffoldBackgroundColor: AppColors.backgroundLight,
       extensions: const [NeoThemeTokens.light],
       appBarTheme: const AppBarThemeData(
@@ -249,6 +325,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      textTheme: _textTheme(scheme),
       scaffoldBackgroundColor: AppColors.backgroundDark,
       extensions: const [NeoThemeTokens.dark],
       appBarTheme: const AppBarThemeData(

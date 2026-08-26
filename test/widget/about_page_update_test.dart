@@ -131,6 +131,6 @@ void main() {
       find.text('A newer WindTorrent Beta version is available on GitHub.'),
       findsOneWidget,
     );
-    expect(find.text('Open GitHub'), findsOneWidget);
+    expect(find.text('Open Google Play'), findsOneWidget);
   });
 }

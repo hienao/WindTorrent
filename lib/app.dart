@@ -27,7 +27,9 @@ void main() {
 /// 按照 flutter-managing-state skill 规范使用 Provider
 /// 按照 flutter-implementing-navigation-and-routing skill 规范使用 go_router
 class WindTorrentApp extends StatelessWidget {
-  const WindTorrentApp({super.key});
+  const WindTorrentApp({super.key, this.installTime});
+
+  final DateTime? installTime;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +87,8 @@ class WindTorrentApp extends StatelessWidget {
         // 广告、隐私同意与永久去广告权益的全 App 单一事实来源。
         // 非 Play 渠道保持 disabled，不初始化任何广告或购买 SDK。
         ChangeNotifierProvider(
-          create: (_) => MonetizationController()..initialize(),
+          create: (_) =>
+              MonetizationController(installTime: installTime)..initialize(),
         ),
         // 提供 SettingsBackupController 作为全局状态（依赖 DownloaderController）
         ChangeNotifierProxyProvider<

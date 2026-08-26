@@ -49,6 +49,19 @@ void main() {
     expect(darkStyle.systemNavigationBarContrastEnforced, isFalse);
   });
 
+  test('light and dark themes share the compact multilingual type scale', () {
+    for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+      expect(theme.textTheme.headlineSmall?.fontSize, 22);
+      expect(theme.textTheme.headlineSmall?.fontWeight, FontWeight.w700);
+      expect(theme.textTheme.titleLarge?.fontSize, 20);
+      expect(theme.textTheme.titleLarge?.fontWeight, FontWeight.w600);
+      expect(theme.textTheme.bodyMedium?.fontSize, 14);
+      expect(theme.textTheme.bodyMedium?.height, 1.45);
+      expect(theme.textTheme.labelMedium?.fontSize, 12);
+      expect(theme.textTheme.labelMedium?.fontWeight, FontWeight.w600);
+    }
+  });
+
   testWidgets('WindTorrentApp exposes NeoThemeTokens in light theme', (
     tester,
   ) async {
@@ -66,6 +79,7 @@ void main() {
 
     expect(extension, isNotNull);
     expect(extension!.isDark, isFalse);
+    expect(extension.mutedForeground, const Color(0xFF64748B));
     expect(systemUiRegion.value.statusBarIconBrightness, Brightness.dark);
     expect(
       systemUiRegion.value.systemNavigationBarIconBrightness,
