@@ -321,16 +321,6 @@ jobs:
           fi
           echo "Verified GitHub APK signing certificate: $actual_sha256"
 
-      - name: Upload temporary universal APK artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: ${{ needs.verify-merged-pr-and-version.outputs.artifact_name }}
-          path: |
-            ${{ env.UNIVERSAL_APK }}
-            ${{ env.RELEASE_CHECKSUM }}
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Publish APKs in GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -398,6 +388,30 @@ jobs:
             release_args+=(--prerelease)
             gh "${release_args[@]}"
           fi
+
+      - name: Keep 10 most recent GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t stale_release_tags < <(
+            gh api --paginate --slurp \
+              "/repos/$REPOSITORY/releases?per_page=100" |
+              jq -r '
+                add
+                | sort_by(.published_at // .created_at)
+                | reverse
+                | .[10:]
+                | .[].tag_name
+              '
+          )
+
+          for release_tag in "${stale_release_tags[@]}"; do
+            gh release delete "$release_tag" --repo "$REPOSITORY" --yes
+          done
 
       - name: Remove signing key
         if: always()

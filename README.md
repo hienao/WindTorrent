@@ -163,7 +163,7 @@ dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 | tr -d '\n'),$(print
 - Play 渠道继续通过 Google Play 检查和安装更新。
 - 私有 GitHub Release 同时提供 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` APK，并附带渠道 manifest、SHA-256 校验文件及本次合并 PR 的更新内容。
 - GitHub Beta tag 使用 `vX.Y.Z-beta.N+versionCode`，Release 名称和 APK 文件名同时包含 Beta 版本与构建号。
-- Universal APK 和校验文件在 Actions Artifact 中保留 7 天；完整 APK 长期保存在私有 GitHub Release 中。Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
+- 构建产物不保存到 Actions Artifact；完整 APK 仅保存在私有 GitHub Release 中，并自动只保留最近 10 个 Release。Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
 - 普通 push、tag、手动运行以及仅关闭但未合并的 PR 都不会构建 Beta/Release。
 - `beta` 版本名必须符合 `x.y.z-beta.n`，`main` 必须为 `x.y.z`；两者的 `versionCode` 都必须大于另一个发布分支的已发布值，保持同包名应用全局单调递增。
 - GitHub APK 发布前会将签名证书与仓库变量 `APP_SIGNING_CERT_SHA256` 比较。该变量填写 Play Console“应用签名密钥证书”的 SHA-256；签名 Secret 与 Play 服务账号凭证通过 Repository Secrets 注入，GitHub 渠道任务不会读取 Play 服务账号凭证。
