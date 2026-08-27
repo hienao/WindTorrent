@@ -740,21 +740,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'Google Play に新しい WindTorrent バージョンがあります。';
 
   @override
-  String get githubStableUpdateAvailableMessage =>
-      'GitHub に新しい WindTorrent 正式版があります。';
-
-  @override
-  String get githubBetaUpdateAvailableMessage =>
-      'GitHub に新しい WindTorrent ベータ版があります。';
-
-  @override
   String get updateNow => '更新する';
 
   @override
   String get openGooglePlay => 'Google Play を開く';
-
-  @override
-  String get openGitHubRelease => 'GitHub を開く';
 
   @override
   String get later => 'あとで';
@@ -781,12 +770,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contactDeveloper => '開発者に連絡';
 
   @override
-  String get contactDeveloperDesc => 'GitHub Issues で問題を報告';
-
-  @override
-  String get githubRepository => 'GitHub リポジトリ';
-
-  @override
   String get shareApp => 'アプリを共有';
 
   @override
@@ -794,6 +777,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get openLinkFailed => 'リンクを開けません';
+
+  @override
+  String get openEmailFailed => 'メールアプリを開けません';
 
   @override
   String get shareFailed => '共有に失敗しました';
@@ -1224,126 +1210,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aria2Leech => 'リーチ';
 
   @override
+  String get advertisement => '広告';
+
+  @override
+  String get monetization => 'サポートと広告';
+
+  @override
+  String get removeAds => '広告を永久に削除';
+
+  @override
+  String removeAdsDesc(String price) {
+    return '1回限りの購入 · $price';
+  }
+
+  @override
+  String get removeAdsUnavailable => 'この商品はまだ Google Play で利用できません';
+
+  @override
+  String get adsRemoved => '広告を削除しました';
+
+  @override
+  String get adsRemovedDesc => 'WindTorrent をご支援いただきありがとうございます';
+
+  @override
+  String get restorePurchases => '購入を復元';
+
+  @override
+  String get restorePurchasesDesc => '以前購入した広告削除を復元します';
+
+  @override
+  String get restorePurchasesRequested => '購入の復元をリクエストしました';
+
+  @override
+  String get purchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
+
+  @override
+  String get adPrivacyOptions => '広告プライバシー設定';
+
+  @override
+  String get adPrivacyOptionsDesc => '広告に関するプライバシー設定を確認・変更します';
+
+  @override
+  String get adPrivacyOptionsFailed => '広告プライバシー設定を開けませんでした';
+
+  @override
   String get backupRestore => 'バックアップと復元';
 
   @override
-  String get webDavServer => 'WebDAV サーバー';
+  String get exportConfigBackup => '設定を JSON にエクスポート';
 
   @override
-  String get webDavConfigSubtitle => 'バックアップと復元に使うリモートフォルダを設定';
+  String get importConfigBackup => 'JSON から設定をインポート';
 
   @override
-  String get webDavNotConfigured => '未設定';
-
-  @override
-  String get webDavRootUrl => 'ルート URL';
-
-  @override
-  String get webDavDirectory => 'リモートディレクトリ';
-
-  @override
-  String get webDavPasswordOrToken => 'パスワードまたはアプリトークン';
-
-  @override
-  String get testConnection => '接続テスト';
-
-  @override
-  String get testingConnection => 'テスト中...';
-
-  @override
-  String get saving => '保存中...';
-
-  @override
-  String get webDavRootUrlInvalid => '有効な WebDAV URL を入力してください';
-
-  @override
-  String get webDavDirectoryRequired => 'リモートディレクトリを入力してください';
-
-  @override
-  String get usernameRequired => 'ユーザー名を入力してください';
-
-  @override
-  String get webDavPasswordRequired => 'パスワードまたはアプリトークンを入力してください';
-
-  @override
-  String get backupToWebDav => 'WebDAV にバックアップ';
-
-  @override
-  String get restoreFromWebDav => 'WebDAV から復元';
-
-  @override
-  String get signInToUseBackup => 'バックアップを使うにはサインインしてください';
-
-  @override
-  String get configureWebDavToUseBackup => 'バックアップを使うには WebDAV を設定してください';
+  String get importBackupValidationNotice => '設定を置き換える前にファイルを検証します';
 
   @override
   String get backupIncludesCredentials => 'ダウンローダーのアドレスと認証情報を含みます';
 
   @override
-  String get confirmRestoreAndReplace => '復元と置換を確認';
+  String get confirmRestoreAndReplace => 'インポートと置換を確認';
 
   @override
   String get restoreWillReplaceAllDownloaders => '現在のすべてのダウンローダー設定が置き換えられます。';
 
   @override
-  String get restoreCreatesRollbackSnapshot => '復元前にローカルロールバックスナップショットが作成されます';
+  String get restoreCreatesRollbackSnapshot =>
+      'インポート前にローカルロールバックスナップショットを作成します';
 
   @override
-  String get undoLastRestore => '最後の復元を元に戻す';
+  String get undoLastRestore => '最後のインポートを元に戻す';
 
   @override
-  String get selectBackupVersion => 'バックアップバージョンを選択';
-
-  @override
-  String get noBackupsAvailable => '利用可能なバックアップがありません';
-
-  @override
-  String get latestBackupLabel => '最新バックアップ';
-
-  @override
-  String get latestBackupChip => '最新';
-
-  @override
-  String get confirmDeleteBackupVersion => 'バックアップを削除しますか？';
-
-  @override
-  String get deleteBackupVersionMessage => 'このバックアップは WebDAV から完全に削除されます。';
-
-  @override
-  String get restoreInProgress => '復元中...';
-
-  @override
-  String get backupInProgress => 'バックアップ中...';
-
-  @override
-  String get backupTimeJustNow => 'たった今';
-
-  @override
-  String backupTimeMinutesAgo(int count) {
-    return '$count分前';
-  }
-
-  @override
-  String backupTimeHoursAgo(int count) {
-    return '$count時間前';
-  }
-
-  @override
-  String backupTimeDaysAgo(int count) {
-    return '$count日前';
-  }
-
-  @override
-  String backupDownloaderCount(int count) {
-    return '$count 台のダウンローダー';
-  }
-
-  @override
-  String get restoreSuccess => '復元が完了しました';
-
-  @override
-  String get exportSuccess => 'バックアップが完了しました';
+  String get selectBackupFile => 'JSON ファイルを選択';
 
   @override
   String get forgotPassword => 'パスワードをお忘れですか？';

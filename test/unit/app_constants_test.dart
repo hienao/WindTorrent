@@ -10,15 +10,9 @@ void main() {
       expect(uri.path, '/privacy-policy');
     });
 
-    test('GitHub 仓库与 Issues 地址指向 WindTorrent', () {
-      expect(
-        AppConstants.githubRepositoryUrl,
-        'https://github.com/hienao/WindTorrent',
-      );
-      expect(
-        AppConstants.githubIssuesUrl,
-        '${AppConstants.githubRepositoryUrl}/issues',
-      );
+    test('supportEmail 指向开发者反馈邮箱', () {
+      expect(AppConstants.supportEmail, 'shiwentao666@gmail.com');
+      expect(AppConstants.supportEmailSubject, '[WindTorrent Feedback]');
     });
 
     test('playStoreUrl 指向正确的包名', () {

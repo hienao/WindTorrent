@@ -755,21 +755,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A newer WindTorrent version is available on Google Play.';
 
   @override
-  String get githubStableUpdateAvailableMessage =>
-      'A newer stable WindTorrent version is available on GitHub.';
-
-  @override
-  String get githubBetaUpdateAvailableMessage =>
-      'A newer WindTorrent Beta version is available on GitHub.';
-
-  @override
   String get updateNow => 'Update now';
 
   @override
   String get openGooglePlay => 'Open Google Play';
-
-  @override
-  String get openGitHubRelease => 'Open GitHub';
 
   @override
   String get later => 'Later';
@@ -797,12 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactDeveloper => 'Contact Developer';
 
   @override
-  String get contactDeveloperDesc => 'Report issues on GitHub Issues';
-
-  @override
-  String get githubRepository => 'GitHub Repository';
-
-  @override
   String get shareApp => 'Share App';
 
   @override
@@ -810,6 +793,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openLinkFailed => 'Unable to open link';
+
+  @override
+  String get openEmailFailed => 'Unable to open an email app';
 
   @override
   String get shareFailed => 'Share failed';
@@ -1243,66 +1229,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aria2Leech => 'LEECH';
 
   @override
+  String get advertisement => 'Advertisement';
+
+  @override
+  String get monetization => 'Support & Ads';
+
+  @override
+  String get removeAds => 'Remove ads permanently';
+
+  @override
+  String removeAdsDesc(String price) {
+    return 'One-time purchase · $price';
+  }
+
+  @override
+  String get removeAdsUnavailable =>
+      'This product is not available from Google Play yet';
+
+  @override
+  String get adsRemoved => 'Ads removed';
+
+  @override
+  String get adsRemovedDesc => 'Thank you for supporting WindTorrent';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get restorePurchasesDesc =>
+      'Restore a previous permanent ad-removal purchase';
+
+  @override
+  String get restorePurchasesRequested => 'Purchase restoration requested';
+
+  @override
+  String get purchaseFailed =>
+      'Purchase could not be completed. Please try again.';
+
+  @override
+  String get adPrivacyOptions => 'Ad privacy options';
+
+  @override
+  String get adPrivacyOptionsDesc =>
+      'Review or change your advertising privacy choices';
+
+  @override
+  String get adPrivacyOptionsFailed => 'Unable to open ad privacy options';
+
+  @override
   String get backupRestore => 'Backup & Restore';
 
   @override
-  String get webDavServer => 'WebDAV Server';
+  String get exportConfigBackup => 'Export configuration to JSON';
 
   @override
-  String get webDavConfigSubtitle =>
-      'Configure the remote folder used for backup and restore';
+  String get importConfigBackup => 'Import configuration from JSON';
 
   @override
-  String get webDavNotConfigured => 'Not configured';
-
-  @override
-  String get webDavRootUrl => 'Root URL';
-
-  @override
-  String get webDavDirectory => 'Remote directory';
-
-  @override
-  String get webDavPasswordOrToken => 'Password or app token';
-
-  @override
-  String get testConnection => 'Test';
-
-  @override
-  String get testingConnection => 'Testing...';
-
-  @override
-  String get saving => 'Saving...';
-
-  @override
-  String get webDavRootUrlInvalid => 'Please enter a valid WebDAV URL';
-
-  @override
-  String get webDavDirectoryRequired => 'Please enter the remote directory';
-
-  @override
-  String get usernameRequired => 'Please enter the username';
-
-  @override
-  String get webDavPasswordRequired => 'Please enter the password or app token';
-
-  @override
-  String get backupToWebDav => 'Back up to WebDAV';
-
-  @override
-  String get restoreFromWebDav => 'Restore from WebDAV';
-
-  @override
-  String get signInToUseBackup => 'Sign in to use backup';
-
-  @override
-  String get configureWebDavToUseBackup => 'Configure WebDAV to use backup';
+  String get importBackupValidationNotice =>
+      'The file is validated before any configuration is replaced';
 
   @override
   String get backupIncludesCredentials =>
       'Includes downloader addresses and credentials';
 
   @override
-  String get confirmRestoreAndReplace => 'Confirm restore and replace';
+  String get confirmRestoreAndReplace => 'Confirm import and replace';
 
   @override
   String get restoreWillReplaceAllDownloaders =>
@@ -1310,64 +1302,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreCreatesRollbackSnapshot =>
-      'A local rollback snapshot will be created before restore';
+      'A local rollback snapshot will be created before import';
 
   @override
-  String get undoLastRestore => 'Undo last restore';
+  String get undoLastRestore => 'Undo last import';
 
   @override
-  String get selectBackupVersion => 'Select backup version';
-
-  @override
-  String get noBackupsAvailable => 'No backups available';
-
-  @override
-  String get latestBackupLabel => 'Latest backup';
-
-  @override
-  String get latestBackupChip => 'Latest';
-
-  @override
-  String get confirmDeleteBackupVersion => 'Delete backup version?';
-
-  @override
-  String get deleteBackupVersionMessage =>
-      'This backup version will be permanently removed from WebDAV.';
-
-  @override
-  String get restoreInProgress => 'Restoring...';
-
-  @override
-  String get backupInProgress => 'Backing up...';
-
-  @override
-  String get backupTimeJustNow => 'Just now';
-
-  @override
-  String backupTimeMinutesAgo(int count) {
-    return '${count}m ago';
-  }
-
-  @override
-  String backupTimeHoursAgo(int count) {
-    return '${count}h ago';
-  }
-
-  @override
-  String backupTimeDaysAgo(int count) {
-    return '${count}d ago';
-  }
-
-  @override
-  String backupDownloaderCount(int count) {
-    return '$count downloaders';
-  }
-
-  @override
-  String get restoreSuccess => 'Restore completed successfully';
-
-  @override
-  String get exportSuccess => 'Backup exported successfully';
+  String get selectBackupFile => 'Select JSON file';
 
   @override
   String get forgotPassword => 'Forgot password?';

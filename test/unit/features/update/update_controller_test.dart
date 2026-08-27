@@ -10,16 +10,25 @@ import 'package:windwalker/features/update/domain/update_check_result.dart';
 import 'package:windwalker/features/update/presentation/controllers/update_controller.dart';
 
 class FakeUpdateRepository implements UpdateRepository {
-  FakeUpdateRepository({required this.result});
+  FakeUpdateRepository({
+    required this.result,
+    this.supportsUpdateChecks = true,
+    this.source = UpdateSource.playStore,
+  });
 
   UpdateCheckResult result;
+  @override
+  final bool supportsUpdateChecks;
+  @override
+  final UpdateSource source;
+  int checkUpdateCalls = 0;
   int openUpdateCalls = 0;
 
   @override
-  UpdateSource get source => UpdateSource.playStore;
-
-  @override
-  Future<UpdateCheckResult> checkForUpdate() async => result;
+  Future<UpdateCheckResult> checkForUpdate() async {
+    checkUpdateCalls++;
+    return result;
+  }
 
   @override
   Future<void> openUpdatePage(UpdateCheckResult result) async {
@@ -30,6 +39,10 @@ class FakeUpdateRepository implements UpdateRepository {
 final playStableConfig = BuildChannelConfig.parse(
   flavor: 'play',
   track: 'stable',
+);
+final githubBetaConfig = BuildChannelConfig.parse(
+  flavor: 'github',
+  track: 'beta',
 );
 
 void main() {
@@ -58,6 +71,28 @@ void main() {
     // last_update_prompt_at / day / dismissed_update_version_code，
     // 一旦后续用例调用写操作，用例顺序就会污染结果。
     GetStorage().erase();
+  });
+
+  test('GitHub builds skip silent and manual update checks', () async {
+    final repository = FakeUpdateRepository(
+      result: const UpdateCheckResult.available(2026082701),
+      supportsUpdateChecks: false,
+      source: UpdateSource.disabled,
+    );
+    final controller = UpdateController(
+      repository: repository,
+      buildConfig: githubBetaConfig,
+      storage: GetStorage(),
+    );
+
+    await controller.runSilentCheck();
+    await controller.checkForUpdatesManually();
+
+    expect(controller.supportsUpdateChecks, isFalse);
+    expect(controller.status, UpdateCheckStatus.unsupported);
+    expect(controller.hasUpdate, isFalse);
+    expect(controller.shouldOfferUpdateDialog, isFalse);
+    expect(repository.checkUpdateCalls, 0);
   });
 
   test(

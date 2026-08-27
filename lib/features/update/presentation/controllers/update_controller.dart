@@ -16,21 +16,23 @@ class UpdateController extends ChangeNotifier {
     GetStorage? storage,
     TaskController? taskController,
     UpdatePromptPolicy? policy,
-  }) : _buildConfig = buildConfig ?? BuildChannelConfig.fromBuildEnvironment(),
-       _repository =
+  }) : _repository =
            repository ??
            ChannelUpdateRepository.forBuild(
              buildConfig ?? BuildChannelConfig.fromBuildEnvironment(),
            ),
        _storage = storage ?? GetStorage(),
        _taskController = taskController,
-       _policy = policy ?? const UpdatePromptPolicy();
+       _policy = policy ?? const UpdatePromptPolicy() {
+    if (!_repository.supportsUpdateChecks) {
+      _lastResult = const UpdateCheckResult.unsupported();
+    }
+  }
 
   static const _lastPromptAtKey = 'last_update_prompt_at';
   static const _lastPromptDayKey = 'last_update_prompt_day';
   static const _dismissedVersionCodeKey = 'dismissed_update_version_code';
 
-  final BuildChannelConfig _buildConfig;
   final UpdateRepository _repository;
   final GetStorage _storage;
   final UpdatePromptPolicy _policy;
@@ -42,10 +44,10 @@ class UpdateController extends ChangeNotifier {
   bool _shouldOfferUpdateDialog = false;
 
   bool get isChecking => _isChecking;
+  bool get supportsUpdateChecks => _repository.supportsUpdateChecks;
   bool get hasUpdate => _lastResult.hasUpdate;
   UpdateCheckStatus get status => _lastResult.status;
   UpdateSource get updateSource => _repository.source;
-  ReleaseTrack get releaseTrack => _buildConfig.releaseTrack;
   int? get availableVersionCode => _lastResult.availableVersionCode;
   String? get availableVersionName => _lastResult.availableVersionName;
   bool get shouldShowUpdateBadge => _lastResult.hasUpdate;
@@ -57,6 +59,7 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> runSilentCheck({DateTime? now}) async {
+    if (!supportsUpdateChecks) return;
     _isChecking = true;
     notifyListeners();
     _lastResult = await _repository.checkForUpdate();
@@ -66,6 +69,7 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> checkForUpdatesManually() async {
+    if (!supportsUpdateChecks) return;
     _lastResult = await _repository.checkForUpdate();
     _recomputeDecision();
     await _trackCheckResult(source: 'manual');
@@ -110,8 +114,6 @@ class UpdateController extends ChangeNotifier {
         'result': _lastResult.status.name,
         'source': source,
         'update_source': _repository.source.analyticsValue,
-        if (_repository.source == UpdateSource.githubRelease)
-          'source_branch': _buildConfig.releaseTrack.sourceBranch,
         if (_lastResult.availableVersionCode != null)
           'available_version_code': _lastResult.availableVersionCode!,
       },

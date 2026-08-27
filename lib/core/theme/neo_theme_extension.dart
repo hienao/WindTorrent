@@ -13,6 +13,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
   final Color recessedSurface;
   final Color highlightColor;
   final Color shadowColor;
+  final Color mutedForeground;
   final Color primaryAccent;
   final Color successTint;
   final Color warningTint;
@@ -25,6 +26,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
     required this.recessedSurface,
     required this.highlightColor,
     required this.shadowColor,
+    required this.mutedForeground,
     required this.primaryAccent,
     required this.successTint,
     required this.warningTint,
@@ -39,6 +41,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
     recessedSurface: Color(0xFFE3E8F0),
     highlightColor: Color(0xFFFFFFFF),
     shadowColor: Color(0xFFA8B5C7),
+    mutedForeground: Color(0xFF64748B),
     primaryAccent: Color(0xFF2A7FFF),
     successTint: Color(0xFFDBF5EE),
     warningTint: Color(0xFFFFF1D6),
@@ -54,6 +57,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
     recessedSurface: Color(0xFF0D1522),
     highlightColor: Color(0xFF3A4760),
     shadowColor: Color(0xFF05080F),
+    mutedForeground: Color(0xFF94A3B8),
     primaryAccent: Color(0xFF5B9CFF),
     successTint: Color(0xFF1F3D37),
     warningTint: Color(0xFF3D3015),
@@ -68,6 +72,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
     Color? recessedSurface,
     Color? highlightColor,
     Color? shadowColor,
+    Color? mutedForeground,
     Color? primaryAccent,
     Color? successTint,
     Color? warningTint,
@@ -80,6 +85,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
       recessedSurface: recessedSurface ?? this.recessedSurface,
       highlightColor: highlightColor ?? this.highlightColor,
       shadowColor: shadowColor ?? this.shadowColor,
+      mutedForeground: mutedForeground ?? this.mutedForeground,
       primaryAccent: primaryAccent ?? this.primaryAccent,
       successTint: successTint ?? this.successTint,
       warningTint: warningTint ?? this.warningTint,
@@ -97,6 +103,7 @@ class NeoThemeTokens extends ThemeExtension<NeoThemeTokens> {
       recessedSurface: Color.lerp(recessedSurface, other.recessedSurface, t)!,
       highlightColor: Color.lerp(highlightColor, other.highlightColor, t)!,
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
+      mutedForeground: Color.lerp(mutedForeground, other.mutedForeground, t)!,
       primaryAccent: Color.lerp(primaryAccent, other.primaryAccent, t)!,
       successTint: Color.lerp(successTint, other.successTint, t)!,
       warningTint: Color.lerp(warningTint, other.warningTint, t)!,

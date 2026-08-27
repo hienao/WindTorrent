@@ -1,22 +1,6 @@
-# Flutter wrapper
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.** { *; }
--keep class io.flutter.plugins.** { *; }
--keep class com.google.firebase.** { *; }
-
-# Suppress warnings for Flutter native bindings
--dontwarn io.flutter.**
--dontwarn android.util.Log
-
-# Preserve line numbers for crash reports
--keepattributes SourceFile,LineNumberTable
-
-# Remove debug logs in release builds
--assumenosideeffects class android.util.Log {
-    public static int d(...);
-    public static int v(...);
-    public static int i(...);
+# Room 2.2.5 creates WorkManager's generated database implementation through
+# reflection. Keep only the constructor that Room needs while allowing R8 to
+# continue optimizing the implementation class and its other members.
+-keepclassmembers,allowoptimization class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
 }

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
-import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/downloaders/presentation/widgets/downloader_type_icon.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 import 'package:windwalker/models/downloader.dart';
@@ -120,11 +118,7 @@ class NeoDownloaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // 状态徽章颜色优先取 TaskDomainStore 实时摘要（qBit / Transmission），
-    // 无摘要时回退 Downloader 模型（Aria2）。
-    final status =
-        context.read<DownloaderController>().realtimeSummary(downloader.id)?.status ??
-        downloader.status;
+    final status = downloader.status;
     return NeoCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -146,7 +140,7 @@ class NeoDownloaderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -164,10 +158,7 @@ class NeoDownloaderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              NeoDownloaderStatusBadge(
-                label: statusLabel,
-                status: status,
-              ),
+              NeoDownloaderStatusBadge(label: statusLabel, status: status),
             ],
           ),
           const SizedBox(height: 14),
@@ -279,7 +270,7 @@ class _NeoDownloaderActionDecoration extends StatelessWidget {
               : Theme.of(
                   context,
                 ).textTheme.bodySmall?.color?.withValues(alpha: 0.72),
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -354,7 +345,7 @@ class NeoDownloaderDeleteDialog extends StatelessWidget {
               title,
               style: Theme.of(
                 context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(message, style: Theme.of(context).textTheme.bodyMedium),
@@ -405,7 +396,7 @@ class NeoDownloaderEmptyState extends StatelessWidget {
             title,
             style: Theme.of(
               context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),

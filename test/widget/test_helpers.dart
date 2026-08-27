@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
-import 'package:windwalker/features/backup/data/webdav_config.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
 import 'package:windwalker/features/home/presentation/pages/home_tab_container.dart';
@@ -13,6 +12,8 @@ import 'package:windwalker/features/home/presentation/pages/management_tab.dart'
 import 'package:windwalker/features/add_task/presentation/pages/add_task_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_config_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_editor_page.dart';
+import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
+import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
 import 'package:windwalker/features/tasks/presentation/pages/tasks_page.dart';
 import 'package:windwalker/features/add_task/presentation/services/torrent_file_picker.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
@@ -23,16 +24,16 @@ import 'package:windwalker/features/tasks/presentation/controllers/task_domain_s
 import 'package:windwalker/features/tasks/presentation/controllers/transmission_task_detail_controller.dart';
 import 'package:windwalker/features/settings/presentation/pages/settings_page.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
-import 'package:windwalker/core/config/build_channel_config.dart';
 import 'package:windwalker/features/update/presentation/controllers/update_controller.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 import 'package:windwalker/models/add_task_request.dart';
 import 'package:windwalker/models/downloader.dart';
-import 'package:windwalker/models/downloader_backup_version.dart';
 import 'package:windwalker/models/downloader_speed_config.dart';
 import 'package:windwalker/models/speed_config_descriptor.dart';
 import 'package:windwalker/models/transmission_realtime_snapshot.dart';
 import 'package:windwalker/services/connection_result.dart';
+
+import '../helpers/fake_monetization.dart';
 
 /// Mock TaskController — extends real controller so
 /// Provider resolves correctly. Records addTask calls for assertions.
@@ -191,6 +192,7 @@ Widget createTestApp({
   SettingsController? settingsController,
   SettingsBackupController? settingsBackupController,
   UpdateController? updateController,
+  MonetizationController? monetizationController,
   String initialLocation = '/',
   Widget? child,
 }) {
@@ -207,13 +209,6 @@ Widget createTestApp({
         path: '/settings',
         name: 'settings',
         builder: (context, state) => const SettingsPage(),
-        routes: [
-          GoRoute(
-            path: 'webdav',
-            name: 'settings-webdav',
-            builder: (context, state) => const SizedBox.shrink(),
-          ),
-        ],
       ),
       GoRoute(
         path: '/downloaders',
@@ -300,6 +295,18 @@ Widget createTestApp({
               shouldOfferDialog: false,
             ),
       ),
+      ChangeNotifierProvider<MonetizationController>.value(
+        value:
+            monetizationController ??
+            MonetizationController(
+              buildConfig: const MonetizationBuildConfig(
+                enabled: false,
+                overviewAdUnitId: '',
+                removeAdsProductId: 'remove_ads',
+              ),
+              entitlementStore: MemoryAdEntitlementStore(),
+            ),
+      ),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -365,7 +372,6 @@ class FakeUpdateController extends UpdateController {
     required UpdateCheckResult result,
     required bool shouldOfferDialog,
     this.source = UpdateSource.playStore,
-    this.track = ReleaseTrack.stable,
   }) : _result = result,
        _shouldOfferDialog = shouldOfferDialog,
        super();
@@ -373,7 +379,9 @@ class FakeUpdateController extends UpdateController {
   final UpdateCheckResult _result;
   final bool _shouldOfferDialog;
   final UpdateSource source;
-  final ReleaseTrack track;
+
+  @override
+  bool get supportsUpdateChecks => source != UpdateSource.disabled;
 
   @override
   bool get hasUpdate => _result.hasUpdate;
@@ -383,9 +391,6 @@ class FakeUpdateController extends UpdateController {
 
   @override
   UpdateSource get updateSource => source;
-
-  @override
-  ReleaseTrack get releaseTrack => track;
 
   @override
   int? get availableVersionCode => _result.availableVersionCode;
@@ -406,78 +411,33 @@ class FakeUpdateController extends UpdateController {
   Future<void> openUpdatePage() async {}
 }
 
-/// Fake SettingsBackupController — overrides state getters and async methods
-/// so widget tests can drive backup UI without hitting Drive API.
+/// Fake SettingsBackupController for local backup widget tests.
 class FakeSettingsBackupController extends SettingsBackupController {
   FakeSettingsBackupController() : super();
 
-  FakeSettingsBackupController.configured() : super() {
-    _fakeHasConfig = true;
-  }
+  int exportCalls = 0;
+  int importCalls = 0;
 
-  FakeSettingsBackupController.unconfigured() : super();
-
-  bool _fakeHasConfig = false;
-  final WebDavConfig _fakeConfig = const WebDavConfig(
-    rootUrl: 'https://dav.example.com/root/',
-    remoteDirectory: 'WindTorrent/Backups',
-    username: 'tester',
-    password: 'secret',
-  );
-
-  List<DownloaderBackupVersion>? _seededBackups;
-
-  /// Pre-populate available backups for testing the version list sheet.
-  void seedAvailableBackups(List<DownloaderBackupVersion> backups) {
-    _seededBackups = backups;
+  @override
+  Future<void> exportBackup() async {
+    exportCalls++;
   }
 
   @override
-  bool get hasConfig => _fakeHasConfig;
-
-  @override
-  WebDavConfig? get config => _fakeHasConfig ? _fakeConfig : null;
-
-  @override
-  String? get configSummary =>
-      _fakeHasConfig ? _fakeConfig.maskedSummary : null;
-
-  @override
-  List<DownloaderBackupVersion> get availableBackups =>
-      _seededBackups ?? super.availableBackups;
-
-  @override
-  Future<void> exportBackup() async {}
-
-  @override
-  Future<void> loadAvailableBackups() async {}
-
-  @override
-  Future<void> restoreBackup({required String fileId}) async {}
-
-  @override
-  Future<void> deleteBackup({required String fileId}) async {
-    _seededBackups = (_seededBackups ?? <DownloaderBackupVersion>[])
-        .where((backup) => backup.fileId != fileId)
-        .toList();
-    notifyListeners();
+  Future<void> importBackup() async {
+    importCalls++;
   }
-
-  @override
-  Future<void> undoLastRestore() async {}
 }
 
 UpdateController buildUpdateControllerForTest({
   required UpdateCheckResult result,
   required bool shouldOfferDialog,
   UpdateSource source = UpdateSource.playStore,
-  ReleaseTrack track = ReleaseTrack.stable,
 }) {
   return FakeUpdateController(
     result: result,
     shouldOfferDialog: shouldOfferDialog,
     source: source,
-    track: track,
   );
 }
 

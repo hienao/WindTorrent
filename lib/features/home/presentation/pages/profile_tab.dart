@@ -46,10 +46,13 @@ class ProfileTab extends StatelessWidget {
                             backgroundColor: tokens.primaryAccent.withValues(
                               alpha: 0.14,
                             ),
-                            child: Icon(
-                              Icons.download_rounded,
-                              color: tokens.primaryAccent,
-                              size: 30,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Image.asset(
+                                'assets/branding/app_icon_master.png',
+                                fit: BoxFit.contain,
+                                semanticLabel: l10n.appName,
+                              ),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.md),
@@ -123,9 +126,9 @@ class ProfileTab extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     NeoSettingRow(
-                      icon: Icons.bug_report_outlined,
+                      icon: Icons.email_outlined,
                       title: l10n.contactDeveloper,
-                      subtitle: l10n.contactDeveloperDesc,
+                      subtitle: AppConstants.supportEmail,
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _contactDeveloper(context),
                     ),
@@ -218,15 +221,21 @@ class ProfileTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     try {
       final ok = await externalLinkOpener(
-        Uri.parse(AppConstants.githubIssuesUrl),
+        Uri(
+          scheme: 'mailto',
+          path: AppConstants.supportEmail,
+          queryParameters: const <String, String>{
+            'subject': AppConstants.supportEmailSubject,
+          },
+        ),
       );
       if (!ok && context.mounted) {
-        _showSnackBar(context, l10n.openLinkFailed);
+        _showSnackBar(context, l10n.openEmailFailed);
       }
     } catch (e, st) {
-      Log.e('打开 GitHub Issues 失败', error: e, stackTrace: st);
+      Log.e('打开邮件客户端失败', error: e, stackTrace: st);
       if (context.mounted) {
-        _showSnackBar(context, l10n.openLinkFailed);
+        _showSnackBar(context, l10n.openEmailFailed);
       }
     }
   }

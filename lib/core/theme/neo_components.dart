@@ -660,8 +660,8 @@ class NeoChoicePill extends StatelessWidget {
                 style: textTheme.labelMedium?.copyWith(
                   color: foreground,
                   fontSize: 12,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

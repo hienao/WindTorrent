@@ -31,8 +31,11 @@ class _HomeTabContainerState extends State<HomeTabContainer> {
       if (!mounted) return;
       context.read<DownloaderController>().init();
       context.read<RealtimeSyncController>().start();
-      await context.read<UpdateController>().runSilentCheck();
-      await _maybeShowUpdatePrompt();
+      final update = context.read<UpdateController>();
+      if (update.supportsUpdateChecks) {
+        await update.runSilentCheck();
+        await _maybeShowUpdatePrompt();
+      }
     });
   }
 
@@ -51,7 +54,6 @@ class _HomeTabContainerState extends State<HomeTabContainer> {
           UpdatePresentationCopy.availableMessage(
             l10n: AppLocalizations.of(ctx)!,
             source: update.updateSource,
-            releaseTrack: update.releaseTrack,
           ),
         ),
         actions: [
