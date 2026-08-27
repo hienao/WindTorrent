@@ -80,7 +80,7 @@ cd android
 ```
 
 **前提条件：**
-- GitHub Actions 使用受保护 Environment Secret 注入 Google Play 服务账号凭证；凭证文件禁止提交到 Git
+- GitHub Actions 使用 Repository Secrets 注入 Google Play 服务账号凭证；凭证文件禁止提交到 Git
 - 已安装并配置可用 JDK（建议 17+）
 - Play Console 中已完成：商店信息、内容分级、数据安全表单
 

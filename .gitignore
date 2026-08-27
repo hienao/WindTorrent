@@ -50,3 +50,7 @@ app.*.map.json
 node_modules/
 .superpowers/
 android/.kotlin/
+
+# Never commit Play publishing credentials.
+**/play-credentials.json
+**/api-credentials.json

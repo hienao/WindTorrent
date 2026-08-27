@@ -1498,18 +1498,6 @@ abstract class AppLocalizations {
   /// **'A newer WindTorrent version is available on Google Play.'**
   String get updateAvailableMessage;
 
-  /// No description provided for @githubStableUpdateAvailableMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'A newer stable WindTorrent version is available on GitHub.'**
-  String get githubStableUpdateAvailableMessage;
-
-  /// No description provided for @githubBetaUpdateAvailableMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'A newer WindTorrent Beta version is available on GitHub.'**
-  String get githubBetaUpdateAvailableMessage;
-
   /// No description provided for @updateNow.
   ///
   /// In en, this message translates to:
@@ -1521,12 +1509,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Google Play'**
   String get openGooglePlay;
-
-  /// No description provided for @openGitHubRelease.
-  ///
-  /// In en, this message translates to:
-  /// **'Open GitHub'**
-  String get openGitHubRelease;
 
   /// No description provided for @later.
   ///
@@ -1576,18 +1558,6 @@ abstract class AppLocalizations {
   /// **'Contact Developer'**
   String get contactDeveloper;
 
-  /// No description provided for @contactDeveloperDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Report issues on GitHub Issues'**
-  String get contactDeveloperDesc;
-
-  /// No description provided for @githubRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'GitHub Repository'**
-  String get githubRepository;
-
   /// No description provided for @shareApp.
   ///
   /// In en, this message translates to:
@@ -1605,6 +1575,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open link'**
   String get openLinkFailed;
+
+  /// No description provided for @openEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open an email app'**
+  String get openEmailFailed;
 
   /// No description provided for @shareFailed.
   ///

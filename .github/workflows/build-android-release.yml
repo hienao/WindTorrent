@@ -158,8 +158,6 @@ jobs:
     needs: verify-merged-pr-and-version
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment:
-      name: google-play-internal
     permissions:
       contents: write
       pull-requests: read
@@ -410,8 +408,6 @@ jobs:
     needs: verify-merged-pr-and-version
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment:
-      name: google-play-internal
     steps:
       - name: Check out merged source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0

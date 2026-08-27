@@ -8,7 +8,7 @@ keep the Google Mobile Ads and Play Billing SDKs inactive.
 1. Add package `com.hienao.windtorrent` to AdMob and link its public Google
    Play listing.
 2. Create one banner ad unit for the overview inline placement.
-3. Add these protected GitHub Environment secrets:
+3. Add these GitHub repository secrets:
    - `ADMOB_ANDROID_APP_ID`
    - `ADMOB_OVERVIEW_AD_UNIT_ID`
 4. In Firebase Remote Config, create boolean key `ads_enabled`. The in-app
@@ -70,8 +70,8 @@ timestamp after starting their check.
    ```
 
 5. Verify `GET https://<worker-host>/health` returns `{"status":"ok"}`.
-6. Add the full endpoint below as the protected `google-play-internal` GitHub
-   Environment variable `PURCHASE_VERIFICATION_URL`:
+6. Add the full endpoint below as the GitHub repository variable
+   `PURCHASE_VERIFICATION_URL`:
 
    ```text
    https://<worker-host>/v1/purchases/remove-ads/verify

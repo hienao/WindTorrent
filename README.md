@@ -120,7 +120,7 @@ flutter build apk --release --flavor github \
   --dart-define=APP_RELEASE_TRACK=beta
 ```
 
-Android 使用相同包名 `com.hienao.windtorrent` 的 `play`、`github` 两个分发 flavor。Debug 默认使用 `github + beta`，未配置 keystore 时使用 Android 默认 Debug key；Release 必须通过 `APP_RELEASE_TRACK=stable|beta` 固化更新轨道。公开 PR 只执行静态检查和测试，不读取任何 Secret。
+Android 使用相同包名 `com.hienao.windtorrent` 的 `play`、`github` 两个分发 flavor。Debug 默认使用 `github + beta`，未配置 keystore 时使用 Android 默认 Debug key；Release 必须通过 `APP_RELEASE_TRACK=stable|beta` 固化更新轨道。PR 只执行静态检查和测试，不读取任何 Secret。
 
 ## 发布前：版本号调整（Google Play）
 
@@ -154,16 +154,19 @@ dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 | tr -d '\n'),$(print
 
 发布命令需要通过 `ANDROID_KEYSTORE_FILE`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`PLAY_SERVICE_ACCOUNT_FILE`、`ADMOB_ANDROID_APP_ID` 和 `ADMOB_OVERVIEW_AD_UNIT_ID` 提供签名、Google Play 凭证与正式广告配置；这些文件和配置不会提交到 Git。
 
-GitHub 发布规则：
+发布规则：
 
-- PR 合并到 `beta`：仅构建 `github + beta`，在 GitHub Releases 中创建 Pre-release，不构建或上传 Google Play AAB。
+- PR 合并到 `beta`：仅构建 `github + beta`，在当前私有 GitHub 仓库中创建 Pre-release，不构建或上传 Google Play AAB。
 - PR 合并到 `main`：仅构建 `play + stable`，并发布到 Google Play `internal` 内部测试轨道；不构建 GitHub Stable APK，也不创建正式 GitHub Release。
-- GitHub Release 同时提供 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` APK，并附带渠道 manifest、SHA-256 校验文件及本次合并 PR 的更新内容。
+- GitHub Release 仅供拥有仓库访问权限的内部测试人员下载，不作为公开分发渠道。
+- GitHub 渠道不执行自动或手动更新检查。测试人员需要从私有 GitHub Release 获取并手动安装新版本。
+- Play 渠道继续通过 Google Play 检查和安装更新。
+- 私有 GitHub Release 同时提供 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` APK，并附带渠道 manifest、SHA-256 校验文件及本次合并 PR 的更新内容。
 - GitHub Beta tag 使用 `vX.Y.Z-beta.N+versionCode`，Release 名称和 APK 文件名同时包含 Beta 版本与构建号。
-- Universal APK 和校验文件在 Actions Artifact 中保留 7 天；长期下载及分架构 APK 使用 GitHub Releases。Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
+- Universal APK 和校验文件在 Actions Artifact 中保留 7 天；完整 APK 长期保存在私有 GitHub Release 中。Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
 - 普通 push、tag、手动运行以及仅关闭但未合并的 PR 都不会构建 Beta/Release。
 - `beta` 版本名必须符合 `x.y.z-beta.n`，`main` 必须为 `x.y.z`；两者的 `versionCode` 都必须大于另一个发布分支的已发布值，保持同包名应用全局单调递增。
-- GitHub APK 发布前会将签名证书与仓库变量 `APP_SIGNING_CERT_SHA256` 比较。该变量填写 Play Console“应用签名密钥证书”的 SHA-256；签名 Secret 与 Play 服务账号凭证均从无审批规则的 `google-play-internal` Environment 注入，GitHub 渠道任务不会读取 Play 服务账号凭证。
+- GitHub APK 发布前会将签名证书与仓库变量 `APP_SIGNING_CERT_SHA256` 比较。该变量填写 Play Console“应用签名密钥证书”的 SHA-256；签名 Secret 与 Play 服务账号凭证通过 Repository Secrets 注入，GitHub 渠道任务不会读取 Play 服务账号凭证。
 
 ## 开发
 
