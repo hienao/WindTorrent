@@ -1,10 +1,12 @@
 import 'package:windwalker/core/config/build_channel_config.dart';
-import 'package:windwalker/features/update/data/github_release_update_service.dart';
+import 'package:windwalker/features/update/data/disabled_update_service.dart';
 import 'package:windwalker/features/update/data/play_store_update_service.dart';
 import 'package:windwalker/features/update/data/update_service.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
 
 abstract interface class UpdateRepository {
+  bool get supportsUpdateChecks;
+
   UpdateSource get source;
 
   Future<UpdateCheckResult> checkForUpdate();
@@ -18,14 +20,15 @@ class ChannelUpdateRepository implements UpdateRepository {
   factory ChannelUpdateRepository.forBuild(BuildChannelConfig config) {
     final service = switch (config.distributionChannel) {
       DistributionChannel.play => PlayStoreUpdateService(),
-      DistributionChannel.github => GitHubReleaseUpdateService(
-        releaseTrack: config.releaseTrack,
-      ),
+      DistributionChannel.github => const DisabledUpdateService(),
     };
     return ChannelUpdateRepository(service);
   }
 
   final UpdateService _service;
+
+  @override
+  bool get supportsUpdateChecks => _service.supportsUpdateChecks;
 
   @override
   UpdateSource get source => _service.source;

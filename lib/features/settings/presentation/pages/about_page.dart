@@ -6,8 +6,6 @@ import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
 import 'package:windwalker/core/utils/app_version.dart';
-import 'package:windwalker/core/utils/external_link.dart';
-import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/core/utils/responsive_layout.dart';
 import 'package:windwalker/core/utils/review_manager.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
@@ -16,9 +14,7 @@ import 'package:windwalker/features/update/presentation/update_presentation_copy
 import 'package:windwalker/l10n/app_localizations.dart';
 
 class AboutPage extends StatelessWidget {
-  const AboutPage({super.key, this.externalLinkOpener = openExternalLink});
-
-  final ExternalLinkOpener externalLinkOpener;
+  const AboutPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -92,34 +88,28 @@ class AboutPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  NeoSettingRow(
-                    icon: Icons.system_update_alt_rounded,
-                    title: l10n.checkForUpdates,
-                    subtitle: _updateStatusLabel(l10n, update.status),
-                    trailing: update.isChecking
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.chevron_right_rounded),
-                    onTap: () => _checkForUpdates(context, l10n),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+                  if (update.supportsUpdateChecks) ...[
+                    NeoSettingRow(
+                      icon: Icons.system_update_alt_rounded,
+                      title: l10n.checkForUpdates,
+                      subtitle: _updateStatusLabel(l10n, update.status),
+                      trailing: update.isChecking
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.chevron_right_rounded),
+                      onTap: () => _checkForUpdates(context, l10n),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   NeoSettingRow(
                     icon: Icons.star_outline_rounded,
                     title: l10n.rateApp,
                     subtitle: l10n.rateAppDesc,
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => ReviewManager().openStoreListing(),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  NeoSettingRow(
-                    icon: Icons.code_rounded,
-                    title: l10n.githubRepository,
-                    subtitle: AppConstants.githubRepositoryUrl,
-                    trailing: const Icon(Icons.open_in_new_rounded),
-                    onTap: () => _openGitHubRepository(context),
                   ),
                 ],
               ),
@@ -128,27 +118,6 @@ class AboutPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _openGitHubRepository(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final opened = await externalLinkOpener(
-        Uri.parse(AppConstants.githubRepositoryUrl),
-      );
-      if (!opened && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.openLinkFailed)));
-      }
-    } catch (e, st) {
-      Log.e('打开 GitHub 仓库失败', error: e, stackTrace: st);
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.openLinkFailed)));
-      }
-    }
   }
 
   String _updateStatusLabel(AppLocalizations l10n, UpdateCheckStatus status) {
@@ -189,7 +158,6 @@ class AboutPage extends StatelessWidget {
                   UpdatePresentationCopy.availableMessage(
                     l10n: l10n,
                     source: context.read<UpdateController>().updateSource,
-                    releaseTrack: context.read<UpdateController>().releaseTrack,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),

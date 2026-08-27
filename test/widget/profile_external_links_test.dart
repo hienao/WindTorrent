@@ -23,7 +23,7 @@ void main() {
     expect(find.byIcon(Icons.download_rounded), findsNothing);
   });
 
-  testWidgets('Contact Developer opens WindTorrent GitHub Issues', (
+  testWidgets('Contact Developer opens the support email address', (
     tester,
   ) async {
     Uri? openedUri;
@@ -41,11 +41,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Report issues on GitHub Issues'), findsOneWidget);
+    expect(find.text(AppConstants.supportEmail), findsOneWidget);
     await tester.ensureVisible(find.text('Contact Developer'));
     await tester.tap(find.text('Contact Developer'));
     await tester.pump();
 
-    expect(openedUri, Uri.parse(AppConstants.githubIssuesUrl));
+    expect(
+      openedUri,
+      Uri(
+        scheme: 'mailto',
+        path: AppConstants.supportEmail,
+        queryParameters: const <String, String>{
+          'subject': AppConstants.supportEmailSubject,
+        },
+      ),
+    );
   });
 }
