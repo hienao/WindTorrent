@@ -5,6 +5,8 @@ on:
     branches:
       - beta
       - main
+    paths:
+      - pubspec.yaml
 
 permissions:
   contents: read
@@ -15,149 +17,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-merged-pr-and-version:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      release_track: ${{ steps.version.outputs.release_track }}
-      source_branch: ${{ steps.version.outputs.source_branch }}
-      version_code: ${{ steps.version.outputs.version_code }}
-      version_name: ${{ steps.version.outputs.version_name }}
-      artifact_name: ${{ steps.version.outputs.artifact_name }}
-      release_tag: ${{ steps.version.outputs.release_tag }}
-      merged_pr_number: ${{ steps.merged_pr.outputs.number }}
-    steps:
-      - name: Require a merged pull request
-        id: merged_pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
-          AFTER_SHA: ${{ github.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          pull_requests="$(gh api \
-            -H 'Accept: application/vnd.github+json' \
-            "/repos/$REPOSITORY/commits/$AFTER_SHA/pulls")"
-          matching_pr="$(jq -c \
-            --arg branch "$BRANCH" \
-            --arg sha "$AFTER_SHA" \
-            '[.[] | select(
-              .merged_at != null and
-              .base.ref == $branch and
-              .merge_commit_sha == $sha
-            )] | first // empty' <<< "$pull_requests")"
-
-          if [[ -z "$matching_pr" ]]; then
-            echo "Build rejected: $AFTER_SHA was not created by merging a pull request into $BRANCH." >&2
-            exit 1
-          fi
-
-          jq -r '"number=" + (.number | tostring)' <<< "$matching_pr" >> "$GITHUB_OUTPUT"
-
-      - name: Check out merged source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-
-      - name: Require a valid increased versionCode
-        id: version
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
-          BRANCH: ${{ github.ref_name }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          version_value() {
-            git show "$1:pubspec.yaml" |
-              sed -nE 's/^version:[[:space:]]*([^[:space:]#]+).*$/\1/p' |
-              head -n 1
-          }
-
-          previous_version="$(version_value "$BEFORE_SHA")"
-          current_version="$(version_value "$AFTER_SHA")"
-          previous_code="${previous_version##*+}"
-          current_code="${current_version##*+}"
-          current_name="${current_version%%+*}"
-
-          if [[ ! "$previous_code" =~ ^[0-9]+$ || ! "$current_code" =~ ^[0-9]+$ ]]; then
-            echo "Invalid version in pubspec.yaml. Expected version: x.y.z+versionCode." >&2
-            exit 1
-          fi
-
-          required_floor="$previous_code"
-          if [[ "$BRANCH" == "beta" ]]; then
-            release_track="beta"
-            if [[ ! "$current_name" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
-              echo "Beta builds require versionName x.y.z-beta.n, got $current_name." >&2
-              exit 1
-            fi
-
-            git fetch --no-tags origin main:refs/remotes/origin/main
-            main_version="$(version_value refs/remotes/origin/main)"
-            main_code="${main_version##*+}"
-            if [[ ! "$main_code" =~ ^[0-9]+$ ]]; then
-              echo "Invalid versionCode on origin/main: $main_version." >&2
-              exit 1
-            fi
-            if (( main_code > required_floor )); then
-              required_floor="$main_code"
-            fi
-          elif [[ "$BRANCH" == "main" ]]; then
-            release_track="stable"
-            if [[ ! "$current_name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "Stable builds require versionName x.y.z, got $current_name." >&2
-              exit 1
-            fi
-
-            git fetch --no-tags origin beta:refs/remotes/origin/beta
-            beta_version="$(version_value refs/remotes/origin/beta)"
-            beta_code="${beta_version##*+}"
-            if [[ ! "$beta_code" =~ ^[0-9]+$ ]]; then
-              echo "Invalid versionCode on origin/beta: $beta_version." >&2
-              exit 1
-            fi
-            if (( beta_code > required_floor )); then
-              required_floor="$beta_code"
-            fi
-          else
-            echo "Unsupported target branch: $BRANCH" >&2
-            exit 1
-          fi
-
-          if (( current_code <= required_floor )); then
-            echo "Build rejected: versionCode $current_code must be greater than the channel floor $required_floor." >&2
-            exit 1
-          fi
-
-          if [[ "$release_track" == "stable" ]]; then
-            artifact_name="WindTorrent-play-stable-${current_name}"
-            release_tag="v${current_name}"
-          else
-            artifact_name="WindTorrent-github-beta-${current_name}-${current_code}"
-            release_tag="v${current_name}+${current_code}"
-          fi
-          {
-            echo "release_track=$release_track"
-            echo "source_branch=$BRANCH"
-            echo "version_code=$current_code"
-            echo "version_name=$current_name"
-            echo "artifact_name=$artifact_name"
-            echo "release_tag=$release_tag"
-          } >> "$GITHUB_OUTPUT"
-
-          echo "Accepted $release_track build: floor $required_floor -> $current_code"
-
   build-github:
     if: github.ref_name == 'beta'
-    needs: verify-merged-pr-and-version
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     permissions:
       contents: write
       pull-requests: read
@@ -166,6 +29,16 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.sha }}
+
+      - name: Verify merged pull request and version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: bash .github/scripts/verify-release.sh
 
       - name: Set up Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -185,7 +58,7 @@ jobs:
         uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
         with:
           cache-provider: basic
-          cache-read-only: false
+          cache-read-only: ${{ github.ref_name != 'main' }}
 
       - name: Install dependencies
         run: flutter pub get
@@ -219,7 +92,7 @@ jobs:
       - name: Build signed GitHub Release APKs
         working-directory: android
         env:
-          RELEASE_TRACK: ${{ needs.verify-merged-pr-and-version.outputs.release_track }}
+          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
         shell: bash
         run: |
           set -euo pipefail
@@ -231,11 +104,11 @@ jobs:
 
       - name: Prepare GitHub Release artifacts
         env:
-          ARTIFACT_NAME: ${{ needs.verify-merged-pr-and-version.outputs.artifact_name }}
-          RELEASE_TRACK: ${{ needs.verify-merged-pr-and-version.outputs.release_track }}
-          SOURCE_BRANCH: ${{ needs.verify-merged-pr-and-version.outputs.source_branch }}
-          VERSION_NAME: ${{ needs.verify-merged-pr-and-version.outputs.version_name }}
-          VERSION_CODE: ${{ needs.verify-merged-pr-and-version.outputs.version_code }}
+          ARTIFACT_NAME: ${{ steps.release.outputs.artifact_name }}
+          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
+          SOURCE_BRANCH: ${{ steps.release.outputs.source_branch }}
+          VERSION_NAME: ${{ steps.release.outputs.version_name }}
+          VERSION_CODE: ${{ steps.release.outputs.version_code }}
         shell: bash
         run: |
           set -euo pipefail
@@ -321,26 +194,16 @@ jobs:
           fi
           echo "Verified GitHub APK signing certificate: $actual_sha256"
 
-      - name: Upload temporary universal APK artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: ${{ needs.verify-merged-pr-and-version.outputs.artifact_name }}
-          path: |
-            ${{ env.UNIVERSAL_APK }}
-            ${{ env.RELEASE_CHECKSUM }}
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Publish APKs in GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.verify-merged-pr-and-version.outputs.release_tag }}
-          RELEASE_TITLE: ${{ needs.verify-merged-pr-and-version.outputs.artifact_name }}
-          RELEASE_TRACK: ${{ needs.verify-merged-pr-and-version.outputs.release_track }}
-          SOURCE_BRANCH: ${{ needs.verify-merged-pr-and-version.outputs.source_branch }}
-          VERSION_NAME: ${{ needs.verify-merged-pr-and-version.outputs.version_name }}
-          VERSION_CODE: ${{ needs.verify-merged-pr-and-version.outputs.version_code }}
-          MERGED_PR_NUMBER: ${{ needs.verify-merged-pr-and-version.outputs.merged_pr_number }}
+          RELEASE_TAG: ${{ steps.release.outputs.release_tag }}
+          RELEASE_TITLE: ${{ steps.release.outputs.artifact_name }}
+          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
+          SOURCE_BRANCH: ${{ steps.release.outputs.source_branch }}
+          VERSION_NAME: ${{ steps.release.outputs.version_name }}
+          VERSION_CODE: ${{ steps.release.outputs.version_code }}
+          MERGED_PR_NUMBER: ${{ steps.release.outputs.merged_pr_number }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
@@ -399,20 +262,53 @@ jobs:
             gh "${release_args[@]}"
           fi
 
+      - name: Keep 10 most recent GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t stale_release_tags < <(
+            gh api --paginate --slurp \
+              "/repos/$REPOSITORY/releases?per_page=100" |
+              jq -r '
+                add
+                | sort_by(.published_at // .created_at)
+                | reverse
+                | .[10:]
+                | .[].tag_name
+              '
+          )
+
+          for release_tag in "${stale_release_tags[@]}"; do
+            gh release delete "$release_tag" --repo "$REPOSITORY" --yes
+          done
+
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/windtorrent-app-signing-key.jks"
 
   build-play:
     if: github.ref_name == 'main'
-    needs: verify-merged-pr-and-version
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - name: Check out merged source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.sha }}
+
+      - name: Verify merged pull request and version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: bash .github/scripts/verify-release.sh
 
       - name: Set up Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -432,7 +328,7 @@ jobs:
         uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
         with:
           cache-provider: basic
-          cache-read-only: false
+          cache-read-only: ${{ github.ref_name != 'main' }}
 
       - name: Install dependencies
         run: flutter pub get
