@@ -2565,6 +2565,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password reset. Please log in with your new password.'**
   String get resetPasswordSuccess;
+
+  /// Skip the first-run guide
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Close the guide when previewing it
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get onboardingClose;
+
+  /// Advance to the next onboarding page
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Complete onboarding and enter the app
+  ///
+  /// In en, this message translates to:
+  /// **'Start using WindTorrent'**
+  String get onboardingStart;
+
+  /// Finish onboarding without configuring a downloader now
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later'**
+  String get onboardingLater;
+
+  /// Accessible onboarding page indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String onboardingPageProgress(int current, int total);
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One app for every download task'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Aria2, qBittorrent, and Transmission in one clear dashboard.'**
+  String get onboardingWelcomeSubtitle;
+
+  /// No description provided for @onboardingWelcomeFeatureStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'See progress, transfer speed, and connection status at a glance'**
+  String get onboardingWelcomeFeatureStatus;
+
+  /// No description provided for @onboardingWelcomeFeatureUnified.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage multiple downloader services from the same interface'**
+  String get onboardingWelcomeFeatureUnified;
+
+  /// No description provided for @onboardingRemoteManagerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'WindTorrent is a remote manager. A supported downloader service must already be running.'**
+  String get onboardingRemoteManagerNote;
+
+  /// No description provided for @onboardingConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your downloader'**
+  String get onboardingConnectTitle;
+
+  /// No description provided for @onboardingConnectSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick connection check gets you ready to manage tasks.'**
+  String get onboardingConnectSubtitle;
+
+  /// No description provided for @onboardingConnectStepService.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the Web UI or RPC service on your downloader'**
+  String get onboardingConnectStepService;
+
+  /// No description provided for @onboardingConnectStepAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Have its address, port, and sign-in details ready'**
+  String get onboardingConnectStepAddress;
+
+  /// No description provided for @onboardingConnectStepTest.
+  ///
+  /// In en, this message translates to:
+  /// **'WindTorrent tests the connection before saving it'**
+  String get onboardingConnectStepTest;
+
+  /// No description provided for @onboardingConnectionGateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A configuration is saved only after the connection succeeds.'**
+  String get onboardingConnectionGateNote;
+
+  /// No description provided for @onboardingManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to take control'**
+  String get onboardingManageTitle;
+
+  /// No description provided for @onboardingManageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Once connected, the everyday actions are always close by.'**
+  String get onboardingManageSubtitle;
+
+  /// No description provided for @onboardingManageBadgeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get onboardingManageBadgeLink;
+
+  /// No description provided for @onboardingManageBadgeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get onboardingManageBadgeDetails;
+
+  /// No description provided for @onboardingManageFeatureAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a download link or select a .torrent file'**
+  String get onboardingManageFeatureAdd;
+
+  /// No description provided for @onboardingManageFeatureControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause, resume, and remove tasks remotely'**
+  String get onboardingManageFeatureControl;
+
+  /// No description provided for @onboardingManageFeatureMonitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor live speed, progress, peers, and files'**
+  String get onboardingManageFeatureMonitor;
+
+  /// No description provided for @usageGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage guide'**
+  String get usageGuide;
+
+  /// No description provided for @usageGuideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the WindTorrent getting-started guide'**
+  String get usageGuideSubtitle;
+
+  /// No description provided for @downloaderCoachmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first downloader'**
+  String get downloaderCoachmarkTitle;
+
+  /// No description provided for @downloaderCoachmarkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Aria2, qBittorrent, or Transmission to start managing downloads.'**
+  String get downloaderCoachmarkMessage;
+
+  /// No description provided for @downloaderCoachmarkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add downloader'**
+  String get downloaderCoachmarkAction;
+
+  /// No description provided for @addTaskCoachmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first task'**
+  String get addTaskCoachmarkTitle;
+
+  /// No description provided for @addTaskCoachmarkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your downloader is ready. Add a link or .torrent file to begin.'**
+  String get addTaskCoachmarkMessage;
+
+  /// No description provided for @addTaskCoachmarkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get addTaskCoachmarkAction;
 }
 
 class _AppLocalizationsDelegate

@@ -151,6 +151,14 @@ class ProfileTab extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     NeoSettingRow(
+                      icon: Icons.auto_awesome_outlined,
+                      title: l10n.usageGuide,
+                      subtitle: l10n.usageGuideSubtitle,
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/onboarding?preview=1'),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    NeoSettingRow(
                       icon: Icons.info_outline_rounded,
                       title: l10n.aboutWindTorrent,
                       subtitle: update.hasUpdate

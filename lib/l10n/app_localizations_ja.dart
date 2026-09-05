@@ -1301,4 +1301,106 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get resetPasswordSuccess => 'パスワードがリセットされました。新しいパスワードでログインしてください';
+
+  @override
+  String get onboardingSkip => 'スキップ';
+
+  @override
+  String get onboardingClose => '閉じる';
+
+  @override
+  String get onboardingNext => '次へ';
+
+  @override
+  String get onboardingStart => 'WindTorrent を始める';
+
+  @override
+  String get onboardingLater => '後で設定';
+
+  @override
+  String onboardingPageProgress(int current, int total) {
+    return '$total ページ中 $current ページ';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'すべてのダウンロードを一つのアプリで';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Aria2、qBittorrent、Transmission を一つの見やすい画面で管理できます。';
+
+  @override
+  String get onboardingWelcomeFeatureStatus => '進行状況、転送速度、接続状態をひと目で確認';
+
+  @override
+  String get onboardingWelcomeFeatureUnified => '複数のダウンローダーサービスを同じ画面から管理';
+
+  @override
+  String get onboardingRemoteManagerNote =>
+      'WindTorrent はリモート管理アプリです。対応するダウンローダーサービスが稼働している必要があります。';
+
+  @override
+  String get onboardingConnectTitle => 'ダウンローダーに接続';
+
+  @override
+  String get onboardingConnectSubtitle => '簡単な接続テストで、タスク管理の準備が整います。';
+
+  @override
+  String get onboardingConnectStepService => 'ダウンローダーの Web UI または RPC サービスを起動';
+
+  @override
+  String get onboardingConnectStepAddress => 'アドレス、ポート、ログイン情報を準備';
+
+  @override
+  String get onboardingConnectStepTest => '保存前に WindTorrent が接続をテスト';
+
+  @override
+  String get onboardingConnectionGateNote => '接続に成功した場合のみ設定が保存されます。';
+
+  @override
+  String get onboardingManageTitle => 'ダウンロード管理を始めましょう';
+
+  @override
+  String get onboardingManageSubtitle => '接続後は、よく使う操作にすぐアクセスできます。';
+
+  @override
+  String get onboardingManageBadgeLink => 'リンク';
+
+  @override
+  String get onboardingManageBadgeDetails => '詳細';
+
+  @override
+  String get onboardingManageFeatureAdd => 'ダウンロードリンクまたは .torrent ファイルを追加';
+
+  @override
+  String get onboardingManageFeatureControl => 'タスクの一時停止、再開、削除を遠隔操作';
+
+  @override
+  String get onboardingManageFeatureMonitor => '速度、進捗、ピア、ファイルをリアルタイムで確認';
+
+  @override
+  String get usageGuide => '使い方ガイド';
+
+  @override
+  String get usageGuideSubtitle => 'WindTorrent のスタートガイドをもう一度見る';
+
+  @override
+  String get downloaderCoachmarkTitle => '最初のダウンローダーを追加';
+
+  @override
+  String get downloaderCoachmarkMessage =>
+      'Aria2、qBittorrent、Transmission に接続して管理を始めましょう。';
+
+  @override
+  String get downloaderCoachmarkAction => 'ダウンローダーを追加';
+
+  @override
+  String get addTaskCoachmarkTitle => '最初のタスクを追加';
+
+  @override
+  String get addTaskCoachmarkMessage =>
+      'ダウンローダーの準備ができました。リンクまたは .torrent ファイルを追加しましょう。';
+
+  @override
+  String get addTaskCoachmarkAction => 'タスクを追加';
 }

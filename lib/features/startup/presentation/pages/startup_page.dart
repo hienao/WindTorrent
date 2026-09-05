@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
 import 'package:windwalker/core/utils/startup_trace.dart';
+import 'package:windwalker/features/onboarding/presentation/controllers/onboarding_controller.dart';
 
 class StartupPage extends StatefulWidget {
   const StartupPage({super.key});
@@ -47,8 +49,15 @@ class _StartupPageState extends State<StartupPage>
 
     _navigationTimer = Timer(const Duration(milliseconds: 1400), () {
       if (mounted) {
-        StartupTrace.mark('startup_page_navigate_home');
-        context.go('/');
+        final showOnboarding = context
+            .read<OnboardingController>()
+            .shouldShowOnboarding;
+        StartupTrace.mark(
+          showOnboarding
+              ? 'startup_page_navigate_onboarding'
+              : 'startup_page_navigate_home',
+        );
+        context.go(showOnboarding ? '/onboarding' : '/');
       }
     });
   }

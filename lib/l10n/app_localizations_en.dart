@@ -1329,4 +1329,118 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetPasswordSuccess =>
       'Password reset. Please log in with your new password.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingClose => 'Close';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Start using WindTorrent';
+
+  @override
+  String get onboardingLater => 'Set up later';
+
+  @override
+  String onboardingPageProgress(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'One app for every download task';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Keep Aria2, qBittorrent, and Transmission in one clear dashboard.';
+
+  @override
+  String get onboardingWelcomeFeatureStatus =>
+      'See progress, transfer speed, and connection status at a glance';
+
+  @override
+  String get onboardingWelcomeFeatureUnified =>
+      'Manage multiple downloader services from the same interface';
+
+  @override
+  String get onboardingRemoteManagerNote =>
+      'WindTorrent is a remote manager. A supported downloader service must already be running.';
+
+  @override
+  String get onboardingConnectTitle => 'Connect your downloader';
+
+  @override
+  String get onboardingConnectSubtitle =>
+      'A quick connection check gets you ready to manage tasks.';
+
+  @override
+  String get onboardingConnectStepService =>
+      'Start the Web UI or RPC service on your downloader';
+
+  @override
+  String get onboardingConnectStepAddress =>
+      'Have its address, port, and sign-in details ready';
+
+  @override
+  String get onboardingConnectStepTest =>
+      'WindTorrent tests the connection before saving it';
+
+  @override
+  String get onboardingConnectionGateNote =>
+      'A configuration is saved only after the connection succeeds.';
+
+  @override
+  String get onboardingManageTitle => 'Ready to take control';
+
+  @override
+  String get onboardingManageSubtitle =>
+      'Once connected, the everyday actions are always close by.';
+
+  @override
+  String get onboardingManageBadgeLink => 'Links';
+
+  @override
+  String get onboardingManageBadgeDetails => 'Details';
+
+  @override
+  String get onboardingManageFeatureAdd =>
+      'Add a download link or select a .torrent file';
+
+  @override
+  String get onboardingManageFeatureControl =>
+      'Pause, resume, and remove tasks remotely';
+
+  @override
+  String get onboardingManageFeatureMonitor =>
+      'Monitor live speed, progress, peers, and files';
+
+  @override
+  String get usageGuide => 'Usage guide';
+
+  @override
+  String get usageGuideSubtitle =>
+      'Review the WindTorrent getting-started guide';
+
+  @override
+  String get downloaderCoachmarkTitle => 'Add your first downloader';
+
+  @override
+  String get downloaderCoachmarkMessage =>
+      'Connect Aria2, qBittorrent, or Transmission to start managing downloads.';
+
+  @override
+  String get downloaderCoachmarkAction => 'Add downloader';
+
+  @override
+  String get addTaskCoachmarkTitle => 'Add your first task';
+
+  @override
+  String get addTaskCoachmarkMessage =>
+      'Your downloader is ready. Add a link or .torrent file to begin.';
+
+  @override
+  String get addTaskCoachmarkAction => 'Add task';
 }

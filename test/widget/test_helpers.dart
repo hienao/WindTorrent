@@ -14,6 +14,8 @@ import 'package:windwalker/features/downloaders/presentation/pages/downloader_co
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_editor_page.dart';
 import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
 import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
+import 'package:windwalker/features/onboarding/presentation/controllers/onboarding_controller.dart';
+import 'package:windwalker/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:windwalker/features/tasks/presentation/pages/tasks_page.dart';
 import 'package:windwalker/features/add_task/presentation/services/torrent_file_picker.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
@@ -23,6 +25,7 @@ import 'package:windwalker/features/tasks/presentation/controllers/task_controll
 import 'package:windwalker/features/tasks/presentation/controllers/task_domain_store.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/transmission_task_detail_controller.dart';
 import 'package:windwalker/features/settings/presentation/pages/settings_page.dart';
+import 'package:windwalker/features/startup/presentation/pages/startup_page.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
 import 'package:windwalker/features/update/presentation/controllers/update_controller.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
@@ -193,6 +196,7 @@ Widget createTestApp({
   SettingsBackupController? settingsBackupController,
   UpdateController? updateController,
   MonetizationController? monetizationController,
+  OnboardingController? onboardingController,
   String initialLocation = '/',
   Widget? child,
 }) {
@@ -201,9 +205,24 @@ Widget createTestApp({
     initialLocation: initialLocation,
     routes: [
       GoRoute(
+        path: '/startup',
+        name: 'startup',
+        builder: (context, state) => const StartupPage(),
+      ),
+      GoRoute(
         path: '/',
         name: 'home',
-        builder: (context, state) => const HomeTabContainer(),
+        builder: (context, state) => HomeTabContainer(
+          showOnboardingCoachmark:
+              state.uri.queryParameters['onboarding'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        builder: (context, state) => OnboardingPage(
+          preview: state.uri.queryParameters['preview'] == '1',
+        ),
       ),
       GoRoute(
         path: '/settings',
@@ -306,6 +325,9 @@ Widget createTestApp({
               ),
               entitlementStore: MemoryAdEntitlementStore(),
             ),
+      ),
+      ChangeNotifierProvider<OnboardingController>.value(
+        value: onboardingController ?? OnboardingController(),
       ),
     ],
     child: MaterialApp.router(
