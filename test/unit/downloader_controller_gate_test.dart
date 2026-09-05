@@ -58,6 +58,24 @@ class PerDownloaderStatusController extends DownloaderController {
   }
 }
 
+class _EventRecorder {
+  final List<Map<String, Object>> events = [];
+
+  Future<void> track(String name, {Map<String, Object>? params}) async {
+    events.add(<String, Object>{'name': name, ...?params});
+  }
+}
+
+class ThrowingDownloaderController extends DownloaderController {
+  ThrowingDownloaderController({required DownloaderEventTracker eventTracker})
+    : super(eventTracker: eventTracker);
+
+  @override
+  Future<ConnectionResult> testConnection(Downloader downloader) {
+    throw StateError('private connection details');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -122,6 +140,23 @@ void main() {
     );
     await c.addDownloader(sample());
     expect(c.downloaders, isEmpty);
+  });
+
+  test('连接测试抛异常时记录失败，但不上传原始错误消息', () async {
+    final recorder = _EventRecorder();
+    final c = ThrowingDownloaderController(eventTracker: recorder.track);
+
+    await expectLater(c.addDownloader(sample()), throwsStateError);
+
+    expect(recorder.events, hasLength(1));
+    expect(recorder.events.single['name'], 'downloader_add_result');
+    expect(recorder.events.single['result'], 'failed');
+    expect(recorder.events.single['failure_category'], 'unknown');
+    expect(recorder.events.single['error_type'], 'StateError');
+    expect(
+      recorder.events.single.values,
+      isNot(contains('private connection details')),
+    );
   });
 
   test('legacy Transmission success should still save downloader', () async {

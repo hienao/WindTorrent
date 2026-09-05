@@ -1298,4 +1298,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resetPasswordSuccess => '密码已重置，请使用新密码登录';
+
+  @override
+  String get onboardingSkip => '跳过';
+
+  @override
+  String get onboardingClose => '关闭';
+
+  @override
+  String get onboardingNext => '下一步';
+
+  @override
+  String get onboardingStart => '开始使用 WindTorrent';
+
+  @override
+  String get onboardingLater => '稍后配置';
+
+  @override
+  String onboardingPageProgress(int current, int total) {
+    return '第 $current 页，共 $total 页';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => '一个 App，管理所有下载任务';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      '在一个清晰的面板中统一管理 Aria2、qBittorrent 和 Transmission。';
+
+  @override
+  String get onboardingWelcomeFeatureStatus => '快速查看进度、传输速度和连接状态';
+
+  @override
+  String get onboardingWelcomeFeatureUnified => '使用同一个界面管理多个下载器服务';
+
+  @override
+  String get onboardingRemoteManagerNote =>
+      'WindTorrent 是远程管理器，需要已有支持的下载器服务正在运行。';
+
+  @override
+  String get onboardingConnectTitle => '连接你的下载器';
+
+  @override
+  String get onboardingConnectSubtitle => '通过一次快速连接测试，即可开始管理任务。';
+
+  @override
+  String get onboardingConnectStepService => '启动下载器的 Web UI 或 RPC 服务';
+
+  @override
+  String get onboardingConnectStepAddress => '准备好地址、端口和登录信息';
+
+  @override
+  String get onboardingConnectStepTest => 'WindTorrent 会在保存前测试连接';
+
+  @override
+  String get onboardingConnectionGateNote => '只有连接成功后，下载器配置才会被保存。';
+
+  @override
+  String get onboardingManageTitle => '连接后即可开始管理';
+
+  @override
+  String get onboardingManageSubtitle => '常用操作触手可及，随时掌握任务状态。';
+
+  @override
+  String get onboardingManageBadgeLink => '链接';
+
+  @override
+  String get onboardingManageBadgeDetails => '详情';
+
+  @override
+  String get onboardingManageFeatureAdd => '添加下载链接或选择 .torrent 文件';
+
+  @override
+  String get onboardingManageFeatureControl => '远程暂停、继续和删除任务';
+
+  @override
+  String get onboardingManageFeatureMonitor => '查看实时速度、进度、节点和文件';
+
+  @override
+  String get usageGuide => '使用引导';
+
+  @override
+  String get usageGuideSubtitle => '重新查看 WindTorrent 入门指南';
+
+  @override
+  String get downloaderCoachmarkTitle => '添加第一个下载器';
+
+  @override
+  String get downloaderCoachmarkMessage =>
+      '连接 Aria2、qBittorrent 或 Transmission 后即可管理下载任务。';
+
+  @override
+  String get downloaderCoachmarkAction => '添加下载器';
+
+  @override
+  String get addTaskCoachmarkTitle => '添加第一个任务';
+
+  @override
+  String get addTaskCoachmarkMessage => '下载器已经就绪，添加链接或 .torrent 文件即可开始。';
+
+  @override
+  String get addTaskCoachmarkAction => '添加任务';
 }
