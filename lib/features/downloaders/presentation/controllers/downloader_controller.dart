@@ -15,6 +15,9 @@ import 'package:windwalker/services/connection_result.dart';
 import 'package:windwalker/services/qbit_service.dart';
 import 'package:windwalker/services/transmission_service.dart';
 
+typedef DownloaderEventTracker =
+    Future<void> Function(String name, {Map<String, Object>? params});
+
 /// 下载器管理控制器
 /// 按照 flutter-managing-state skill 规范使用 ChangeNotifier 实现 MVVM
 class DownloaderController extends ChangeNotifier {
@@ -35,8 +38,13 @@ class DownloaderController extends ChangeNotifier {
   static const int _offlineFailureThreshold = 3;
 
   /// 构造函数 - 不执行任何初始化操作
-  DownloaderController({GetStorage? storage})
-    : _storage = storage ?? GetStorage();
+  DownloaderController({
+    GetStorage? storage,
+    DownloaderEventTracker? eventTracker,
+  }) : _storage = storage ?? GetStorage(),
+       _eventTracker = eventTracker ?? AnalyticsService.instance.track;
+
+  final DownloaderEventTracker _eventTracker;
 
   void _notifySafely() {
     final phase = SchedulerBinding.instance.schedulerPhase;
@@ -286,7 +294,23 @@ class DownloaderController extends ChangeNotifier {
 
   /// 添加下载器（硬门禁：连接失败或版本不符均不保存）
   Future<ConnectionResult> addDownloader(Downloader downloader) async {
-    final result = await testConnection(downloader);
+    late final ConnectionResult result;
+    try {
+      result = await testConnection(downloader);
+    } catch (e, st) {
+      Log.e('添加下载器连接测试异常', error: e, stackTrace: st);
+      await _eventTracker(
+        'downloader_add_result',
+        params: <String, Object>{
+          'result': 'failed',
+          'type': downloader.type.name,
+          'failure_category': 'unknown',
+          'error_type': e.runtimeType.toString(),
+          'use_https': downloader.useHttps,
+        },
+      );
+      rethrow;
+    }
     if (result is ConnectionSuccess) {
       _downloaders.add(
         downloader.copyWith(
@@ -296,7 +320,7 @@ class DownloaderController extends ChangeNotifier {
       );
       await _saveDownloaders();
       _notifySafely();
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'downloader_add_result',
         params: <String, Object>{
           'result': 'success',
@@ -309,7 +333,7 @@ class DownloaderController extends ChangeNotifier {
       final category = result is ConnectionFailure
           ? _failureCategoryName(result.category)
           : 'unknown';
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'downloader_add_result',
         params: <String, Object>{
           'result': 'failed',
@@ -324,7 +348,23 @@ class DownloaderController extends ChangeNotifier {
 
   /// 更新下载器（硬门禁：连接失败或版本不符不更新）
   Future<ConnectionResult> updateDownloader(Downloader downloader) async {
-    final result = await testConnection(downloader);
+    late final ConnectionResult result;
+    try {
+      result = await testConnection(downloader);
+    } catch (e, st) {
+      Log.e('更新下载器连接测试异常', error: e, stackTrace: st);
+      await _eventTracker(
+        'downloader_update_result',
+        params: <String, Object>{
+          'result': 'failed',
+          'type': downloader.type.name,
+          'failure_category': 'unknown',
+          'error_type': e.runtimeType.toString(),
+          'use_https': downloader.useHttps,
+        },
+      );
+      rethrow;
+    }
     if (result is ConnectionSuccess) {
       final updated = downloader.copyWith(
         status: DownloaderStatus.online,
@@ -335,7 +375,7 @@ class DownloaderController extends ChangeNotifier {
         _downloaders[index] = updated;
         await _saveDownloaders();
         _notifySafely();
-        await AnalyticsService.instance.track(
+        await _eventTracker(
           'downloader_update_result',
           params: <String, Object>{
             'result': 'success',
@@ -349,7 +389,7 @@ class DownloaderController extends ChangeNotifier {
       final category = result is ConnectionFailure
           ? _failureCategoryName(result.category)
           : 'unknown';
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'downloader_update_result',
         params: <String, Object>{
           'result': 'failed',
@@ -372,7 +412,7 @@ class DownloaderController extends ChangeNotifier {
     await _saveDownloaders();
     _notifySafely();
 
-    await AnalyticsService.instance.track(
+    await _eventTracker(
       'downloader_remove',
       params: <String, Object>{'type': type},
     );
@@ -390,7 +430,7 @@ class DownloaderController extends ChangeNotifier {
     final transition = current == DownloaderStatus.online
         ? 'offline_to_online'
         : 'online_to_offline';
-    AnalyticsService.instance.track(
+    _eventTracker(
       'downloader_status_changed',
       params: <String, Object>{
         'type': type.name,

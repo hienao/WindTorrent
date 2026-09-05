@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +11,7 @@ import 'package:windwalker/core/utils/app_version.dart';
 import 'package:windwalker/features/backup/data/file_picker_backup_file_api.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
+import 'package:windwalker/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_backup_controller.dart';
@@ -84,11 +87,23 @@ class WindTorrentApp extends StatelessWidget {
         ),
         // 提供 SettingsController 作为全局状态
         ChangeNotifierProvider(create: (_) => SettingsController()),
+        // 首次引导完成状态与一次性情境提示的全 App 单一事实来源
+        ChangeNotifierProvider(create: (_) => OnboardingController()),
         // 广告、隐私同意与永久去广告权益的全 App 单一事实来源。
         // 非 Play 渠道保持 disabled，不初始化任何广告或购买 SDK。
-        ChangeNotifierProvider(
-          create: (_) =>
-              MonetizationController(installTime: installTime)..initialize(),
+        ChangeNotifierProxyProvider<
+          OnboardingController,
+          MonetizationController
+        >(
+          create: (_) => MonetizationController(installTime: installTime),
+          update: (_, onboarding, previous) {
+            final controller =
+                previous ?? MonetizationController(installTime: installTime);
+            if (!onboarding.shouldShowOnboarding) {
+              unawaited(controller.initialize());
+            }
+            return controller;
+          },
         ),
         // 提供 SettingsBackupController 作为全局状态（依赖 DownloaderController）
         ChangeNotifierProxyProvider<

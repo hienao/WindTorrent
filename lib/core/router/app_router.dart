@@ -19,6 +19,7 @@ import 'package:windwalker/features/downloaders/presentation/pages/downloader_co
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_editor_page.dart';
 import 'package:windwalker/features/settings/presentation/pages/about_page.dart';
 import 'package:windwalker/features/settings/presentation/pages/settings_page.dart';
+import 'package:windwalker/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:windwalker/features/startup/presentation/pages/startup_page.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
 
@@ -33,7 +34,15 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/',
       name: 'home',
-      builder: (context, state) => const HomeTabContainer(),
+      builder: (context, state) => HomeTabContainer(
+        showOnboardingCoachmark: state.uri.queryParameters['onboarding'] == '1',
+      ),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      name: 'onboarding',
+      builder: (context, state) =>
+          OnboardingPage(preview: state.uri.queryParameters['preview'] == '1'),
     ),
     GoRoute(
       path: '/tasks',

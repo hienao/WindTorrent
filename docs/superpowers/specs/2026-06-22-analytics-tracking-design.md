@@ -134,7 +134,7 @@ save_path, tracker
 
 | 事件名 | 触发点 | 参数 | 用途 |
 |--------|--------|------|------|
-| `downloader_add_result` | `addDownloader()` 返回后 | `result`、`type: 'aria2' \| 'qbittorrent' \| 'transmission'`、`failure_category: 'network' \| 'auth' \| 'version_unsupported' \| 'unknown'`、`use_https: bool` | 新增漏斗、类型占比、连接失败归因 |
+| `downloader_add_result` | `addDownloader()` 返回或抛异常后 | `result`、`type: 'aria2' \| 'qbittorrent' \| 'transmission'`、`failure_category: 'network' \| 'auth' \| 'version_unsupported' \| 'unknown'`、`error_type: String?`、`use_https: bool` | 新增漏斗、类型占比、连接失败归因 |
 | `downloader_update_result` | `updateDownloader()` 返回后 | 同上 | 配置变更成功率、版本不兼容占比 |
 | `downloader_remove` | `removeDownloader()` 完成 | `type: String` | 用户流失节点、删除诱因分析 |
 | `downloader_status_changed` | `refreshStatus()` 中状态跨阈值翻转时（online↔offline，非每次刷新） | `type: String`、`transition: 'online_to_offline' \| 'offline_to_online'`、`consecutive_failures: int` | 下载器可用性、断连频率 |
@@ -174,7 +174,8 @@ save_path, tracker
 
 | 事件名 | 触发点 | 参数 | 用途 |
 |--------|--------|------|------|
-| `task_add_result` | `TaskController.addTask` 返回后 | `result`、`source: 'url' \| 'torrent' \| 'unknown'`、`downloader_type: String`、`has_save_path: bool`、`error_type: String?` | 添加漏斗、来源占比、失败归因 |
+| `task_add_result` | 下载器返回添加结果后（列表刷新前） | `result`、`source: 'url' \| 'torrent' \| 'unknown'`、`downloader_type: String`、`uses_custom_location: bool`、`failure_category: String?`、`error_type: String?` | 添加漏斗、来源占比、失败归因 |
+| `task_list_refresh_result` | 添加成功后的目标下载器列表刷新完成 | `trigger: 'task_added'`、`result`、`downloader_type`、`failure_category: String?`、`error_type: String?` | 区分远端添加失败与添加后列表同步失败 |
 | `task_action_result` | `pause/resume/removeTaskForDownloader` 返回后 | `action: 'pause' \| 'resume' \| 'remove'`、`result`、`downloader_type`、`delete_files: bool?`（仅 remove）、`error_type: String?` | 操作成功率、删文件偏好 |
 | `task_list_viewed` | `TasksPage.initState` postFrame | `downloader_type`、`task_count`、`active_count`（downloading+waiting） | 使用度、负载画像 |
 | `task_detail_viewed` | `TaskDetailPage.initState` postFrame | `downloader_type`、`task_status` | 详情页流量 |

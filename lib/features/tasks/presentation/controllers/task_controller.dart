@@ -15,14 +15,22 @@ import 'package:windwalker/services/transmission_service.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_domain_store.dart';
 
+typedef TaskEventTracker =
+    Future<void> Function(String name, {Map<String, Object>? params});
+
 /// 任务管理控制器
 /// 按照 flutter-managing-state skill 规范使用 ChangeNotifier
 ///
 /// 全局共享任务状态：维护按下载器分组的任务缓存，
 /// 确保 TasksPage、AllTasksTabPage、TaskDetailPage 保持同步。
 class TaskController extends ChangeNotifier {
-  TaskController({TaskDomainStore? taskDomainStore})
-      : _taskDomainStore = taskDomainStore;
+  TaskController({
+    TaskDomainStore? taskDomainStore,
+    TaskEventTracker? eventTracker,
+    DownloaderService Function(Downloader downloader)? serviceFactory,
+  }) : _taskDomainStore = taskDomainStore,
+       _eventTracker = eventTracker ?? AnalyticsService.instance.track,
+       _serviceFactory = serviceFactory;
 
   // ── 共享任务缓存 ──
   final Map<String, List<DownloadTask>> _tasksByDownloader = {};
@@ -45,6 +53,8 @@ class TaskController extends ChangeNotifier {
   /// attach 后，qBit / Transmission 的共享任务读取委托给 Store；
   /// 未 attach 时回退到本地缓存（Aria2 加载路径）。
   TaskDomainStore? _taskDomainStore;
+  final TaskEventTracker _eventTracker;
+  final DownloaderService Function(Downloader downloader)? _serviceFactory;
 
   /// 绑定任务域单一事实来源。生产环境通过 Provider 注入。
   void attachTaskDomainStore(TaskDomainStore store) {
@@ -99,10 +109,10 @@ class TaskController extends ChangeNotifier {
   /// 是否存在进行中的下载任务（downloading / waiting）。
   /// 用于更新提醒策略：有活跃下载时压制弹窗，只保留轻提示。
   bool get hasActiveTransfers => allTasks.any(
-        (task) =>
-            task.status == TaskStatus.downloading ||
-            task.status == TaskStatus.waiting,
-      );
+    (task) =>
+        task.status == TaskStatus.downloading ||
+        task.status == TaskStatus.waiting,
+  );
 
   /// 指定下载器是否正在加载
   bool isLoadingDownloader(String downloaderId) =>
@@ -180,6 +190,17 @@ class TaskController extends ChangeNotifier {
     DownloaderController downloaderController, {
     bool force = false,
   }) async {
+    await _loadTasksForDownloader(downloaderId, downloaderController);
+  }
+
+  /// 执行任务列表刷新，并返回仅供调用方归因的异常对象。
+  ///
+  /// 公共加载接口仍由 controller 消化异常并写入 errorState；添加任务流程通过
+  /// 返回值将“远端添加结果”和“本地列表刷新结果”拆成两个独立埋点。
+  Future<Object?> _loadTasksForDownloader(
+    String downloaderId,
+    DownloaderController downloaderController,
+  ) async {
     _loadingByDownloader[downloaderId] = true;
     _errorMessage = null;
     notifyListeners();
@@ -188,14 +209,16 @@ class TaskController extends ChangeNotifier {
       final downloader = downloaderController.getDownloader(downloaderId);
       if (downloader == null) {
         _tasksByDownloader[downloaderId] = [];
-        return;
+        return StateError('Downloader no longer exists');
       }
 
       final service = _createService(downloader);
       final result = await service.getTasks();
       _tasksByDownloader[downloaderId] = result;
+      return null;
     } catch (e) {
       _setError(e);
+      return e;
     } finally {
       _loadingByDownloader[downloaderId] = false;
       notifyListeners();
@@ -239,50 +262,83 @@ class TaskController extends ChangeNotifier {
     AddTaskRequest request,
     DownloaderController downloaderController,
   ) async {
-    final downloader = downloaderController.getDownloader(request.downloaderId);
-    if (downloader == null) return false;
-
-    final service = _createService(downloader);
     final source = request.hasTorrentSource
         ? 'torrent'
         : request.hasUrlSource
-              ? 'url'
-              : 'unknown';
+        ? 'url'
+        : 'unknown';
+    final downloader = downloaderController.getDownloader(request.downloaderId);
     final baseParams = <String, Object>{
       'source': source,
-      'downloader_type': downloader.type.name,
-      'has_save_path': request.savePath != null,
+      'downloader_type': downloader?.type.name ?? 'unknown',
+      'uses_custom_location': request.savePath?.trim().isNotEmpty ?? false,
     };
 
-    try {
-      final result = await service.addTask(request);
-      if (result.isEmpty) {
-        await AnalyticsService.instance.track(
-          'task_add_result',
-          params: <String, Object>{...baseParams, 'result': 'failed'},
-        );
-        return false;
-      }
-
-      await loadTasksForDownloader(request.downloaderId, downloaderController,
-          force: true);
-      await AnalyticsService.instance.track(
-        'task_add_result',
-        params: <String, Object>{...baseParams, 'result': 'success'},
-      );
-      return true;
-    } catch (e) {
-      _setError(e);
-      await AnalyticsService.instance.track(
+    if (downloader == null) {
+      await _eventTracker(
         'task_add_result',
         params: <String, Object>{
           ...baseParams,
           'result': 'failed',
+          'failure_category': 'downloader_not_found',
+        },
+      );
+      return false;
+    }
+
+    final service = _createService(downloader);
+    late final String result;
+    try {
+      result = await service.addTask(request);
+    } catch (e) {
+      _setError(e);
+      await _eventTracker(
+        'task_add_result',
+        params: <String, Object>{
+          ...baseParams,
+          'result': 'failed',
+          'failure_category': _serviceFailureCategory(e),
           'error_type': e.runtimeType.toString(),
         },
       );
       return false;
     }
+
+    if (result.isEmpty) {
+      await _eventTracker(
+        'task_add_result',
+        params: <String, Object>{
+          ...baseParams,
+          'result': 'failed',
+          'failure_category': 'empty_result',
+        },
+      );
+      return false;
+    }
+
+    // 远端已返回任务 ID，此时添加动作已经成功；列表刷新单独归因。
+    await _eventTracker(
+      'task_add_result',
+      params: <String, Object>{...baseParams, 'result': 'success'},
+    );
+
+    final refreshError = await _loadTasksForDownloader(
+      request.downloaderId,
+      downloaderController,
+    );
+    await _eventTracker(
+      'task_list_refresh_result',
+      params: <String, Object>{
+        'trigger': 'task_added',
+        'result': refreshError == null ? 'success' : 'failed',
+        'downloader_type': downloader.type.name,
+        if (refreshError != null) ...<String, Object>{
+          'failure_category': _serviceFailureCategory(refreshError),
+          'error_type': refreshError.runtimeType.toString(),
+        },
+      },
+    );
+    return true;
   }
 
   /// 暂停任务并刷新指定下载器缓存
@@ -302,11 +358,17 @@ class TaskController extends ChangeNotifier {
 
     try {
       await service.pauseTask(taskId);
-      await loadTasksForDownloader(downloaderId, downloaderController,
-          force: true);
+      await loadTasksForDownloader(
+        downloaderId,
+        downloaderController,
+        force: true,
+      );
       await loadTaskDetailForDownloader(
-          taskId, downloaderId, downloaderController);
-      await AnalyticsService.instance.track(
+        taskId,
+        downloaderId,
+        downloaderController,
+      );
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'pause',
@@ -316,7 +378,7 @@ class TaskController extends ChangeNotifier {
       );
     } catch (e) {
       _setError(e);
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'pause',
@@ -348,11 +410,17 @@ class TaskController extends ChangeNotifier {
 
     try {
       await service.resumeTask(taskId);
-      await loadTasksForDownloader(downloaderId, downloaderController,
-          force: true);
+      await loadTasksForDownloader(
+        downloaderId,
+        downloaderController,
+        force: true,
+      );
       await loadTaskDetailForDownloader(
-          taskId, downloaderId, downloaderController);
-      await AnalyticsService.instance.track(
+        taskId,
+        downloaderId,
+        downloaderController,
+      );
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'resume',
@@ -362,7 +430,7 @@ class TaskController extends ChangeNotifier {
       );
     } catch (e) {
       _setError(e);
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'resume',
@@ -392,9 +460,12 @@ class TaskController extends ChangeNotifier {
 
     try {
       await service.removeTask(taskId, deleteFiles: deleteFiles);
-      await loadTasksForDownloader(downloaderId, downloaderController,
-          force: true);
-      await AnalyticsService.instance.track(
+      await loadTasksForDownloader(
+        downloaderId,
+        downloaderController,
+        force: true,
+      );
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'remove',
@@ -405,7 +476,7 @@ class TaskController extends ChangeNotifier {
       );
     } catch (e) {
       _setError(e);
-      await AnalyticsService.instance.track(
+      await _eventTracker(
         'task_action_result',
         params: <String, Object>{
           'action': 'remove',
@@ -433,7 +504,8 @@ class TaskController extends ChangeNotifier {
       final downloader = downloaderController.getDownloader(downloaderId);
       if (downloader == null) {
         Log.w(
-            'TaskController.loadTaskDetailForDownloader: downloader not found, id=$downloaderId');
+          'TaskController.loadTaskDetailForDownloader: downloader not found, id=$downloaderId',
+        );
         return;
       }
 
@@ -450,6 +522,9 @@ class TaskController extends ChangeNotifier {
 
   /// 创建对应的服务
   DownloaderService _createService(Downloader downloader) {
+    final serviceFactory = _serviceFactory;
+    if (serviceFactory != null) return serviceFactory(downloader);
+
     switch (downloader.type) {
       case DownloaderType.aria2:
         return Aria2Service(downloader);
@@ -459,5 +534,9 @@ class TaskController extends ChangeNotifier {
         return TransmissionService(downloader);
     }
   }
-}
 
+  String _serviceFailureCategory(Object error) {
+    if (error is! DownloaderServiceException) return 'unknown';
+    return error.category.name;
+  }
+}
