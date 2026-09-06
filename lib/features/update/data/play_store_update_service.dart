@@ -49,9 +49,6 @@ class PlayStoreUpdateService implements UpdateService {
   final OpenStoreListing _openStoreListing;
 
   @override
-  bool get supportsUpdateChecks => true;
-
-  @override
   UpdateSource get source => UpdateSource.playStore;
 
   @override

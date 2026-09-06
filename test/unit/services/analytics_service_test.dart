@@ -36,8 +36,8 @@ class _FakeEnvProvider implements AnalyticsEnvProvider {
   Future<Map<String, Object>> getEnvParams() async {
     return <String, Object>{
       'platform': 'test_platform',
-      'distribution_channel': 'github',
-      'release_track': 'beta',
+      'distribution_channel': 'play',
+      'release_track': 'stable',
     };
   }
 }
@@ -103,15 +103,15 @@ void main() {
       await service.track(
         'test_event',
         params: <String, Object>{
-          'distribution_channel': 'play',
-          'release_track': 'stable',
+          'distribution_channel': 'unexpected_channel',
+          'release_track': 'unexpected_track',
         },
       );
 
       final params =
           fake.logEventCalls.single['parameters'] as Map<String, Object>;
-      expect(params['distribution_channel'], 'github');
-      expect(params['release_track'], 'beta');
+      expect(params['distribution_channel'], 'play');
+      expect(params['release_track'], 'stable');
     });
 
     test('syncBuildUserProperties mirrors channel and track', () async {
@@ -126,8 +126,8 @@ void main() {
 
       await service.syncBuildUserProperties();
 
-      expect(fake.userProperties['distribution_channel'], 'github');
-      expect(fake.userProperties['release_track'], 'beta');
+      expect(fake.userProperties['distribution_channel'], 'play');
+      expect(fake.userProperties['release_track'], 'stable');
     });
 
     test('setUserId 上报到 backend', () async {

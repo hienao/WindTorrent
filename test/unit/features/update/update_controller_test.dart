@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:windwalker/core/config/build_channel_config.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/models/download_task.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_controller.dart';
@@ -12,13 +11,10 @@ import 'package:windwalker/features/update/presentation/controllers/update_contr
 class FakeUpdateRepository implements UpdateRepository {
   FakeUpdateRepository({
     required this.result,
-    this.supportsUpdateChecks = true,
     this.source = UpdateSource.playStore,
   });
 
   UpdateCheckResult result;
-  @override
-  final bool supportsUpdateChecks;
   @override
   final UpdateSource source;
   int checkUpdateCalls = 0;
@@ -35,15 +31,6 @@ class FakeUpdateRepository implements UpdateRepository {
     openUpdateCalls++;
   }
 }
-
-final playStableConfig = BuildChannelConfig.parse(
-  flavor: 'play',
-  track: 'stable',
-);
-final githubBetaConfig = BuildChannelConfig.parse(
-  flavor: 'github',
-  track: 'beta',
-);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,28 +60,6 @@ void main() {
     GetStorage().erase();
   });
 
-  test('GitHub builds skip silent and manual update checks', () async {
-    final repository = FakeUpdateRepository(
-      result: const UpdateCheckResult.available(2026082701),
-      supportsUpdateChecks: false,
-      source: UpdateSource.disabled,
-    );
-    final controller = UpdateController(
-      repository: repository,
-      buildConfig: githubBetaConfig,
-      storage: GetStorage(),
-    );
-
-    await controller.runSilentCheck();
-    await controller.checkForUpdatesManually();
-
-    expect(controller.supportsUpdateChecks, isFalse);
-    expect(controller.status, UpdateCheckStatus.unsupported);
-    expect(controller.hasUpdate, isFalse);
-    expect(controller.shouldOfferUpdateDialog, isFalse);
-    expect(repository.checkUpdateCalls, 0);
-  });
-
   test(
     'silent check exposes badge and dialog when no active downloads',
     () async {
@@ -104,7 +69,6 @@ void main() {
       final tasks = TaskController();
       final controller = UpdateController(
         repository: repository,
-        buildConfig: playStableConfig,
         storage: GetStorage(),
         taskController: tasks,
       );
@@ -130,7 +94,6 @@ void main() {
 
       final controller = UpdateController(
         repository: repository,
-        buildConfig: playStableConfig,
         storage: GetStorage(),
         taskController: tasks,
       );
@@ -151,7 +114,6 @@ void main() {
       final tasks = TaskController();
       final controller = UpdateController(
         repository: repository,
-        buildConfig: playStableConfig,
         storage: GetStorage(),
         taskController: tasks,
       );
@@ -180,7 +142,6 @@ void main() {
       final tasks = TaskController();
       final controller = UpdateController(
         repository: repository,
-        buildConfig: playStableConfig,
         storage: GetStorage(),
         taskController: tasks,
       );
@@ -220,7 +181,6 @@ void main() {
 
       UpdateController newController() => UpdateController(
         repository: repository,
-        buildConfig: playStableConfig,
         storage: storage,
         taskController: tasks,
       );

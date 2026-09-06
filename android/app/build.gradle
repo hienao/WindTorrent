@@ -65,10 +65,6 @@ def playCredentialsFile = (playCredentialsPath != null && playCredentialsPath.tr
         : rootProject.file("play-credentials.json")
 def admobAndroidAppId = System.getenv('ADMOB_ANDROID_APP_ID')
 def admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
-def buildSplitApks = providers.gradleProperty("windtorrent.splitApks")
-        .map { it.toBoolean() }
-        .getOrElse(false)
-
 android {
     namespace "com.hienao.windtorrent"
     compileSdkVersion flutter.compileSdkVersion
@@ -118,23 +114,6 @@ android {
             manifestPlaceholders.admobAppId = (admobAndroidAppId != null && admobAndroidAppId.trim())
                     ? admobAndroidAppId
                     : admobTestAppId
-        }
-        github {
-            dimension "distribution"
-            // The plugin requires an application ID in the manifest even
-            // though the GitHub channel never initializes or requests ads.
-            manifestPlaceholders.admobAppId = admobTestAppId
-        }
-    }
-
-    // GitHub Releases publish smaller ABI-specific APKs plus a universal APK.
-    // This is opt-in so local Debug builds keep the standard single-APK flow.
-    splits {
-        abi {
-            enable buildSplitApks
-            reset()
-            include "armeabi-v7a", "arm64-v8a", "x86_64"
-            universalApk buildSplitApks
         }
     }
 

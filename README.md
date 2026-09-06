@@ -115,12 +115,10 @@ flutter run
 flutter test
 
 # 构建 APK
-flutter build apk --debug --flavor github
-flutter build apk --release --flavor github \
-  --dart-define=APP_RELEASE_TRACK=beta
+flutter build apk --debug --flavor play
 ```
 
-Android 使用相同包名 `com.hienao.windtorrent` 的 `play`、`github` 两个分发 flavor。Debug 默认使用 `github + beta`，未配置 keystore 时使用 Android 默认 Debug key；Release 必须通过 `APP_RELEASE_TRACK=stable|beta` 固化更新轨道。PR 只执行静态检查和测试，不读取任何 Secret。
+Android 仅保留 `play` 分发 flavor，本地 Debug 使用 Google 测试广告位，正式版使用 CI 注入的生产配置。PR 只执行静态检查和测试，不读取任何 Secret。
 
 ## 发布前：版本号调整（Google Play）
 
@@ -146,32 +144,28 @@ Android 版本号现在由 Flutter 默认机制注入，直接来自 `pubspec.ya
 本地发布命令（Google Play internal 内部测试）：
 ```bash
 cd android
-dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 | tr -d '\n'),$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n')"
+dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n'),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 | tr -d '\n')"
 ./gradlew -Pdart-defines="$dart_defines" :app:publishPlayReleaseBundle \
   --track internal \
   --release-status completed
 ```
 
-发布命令需要通过 `ANDROID_KEYSTORE_FILE`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`PLAY_SERVICE_ACCOUNT_FILE`、`ADMOB_ANDROID_APP_ID` 和 `ADMOB_OVERVIEW_AD_UNIT_ID` 提供签名、Google Play 凭证与正式广告配置；这些文件和配置不会提交到 Git。
+发布命令需要通过 `ANDROID_KEYSTORE_FILE`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`PLAY_SERVICE_ACCOUNT_FILE`、`ADMOB_ANDROID_APP_ID`、`ADMOB_OVERVIEW_AD_UNIT_ID` 和 `PURCHASE_VERIFICATION_URL` 提供签名、Google Play 凭证、正式广告与购买验证配置；这些文件和配置不会提交到 Git。
 
 发布规则：
 
-- PR 合并到 `beta`：仅构建 `github + beta`，在当前私有 GitHub 仓库中创建 Pre-release，不构建或上传 Google Play AAB。
-- PR 合并到 `main`：仅构建 `play + stable`，并发布到 Google Play `internal` 内部测试轨道；不构建 GitHub Stable APK，也不创建正式 GitHub Release。
-- GitHub Release 仅供拥有仓库访问权限的内部测试人员下载，不作为公开分发渠道。
-- GitHub 渠道不执行自动或手动更新检查。测试人员需要从私有 GitHub Release 获取并手动安装新版本。
+- CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后执行正式版发布。
+- 正式版固定构建 `play` flavor，并发布到 Google Play `internal` 内部测试轨道。
+- CI 不再构建 GitHub APK，也不再创建 GitHub Release 或 Pre-release。
+- 普通 push、tag、手动运行以及仅关闭但未合并的 PR 都不会触发打包发布。
 - Play 渠道继续通过 Google Play 检查和安装更新。
-- 私有 GitHub Release 同时提供 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` APK，并附带渠道 manifest、SHA-256 校验文件及本次合并 PR 的更新内容。
-- GitHub Beta tag 使用 `vX.Y.Z-beta.N+versionCode`，Release 名称和 APK 文件名同时包含 Beta 版本与构建号。
-- 构建产物不保存到 Actions Artifact；完整 APK 仅保存在私有 GitHub Release 中，并自动只保留最近 10 个 Release。Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
-- 普通 push、tag、手动运行以及仅关闭但未合并的 PR 都不会构建 Beta/Release。
-- `beta` 版本名必须符合 `x.y.z-beta.n`，`main` 必须为 `x.y.z`；两者的 `versionCode` 都必须大于另一个发布分支的已发布值，保持同包名应用全局单调递增。
-- GitHub APK 发布前会将签名证书与仓库变量 `APP_SIGNING_CERT_SHA256` 比较。该变量填写 Play Console“应用签名密钥证书”的 SHA-256；签名 Secret 与 Play 服务账号凭证通过 Repository Secrets 注入，GitHub 渠道任务不会读取 Play 服务账号凭证。
+- `main` 版本名必须符合 `x.y.z`，`versionCode` 必须大于 `main` 上一正式版本的值。
+- 签名 Secret 与 Play 服务账号凭证通过 Repository Secrets 注入，CI 完成后会清理临时凭证文件。
+- Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
 
 ## 开发
 
 - `main` 分支：正式版，只接受 Release PR 合并
-- `beta` 分支：Beta 版，只接受 Beta PR 合并
 - `dev` 分支：日常开发版
 
 ---

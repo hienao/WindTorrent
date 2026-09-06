@@ -7,9 +7,6 @@ abstract final class UpdatePresentationCopy {
     required UpdateSource source,
   }) => switch (source) {
     UpdateSource.playStore => l10n.updateAvailableMessage,
-    UpdateSource.disabled => throw StateError(
-      'Disabled update sources cannot present an available update.',
-    ),
   };
 
   static String actionLabel({
@@ -17,8 +14,5 @@ abstract final class UpdatePresentationCopy {
     required UpdateSource source,
   }) => switch (source) {
     UpdateSource.playStore => l10n.openGooglePlay,
-    UpdateSource.disabled => throw StateError(
-      'Disabled update sources do not have an update action.',
-    ),
   };
 }

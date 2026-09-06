@@ -1,7 +1,7 @@
 # WindTorrent monetization setup
 
-The app only enables monetization for the Android `play` flavor. GitHub builds
-keep the Google Mobile Ads and Play Billing SDKs inactive.
+The app uses the Android `play` flavor for every build. Debug builds use
+Google's test ad configuration, while release builds require production IDs.
 
 ## AdMob
 

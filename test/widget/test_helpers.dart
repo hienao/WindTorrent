@@ -403,9 +403,6 @@ class FakeUpdateController extends UpdateController {
   final UpdateSource source;
 
   @override
-  bool get supportsUpdateChecks => source != UpdateSource.disabled;
-
-  @override
   bool get hasUpdate => _result.hasUpdate;
 
   @override

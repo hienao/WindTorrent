@@ -1,8 +1,7 @@
 enum UpdateCheckStatus { unsupported, unknown, upToDate, available }
 
 enum UpdateSource {
-  playStore('play_store'),
-  disabled('disabled');
+  playStore('play_store');
 
   const UpdateSource(this.analyticsValue);
 

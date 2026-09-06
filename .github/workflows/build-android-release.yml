@@ -1,9 +1,8 @@
-name: Build GitHub Beta or Play Release
+name: Publish Android Play Release
 
 on:
   push:
     branches:
-      - beta
       - main
     paths:
       - pubspec.yaml
@@ -13,285 +12,11 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-play-release
   cancel-in-progress: false
 
 jobs:
-  build-github:
-    if: github.ref_name == 'beta'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: write
-      pull-requests: read
-    steps:
-      - name: Check out merged source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Verify merged pull request and version
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
-          BRANCH: ${{ github.ref_name }}
-        run: bash .github/scripts/verify-release.sh
-
-      - name: Set up Java
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: '3.44.2'
-          channel: stable
-          cache: true
-          pub-cache: true
-
-      - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
-        with:
-          cache-provider: basic
-          cache-read-only: ${{ github.ref_name != 'main' }}
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Restore app signing key
-        shell: bash
-        env:
-          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-
-          test -n "$ANDROID_KEYSTORE_B64"
-          test -n "$ANDROID_KEYSTORE_PASSWORD"
-          test -n "$ANDROID_KEY_ALIAS"
-          test -n "$ANDROID_KEY_PASSWORD"
-
-          keystore_file="$RUNNER_TEMP/windtorrent-app-signing-key.jks"
-          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$keystore_file"
-          test -s "$keystore_file"
-
-          {
-            echo "ANDROID_KEYSTORE_FILE=$keystore_file"
-            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
-            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
-
-      - name: Build signed GitHub Release APKs
-        working-directory: android
-        env:
-          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          dart_defines="$(printf 'APP_RELEASE_TRACK=%s' "$RELEASE_TRACK" | base64 -w0)"
-          ./gradlew --stacktrace \
-            -Pdart-defines="$dart_defines" \
-            -Pwindtorrent.splitApks=true \
-            :app:assembleGithubRelease
-
-      - name: Prepare GitHub Release artifacts
-        env:
-          ARTIFACT_NAME: ${{ steps.release.outputs.artifact_name }}
-          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
-          SOURCE_BRANCH: ${{ steps.release.outputs.source_branch }}
-          VERSION_NAME: ${{ steps.release.outputs.version_name }}
-          VERSION_CODE: ${{ steps.release.outputs.version_code }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          release_dir="$RUNNER_TEMP/release-artifacts"
-          mkdir -p "$release_dir"
-
-          declare -A apk_sources=(
-            [universal]="build/app/outputs/apk/github/release/app-github-universal-release.apk"
-            [arm64-v8a]="build/app/outputs/apk/github/release/app-github-arm64-v8a-release.apk"
-            [armeabi-v7a]="build/app/outputs/apk/github/release/app-github-armeabi-v7a-release.apk"
-            [x86_64]="build/app/outputs/apk/github/release/app-github-x86_64-release.apk"
-          )
-          for variant in universal arm64-v8a armeabi-v7a x86_64; do
-            source_apk="${apk_sources[$variant]}"
-            test -s "$source_apk"
-            install -m 0644 "$source_apk" \
-              "$release_dir/$ARTIFACT_NAME-$variant.apk"
-          done
-
-          jq -n \
-            --arg channel github \
-            --arg track "$RELEASE_TRACK" \
-            --arg sourceBranch "$SOURCE_BRANCH" \
-            --arg sourceSha "$GITHUB_SHA" \
-            --arg versionName "$VERSION_NAME" \
-            --argjson versionCode "$VERSION_CODE" \
-            --arg universal "$ARTIFACT_NAME-universal.apk" \
-            --arg arm64 "$ARTIFACT_NAME-arm64-v8a.apk" \
-            --arg armv7 "$ARTIFACT_NAME-armeabi-v7a.apk" \
-            --arg x86 "$ARTIFACT_NAME-x86_64.apk" \
-            '{
-              schemaVersion: 1,
-              channel: $channel,
-              track: $track,
-              sourceBranch: $sourceBranch,
-              sourceSha: $sourceSha,
-              versionName: $versionName,
-              versionCode: $versionCode,
-              assets: {
-                universal: $universal,
-                "arm64-v8a": $arm64,
-                "armeabi-v7a": $armv7,
-                "x86_64": $x86
-              }
-            }' > "$release_dir/channel-manifest.json"
-
-          (
-            cd "$release_dir"
-            sha256sum ./*.apk > "$ARTIFACT_NAME-SHA256SUMS.txt"
-          )
-
-          {
-            echo "UNIVERSAL_APK=$release_dir/$ARTIFACT_NAME-universal.apk"
-            echo "RELEASE_CHECKSUM=$release_dir/$ARTIFACT_NAME-SHA256SUMS.txt"
-            echo "RELEASE_ARTIFACT_DIR=$release_dir"
-          } >> "$GITHUB_ENV"
-
-      - name: Verify APK uses the Play app signing certificate
-        env:
-          EXPECTED_SHA256: ${{ vars.APP_SIGNING_CERT_SHA256 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$EXPECTED_SHA256"
-
-          apksigner_path="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -x "$apksigner_path"
-          actual_sha256="$(
-            "$apksigner_path" verify --print-certs "$UNIVERSAL_APK" |
-              sed -n 's/^.*certificate SHA-256 digest: //p' |
-              head -n 1 |
-              tr '[:upper:]' '[:lower:]'
-          )"
-          expected_sha256="$(
-            printf '%s' "$EXPECTED_SHA256" |
-              tr -d '[:space:]:' |
-              tr '[:upper:]' '[:lower:]'
-          )"
-          test -n "$actual_sha256"
-          if [[ "$actual_sha256" != "$expected_sha256" ]]; then
-            echo "GitHub APK certificate does not match the Play app signing certificate." >&2
-            exit 1
-          fi
-          echo "Verified GitHub APK signing certificate: $actual_sha256"
-
-      - name: Publish APKs in GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.release.outputs.release_tag }}
-          RELEASE_TITLE: ${{ steps.release.outputs.artifact_name }}
-          RELEASE_TRACK: ${{ steps.release.outputs.release_track }}
-          SOURCE_BRANCH: ${{ steps.release.outputs.source_branch }}
-          VERSION_NAME: ${{ steps.release.outputs.version_name }}
-          VERSION_CODE: ${{ steps.release.outputs.version_code }}
-          MERGED_PR_NUMBER: ${{ steps.release.outputs.merged_pr_number }}
-          REPOSITORY: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          pr_data="$(gh api "/repos/$REPOSITORY/pulls/$MERGED_PR_NUMBER")"
-          pr_title="$(jq -r '.title' <<< "$pr_data")"
-          pr_body="$(jq -r '.body // ""' <<< "$pr_data")"
-          pr_url="$(jq -r '.html_url' <<< "$pr_data")"
-
-          notes_file="$RUNNER_TEMP/release-notes.md"
-          {
-            printf '## 本次更新\n\n'
-            printf -- '- [#%s %s](%s)\n' "$MERGED_PR_NUMBER" "$pr_title" "$pr_url"
-            if [[ -n "${pr_body//[[:space:]]/}" ]]; then
-              printf '\n%s\n' "$pr_body"
-            fi
-            printf '\n### 提交记录\n\n'
-            gh api --paginate "/repos/$REPOSITORY/pulls/$MERGED_PR_NUMBER/commits" \
-              --jq '.[] | "- " + (.commit.message | split("\n")[0]) + " (`" + (.sha[0:7]) + "`)"'
-            printf '\n## APK 下载说明\n\n'
-            printf '%s\n' \
-              '- `arm64-v8a`：绝大多数现代 Android 手机和平板' \
-              '- `armeabi-v7a`：较旧的 32 位 ARM 设备' \
-              '- `x86_64`：Android 模拟器及 x86_64 设备' \
-              '- `universal`：包含全部架构，不确定设备架构时使用'
-            printf '\n## 构建信息\n\n'
-            printf -- '- Distribution: `github`\n'
-            printf -- '- Track: `%s`\n' "$RELEASE_TRACK"
-            printf -- '- Source branch: `%s`\n' "$SOURCE_BRANCH"
-            printf -- '- Version: `%s` (`%s`)\n' "$VERSION_NAME" "$VERSION_CODE"
-            printf -- '- Source commit: `%s`\n' "$GITHUB_SHA"
-          } > "$notes_file"
-
-          shopt -s nullglob
-          release_files=("$RELEASE_ARTIFACT_DIR"/*)
-          if (( ${#release_files[@]} == 0 )); then
-            echo "No GitHub Release artifacts found." >&2
-            exit 1
-          fi
-
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" \
-              --title "$RELEASE_TITLE" \
-              --notes-file "$notes_file"
-            gh release upload "$RELEASE_TAG" "${release_files[@]}" --clobber
-          else
-            release_args=(
-              release create "$RELEASE_TAG"
-              "${release_files[@]}"
-              --target "$SOURCE_BRANCH"
-              --title "$RELEASE_TITLE"
-              --notes-file "$notes_file"
-            )
-            release_args+=(--prerelease)
-            gh "${release_args[@]}"
-          fi
-
-      - name: Keep 10 most recent GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mapfile -t stale_release_tags < <(
-            gh api --paginate --slurp \
-              "/repos/$REPOSITORY/releases?per_page=100" |
-              jq -r '
-                add
-                | sort_by(.published_at // .created_at)
-                | reverse
-                | .[10:]
-                | .[].tag_name
-              '
-          )
-
-          for release_tag in "${stale_release_tags[@]}"; do
-            gh release delete "$release_tag" --repo "$REPOSITORY" --yes
-          done
-
-      - name: Remove signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/windtorrent-app-signing-key.jks"
-
   build-play:
-    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -301,7 +26,6 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Verify merged pull request and version
-        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -328,7 +52,6 @@ jobs:
         uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
         with:
           cache-provider: basic
-          cache-read-only: ${{ github.ref_name != 'main' }}
 
       - name: Install dependencies
         run: flutter pub get
@@ -379,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dart_defines="$(printf 'APP_RELEASE_TRACK=stable' | base64 -w0),$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 -w0),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 -w0)"
+          dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 -w0),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 -w0)"
           ./gradlew --stacktrace \
             -Pdart-defines="$dart_defines" \
             :app:bundlePlayRelease

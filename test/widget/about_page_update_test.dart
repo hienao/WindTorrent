@@ -76,26 +76,4 @@ void main() {
     expect(find.text('Update available'), findsOneWidget);
     expect(find.text('Open Google Play'), findsOneWidget);
   });
-
-  testWidgets('About page hides update checks for GitHub builds', (
-    tester,
-  ) async {
-    final updateController = buildUpdateControllerForTest(
-      result: const UpdateCheckResult.unsupported(),
-      shouldOfferDialog: false,
-      source: UpdateSource.disabled,
-    );
-
-    await tester.pumpWidget(
-      createTestApp(
-        downloaderController: MockDownloaderController(),
-        updateController: updateController,
-        initialLocation: '/about',
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Check for Updates'), findsNothing);
-    expect(find.text('GitHub Repository'), findsNothing);
-  });
 }

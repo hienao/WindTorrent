@@ -112,12 +112,19 @@ flutter build appbundle --release
 # 进入 Android 工程
 cd android
 
-# 构建并上传到 Internal Testing（draft）
-./gradlew :app:publishReleaseBundle
+# 生成正式版 Dart defines（需先配置对应环境变量）
+dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n'),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 | tr -d '\n')"
+
+# 构建并上传到 Internal Testing（completed）
+./gradlew -Pdart-defines="$dart_defines" :app:publishPlayReleaseBundle \
+  --track internal \
+  --release-status completed
 
 # 仅构建（不上传）
-./gradlew :app:bundleRelease
+./gradlew -Pdart-defines="$dart_defines" :app:bundlePlayRelease
 ```
+
+CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后发布 `play` 正式版，不创建 GitHub Release。
 
 **前提条件：**
 - GitHub Actions 使用 Repository Secrets 注入 Google Play 服务账号凭证；凭证文件禁止提交到 Git

@@ -88,22 +88,20 @@ class AboutPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (update.supportsUpdateChecks) ...[
-                    NeoSettingRow(
-                      icon: Icons.system_update_alt_rounded,
-                      title: l10n.checkForUpdates,
-                      subtitle: _updateStatusLabel(l10n, update.status),
-                      trailing: update.isChecking
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.chevron_right_rounded),
-                      onTap: () => _checkForUpdates(context, l10n),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
+                  NeoSettingRow(
+                    icon: Icons.system_update_alt_rounded,
+                    title: l10n.checkForUpdates,
+                    subtitle: _updateStatusLabel(l10n, update.status),
+                    trailing: update.isChecking
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _checkForUpdates(context, l10n),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   NeoSettingRow(
                     icon: Icons.star_outline_rounded,
                     title: l10n.rateApp,

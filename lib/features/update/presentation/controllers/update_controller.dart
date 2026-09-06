@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:windwalker/core/config/build_channel_config.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_controller.dart';
 import 'package:windwalker/features/update/data/update_repository.dart';
 import 'package:windwalker/features/update/domain/update_check_result.dart';
@@ -12,22 +11,13 @@ import 'package:windwalker/services/analytics_service.dart';
 class UpdateController extends ChangeNotifier {
   UpdateController({
     UpdateRepository? repository,
-    BuildChannelConfig? buildConfig,
     GetStorage? storage,
     TaskController? taskController,
     UpdatePromptPolicy? policy,
-  }) : _repository =
-           repository ??
-           ChannelUpdateRepository.forBuild(
-             buildConfig ?? BuildChannelConfig.fromBuildEnvironment(),
-           ),
+  }) : _repository = repository ?? PlayUpdateRepository(),
        _storage = storage ?? GetStorage(),
        _taskController = taskController,
-       _policy = policy ?? const UpdatePromptPolicy() {
-    if (!_repository.supportsUpdateChecks) {
-      _lastResult = const UpdateCheckResult.unsupported();
-    }
-  }
+       _policy = policy ?? const UpdatePromptPolicy();
 
   static const _lastPromptAtKey = 'last_update_prompt_at';
   static const _lastPromptDayKey = 'last_update_prompt_day';
@@ -44,7 +34,6 @@ class UpdateController extends ChangeNotifier {
   bool _shouldOfferUpdateDialog = false;
 
   bool get isChecking => _isChecking;
-  bool get supportsUpdateChecks => _repository.supportsUpdateChecks;
   bool get hasUpdate => _lastResult.hasUpdate;
   UpdateCheckStatus get status => _lastResult.status;
   UpdateSource get updateSource => _repository.source;
@@ -59,7 +48,6 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> runSilentCheck({DateTime? now}) async {
-    if (!supportsUpdateChecks) return;
     _isChecking = true;
     notifyListeners();
     _lastResult = await _repository.checkForUpdate();
@@ -69,7 +57,6 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> checkForUpdatesManually() async {
-    if (!supportsUpdateChecks) return;
     _lastResult = await _repository.checkForUpdate();
     _recomputeDecision();
     await _trackCheckResult(source: 'manual');

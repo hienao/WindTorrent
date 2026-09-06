@@ -54,11 +54,9 @@ class _HomeTabContainerState extends State<HomeTabContainer> {
       }
 
       final update = context.read<UpdateController>();
-      if (update.supportsUpdateChecks) {
-        await update.runSilentCheck();
-        if (!widget.showOnboardingCoachmark) {
-          await _maybeShowUpdatePrompt();
-        }
+      await update.runSilentCheck();
+      if (!widget.showOnboardingCoachmark) {
+        await _maybeShowUpdatePrompt();
       }
     });
   }

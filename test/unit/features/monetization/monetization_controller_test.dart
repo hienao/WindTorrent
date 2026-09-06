@@ -15,7 +15,7 @@ void main() {
     removeAdsProductId: 'remove_ads',
   );
 
-  test('non-Play channel stays disabled without touching gateway', () async {
+  test('disabled platform config does not touch the gateway', () async {
     final gateway = FakeMonetizationGateway();
     final controller = MonetizationController(
       buildConfig: const MonetizationBuildConfig(

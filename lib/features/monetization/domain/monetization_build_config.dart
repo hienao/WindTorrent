@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:windwalker/core/config/build_channel_config.dart';
 
 class MonetizationBuildConfig {
   const MonetizationBuildConfig({
@@ -10,7 +9,6 @@ class MonetizationBuildConfig {
   });
 
   factory MonetizationBuildConfig.fromBuildEnvironment() {
-    final channel = BuildChannelConfig.fromBuildEnvironment();
     const releaseAdUnitId = String.fromEnvironment('ADMOB_OVERVIEW_AD_UNIT_ID');
     const removeAdsProductId = String.fromEnvironment(
       'REMOVE_ADS_PRODUCT_ID',
@@ -20,7 +18,7 @@ class MonetizationBuildConfig {
       'PURCHASE_VERIFICATION_URL',
     );
 
-    final enabled = channel.usesGooglePlay;
+    final enabled = defaultTargetPlatform == TargetPlatform.android;
     if (enabled && kReleaseMode && releaseAdUnitId.isEmpty) {
       throw StateError('Play release requires ADMOB_OVERVIEW_AD_UNIT_ID.');
     }
