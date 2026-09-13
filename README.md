@@ -1,4 +1,4 @@
-# 御风 (WindTorrent)
+# WindTorrent
 
 多下载器管理工具，支持 Aria2、qBittorrent、Transmission。
 
@@ -170,4 +170,4 @@ dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_I
 
 ---
 
-> 御风而行，下载极速
+> WindTorrent：统一管理下载任务

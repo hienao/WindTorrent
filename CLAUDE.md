@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-御风 (WindWalker) - 多下载器管理工具，支持 Aria2、qBittorrent、Transmission 三大下载器的统一管理。
+WindTorrent - 多下载器管理工具，支持 Aria2、qBittorrent、Transmission 三大下载器的统一管理。
 
 ## 常用命令
 
@@ -49,7 +49,7 @@ Log.d('Debug message');      // Debug level
 Log.i('Info message');       // Info level
 Log.w('Warning message');   // Warning level
 Log.e('Error message', error: e, stackTrace: st);  // Error level
-Log.init(tag: 'WindWalker'); // 在 main() 中初始化
+Log.init(tag: 'WindTorrent'); // 在 main() 中初始化
 ```
 - Debug 模式使用 `debugPrint`
 - Release 模式自动路由到 Android LogCat / iOS os_log
@@ -59,12 +59,13 @@ Log.init(tag: 'WindWalker'); // 在 main() 中初始化
 - **GetStorage**: 下载器配置列表
 - **shared_preferences**: 用户设置
 
-### Firebase Hosting（隐私政策部署）
+### APP PAGES（介绍页、隐私政策、app-ads.txt）
+公共页面统一维护在 `/Volumes/Data/Code/GitHub/MyPlayAppPages/`，修改前必须执行 `.agents/skills/windtorrent-app-pages/SKILL.md` 中的中心仓库预检。
+
 ```bash
-# 部署隐私政策页面
-cd firebase-hosting
-firebase deploy
-# 访问 https://windwalker.51cloud.de/privacy-policy.html
+cd /Volumes/Data/Code/GitHub/MyPlayAppPages
+npm run build
+npm run deploy # 仅从 main 发布到 https://hienao-apps.pages.dev/
 ```
 
 ### Google Play 发布（Gradle Play Publisher）
@@ -231,7 +232,7 @@ try { await Firebase.initializeApp(); } catch (e) { Log.e(...); } // 继续 runA
 
 **5. 内部已保证字段的兜底** —— 内部创建/传递的对象字段，不得用 `?? defaultValue` 掩盖本应暴露的 bug。
 ```dart
-// ❌ 禁止：downloaderId 是 WindWalker 自身必填字段，缺失即是 bug
+// ❌ 禁止：downloaderId 是 WindTorrent 自身必填字段，缺失即是 bug
 downloaderId: json['downloaderId'] ?? ''
 ```
 

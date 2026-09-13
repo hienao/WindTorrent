@@ -6,8 +6,8 @@ void main() {
     test('privacyPolicyUrl 是合法的 https URL', () {
       final uri = Uri.parse(AppConstants.privacyPolicyUrl);
       expect(uri.scheme, 'https');
-      expect(uri.host, 'windtorrent-hienao.web.app');
-      expect(uri.path, '/privacy-policy');
+      expect(uri.host, 'hienao-apps.pages.dev');
+      expect(uri.path, '/windtorrent/privacy/');
     });
 
     test('supportEmail 指向开发者反馈邮箱', () {

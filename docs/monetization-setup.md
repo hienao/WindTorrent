@@ -88,11 +88,11 @@ Cloudflare request usage and Google Play Developer API quota as usage grows.
 
 ## app-ads.txt and store declarations
 
-1. Copy `firebase-hosting/public/app-ads.txt.example` to
-   `firebase-hosting/public/app-ads.txt`.
+1. Update `content/apps/windtorrent/app-ads.txt` in
+   `/Volumes/Data/Code/GitHub/MyPlayAppPages/`.
 2. Replace the placeholder publisher ID with the personalized AdMob line.
 3. Deploy Firebase Hosting and verify
-   `https://windtorrent-hienao.web.app/app-ads.txt` returns HTTP 200.
+   `https://hienao-apps.pages.dev/app-ads.txt` returns HTTP 200.
 4. Use that Firebase Hosting origin as the developer website in the Play store
    listing.
 5. Update Play Console's Ads declaration and Data safety answers before the

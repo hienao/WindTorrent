@@ -5,7 +5,7 @@
 **Branch:** (current branch)
 
 ## OVERVIEW
-WindWalker - Multi-downloader manager supporting Aria2, qBittorrent, and Transmission. Flutter 3.24.5 app with Provider state management and go_router routing.
+WindTorrent - Multi-downloader manager supporting Aria2, qBittorrent, and Transmission. Flutter 3.24.5 app with Provider state management and go_router routing.
 
 ## STRUCTURE
 ```
@@ -81,7 +81,7 @@ Log.d('Debug message');      // Debug level
 Log.i('Info message');        // Info level
 Log.w('Warning message');     // Warning level
 Log.e('Error message', error: e, stackTrace: st);  // Error level
-Log.init(tag: 'WindWalker'); // Initialize at app start
+Log.init(tag: 'WindTorrent'); // Initialize at app start
 ```
 
 Platform-native logging (Android LogCat, iOS os_log) is used automatically.
@@ -131,23 +131,15 @@ CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后发布 `pl
 - 已安装并配置可用 JDK（建议 17+）
 - Play Console 中已完成：商店信息、内容分级、数据安全表单
 
-## FIREBASE HOSTING（隐私政策部署）
-项目目录：`/firebase-hosting/`
+## APP PAGES（介绍页、隐私政策、app-ads.txt）
+页面统一维护在 `/Volumes/Data/Code/GitHub/MyPlayAppPages/`，WindTorrent Markdown 源文件位于 `content/apps/windtorrent/`，授权卖家源文件位于 `content/apps/windtorrent/app-ads.txt`。
+
+修改这些公共页面前必须先按 `.agents/skills/windtorrent-app-pages/SKILL.md` 检查 MyPlayAppPages 和目标文件是否存在；检查失败时终止操作，不要在本仓库重新创建旧静态站点。
+
 ```bash
-# 安装 Firebase CLI
-npm install -g firebase-tools
-
-# 登录
-firebase login
-
-# 进入目录并初始化（如尚未初始化）
-cd firebase-hosting
-firebase init hosting
-# 选择 windwalker-a37d0 项目，public 目录选 public，single-page: No
-
-# 部署隐私政策页面
-firebase deploy
-# 访问 https://windwalker.51cloud.de/privacy-policy.html
+cd /Volumes/Data/Code/GitHub/MyPlayAppPages
+npm run build
+npm run deploy # 仅从 main 发布到 https://hienao-apps.pages.dev/
 ```
 
 ## GOTCHAS

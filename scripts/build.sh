@@ -1,6 +1,6 @@
 #!/bin/bash
 #===========================================
-# WindWalker 构建脚本
+# WindTorrent 构建脚本
 # 用于构建上传 Google Play 所需的 App Bundle
 #===========================================
 
@@ -17,7 +17,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}  WindWalker 构建脚本${NC}"
+echo -e "${GREEN}  WindTorrent 构建脚本${NC}"
 echo -e "${GREEN}========================================${NC}"
 
 # 进入项目目录

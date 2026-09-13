@@ -1,0 +1,4 @@
+interface:
+  display_name: "WindTorrent App Pages"
+  short_description: "Maintain WindTorrent public pages in MyPlayAppPages"
+  default_prompt: "Use $windtorrent-app-pages to update WindTorrent's introduction page, privacy policy, or app-ads.txt in MyPlayAppPages."

@@ -17,7 +17,7 @@ class AppConstants {
 
   // 外部链接与联系信息
   static const String privacyPolicyUrl =
-      'https://windtorrent-hienao.web.app/privacy-policy';
+      'https://hienao-apps.pages.dev/windtorrent/privacy/';
   static const String supportEmail = 'shiwentao666@gmail.com';
   static const String supportEmailSubject = '[WindTorrent Feedback]';
   static const String playStoreUrl =
