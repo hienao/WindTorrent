@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
+import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
 import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
@@ -12,8 +13,7 @@ import 'package:windwalker/features/home/presentation/pages/management_tab.dart'
 import 'package:windwalker/features/add_task/presentation/pages/add_task_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_config_page.dart';
 import 'package:windwalker/features/downloaders/presentation/pages/downloader_editor_page.dart';
-import 'package:windwalker/features/monetization/domain/monetization_build_config.dart';
-import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
+import 'package:windwalker/features/advertising/presentation/controllers/advertising_controller.dart';
 import 'package:windwalker/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:windwalker/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:windwalker/features/tasks/presentation/pages/tasks_page.dart';
@@ -36,7 +36,7 @@ import 'package:windwalker/models/speed_config_descriptor.dart';
 import 'package:windwalker/models/transmission_realtime_snapshot.dart';
 import 'package:windwalker/services/connection_result.dart';
 
-import '../helpers/fake_monetization.dart';
+import '../helpers/fake_advertising.dart';
 
 /// Mock TaskController — extends real controller so
 /// Provider resolves correctly. Records addTask calls for assertions.
@@ -195,7 +195,8 @@ Widget createTestApp({
   SettingsController? settingsController,
   SettingsBackupController? settingsBackupController,
   UpdateController? updateController,
-  MonetizationController? monetizationController,
+  AdvertisingController? advertisingController,
+  AppEdition edition = AppEdition.free,
   OnboardingController? onboardingController,
   String initialLocation = '/',
   Widget? child,
@@ -284,6 +285,7 @@ Widget createTestApp({
 
   return MultiProvider(
     providers: [
+      Provider<AppEdition>.value(value: edition),
       ChangeNotifierProvider<DownloaderController>.value(
         value: downloaderController,
       ),
@@ -314,16 +316,14 @@ Widget createTestApp({
               shouldOfferDialog: false,
             ),
       ),
-      ChangeNotifierProvider<MonetizationController>.value(
+      ChangeNotifierProvider<AdvertisingController>.value(
         value:
-            monetizationController ??
-            MonetizationController(
-              buildConfig: const MonetizationBuildConfig(
-                enabled: false,
-                overviewAdUnitId: '',
-                removeAdsProductId: 'remove_ads',
-              ),
-              entitlementStore: MemoryAdEntitlementStore(),
+            advertisingController ??
+            AdvertisingController(
+              edition: edition,
+              platformSupported: false,
+              configService: FakeAdvertisingConfigService(),
+              platformService: FakeAdvertisingPlatformService(),
             ),
       ),
       ChangeNotifierProvider<OnboardingController>.value(

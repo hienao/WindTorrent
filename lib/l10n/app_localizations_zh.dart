@@ -1211,36 +1211,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advertisement => '广告';
 
   @override
-  String get monetization => '支持与广告';
+  String get appEditionSection => '应用版本';
 
   @override
-  String get removeAds => '永久移除广告';
+  String get upgradeToPro => '升级到 WindTorrent Pro';
 
   @override
-  String removeAdsDesc(String price) {
-    return '一次性购买 · $price';
-  }
+  String get upgradeToProDesc => '独立付费版本，不包含广告';
 
   @override
-  String get removeAdsUnavailable => 'Google Play 暂未提供此商品';
+  String get proEdition => 'WindTorrent Pro';
 
   @override
-  String get adsRemoved => '广告已移除';
-
-  @override
-  String get adsRemovedDesc => '感谢您支持 WindTorrent';
-
-  @override
-  String get restorePurchases => '恢复购买';
-
-  @override
-  String get restorePurchasesDesc => '恢复之前购买的永久去广告权益';
-
-  @override
-  String get restorePurchasesRequested => '已请求恢复购买';
-
-  @override
-  String get purchaseFailed => '购买未能完成，请稍后重试。';
+  String get proEditionDesc => '付费版本 · 不包含广告 SDK';
 
   @override
   String get adPrivacyOptions => '广告隐私选项';
@@ -1250,6 +1233,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get adPrivacyOptionsFailed => '无法打开广告隐私选项';
+
+  @override
+  String get proLicenseTitle => 'WindTorrent Pro 许可';
+
+  @override
+  String get proLicenseChecking => '正在验证 Google Play 应用许可…';
+
+  @override
+  String get proLicenseNotLicensed => 'Google Play 未能确认当前账号拥有 WindTorrent Pro。';
+
+  @override
+  String get proLicenseNotMarketManaged => '当前构建尚未加入 Google Play 测试或正式发布轨道。';
+
+  @override
+  String get proLicenseServiceUnavailable =>
+      'Google Play 许可服务暂时不可用，请检查网络和 Play 商店账号。';
+
+  @override
+  String get proLicenseMisconfigured => '当前 Pro 构建尚未配置 Google Play 许可公钥。';
+
+  @override
+  String get proLicenseRetry => '重新验证';
+
+  @override
+  String get openProStore => '打开 Google Play';
 
   @override
   String get backupRestore => '备份与恢复';

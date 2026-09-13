@@ -1213,36 +1213,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get advertisement => '広告';
 
   @override
-  String get monetization => 'サポートと広告';
+  String get appEditionSection => 'エディション';
 
   @override
-  String get removeAds => '広告を永久に削除';
+  String get upgradeToPro => 'WindTorrent Pro にアップグレード';
 
   @override
-  String removeAdsDesc(String price) {
-    return '1回限りの購入 · $price';
-  }
+  String get upgradeToProDesc => '広告を含まない別売りの有料版';
 
   @override
-  String get removeAdsUnavailable => 'この商品はまだ Google Play で利用できません';
+  String get proEdition => 'WindTorrent Pro';
 
   @override
-  String get adsRemoved => '広告を削除しました';
-
-  @override
-  String get adsRemovedDesc => 'WindTorrent をご支援いただきありがとうございます';
-
-  @override
-  String get restorePurchases => '購入を復元';
-
-  @override
-  String get restorePurchasesDesc => '以前購入した広告削除を復元します';
-
-  @override
-  String get restorePurchasesRequested => '購入の復元をリクエストしました';
-
-  @override
-  String get purchaseFailed => '購入を完了できませんでした。もう一度お試しください。';
+  String get proEditionDesc => '有料版 · 広告 SDK なし';
 
   @override
   String get adPrivacyOptions => '広告プライバシー設定';
@@ -1252,6 +1235,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adPrivacyOptionsFailed => '広告プライバシー設定を開けませんでした';
+
+  @override
+  String get proLicenseTitle => 'WindTorrent Pro ライセンス';
+
+  @override
+  String get proLicenseChecking => 'Google Play のアプリライセンスを確認中…';
+
+  @override
+  String get proLicenseNotLicensed =>
+      'このアカウントが WindTorrent Pro を所有していることを確認できませんでした。';
+
+  @override
+  String get proLicenseNotMarketManaged =>
+      'このビルドは Google Play のテストまたは製品トラックに登録されていません。';
+
+  @override
+  String get proLicenseServiceUnavailable =>
+      'Google Play ライセンスを一時的に利用できません。ネットワークと Play ストアのアカウントを確認してください。';
+
+  @override
+  String get proLicenseMisconfigured =>
+      'この Pro ビルドには Google Play ライセンス公開鍵が設定されていません。';
+
+  @override
+  String get proLicenseRetry => '再確認';
+
+  @override
+  String get openProStore => 'Google Play を開く';
 
   @override
   String get backupRestore => 'バックアップと復元';

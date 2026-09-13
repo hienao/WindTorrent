@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+PUBSPEC_FILE="$PROJECT_DIR/pubspec.yaml"
+GRADLE_INIT_SCRIPT="$PROJECT_DIR/android/gradle/aliyun-mirrors.init.gradle"
+EDITION="all"
+TRACK="internal"
+RELEASE_STATUS="completed"
+BUILD_ONLY=false
+SKIP_CHECKS=false
+REUSE_VERSION=false
+VERSION_NAME=""
+VERSION_CODE=""
+
+usage() {
+    printf '%s\n' \
+        '本地构建或发布 WindTorrent Free / Pro。' \
+        '' \
+        '用法：' \
+        '  ./scripts/release-play.sh [versionName] [选项]' \
+        '' \
+        '选项：' \
+        '  --version-code CODE   指定严格递增的 Android versionCode' \
+        '  --edition VALUE       all、free 或 pro，默认 all' \
+        '  --track VALUE         Play 轨道，默认 internal' \
+        '  --status VALUE        completed 或 draft，默认 completed' \
+        '  --reuse-version       使用 pubspec.yaml 中的当前版本' \
+        '  --build-only          只检查并构建，不上传 Google Play' \
+        '  --skip-checks         跳过 Analyze 和 Flutter 测试' \
+        '  -h, --help            显示帮助'
+}
+
+fail() {
+    printf '错误：%s\n' "$*" >&2
+    exit 1
+}
+
+require_env() {
+    local name="$1"
+    [[ -n "${!name:-}" ]] || fail "缺少环境变量 $name"
+}
+
+current_version() {
+    awk -F: '/^version:/ { value=$2; gsub(/[[:space:]]/, "", value); print value; exit }' "$PUBSPEC_FILE"
+}
+
+set_version() {
+    local value="$1"
+    local temp_file
+    temp_file="$(mktemp "$PUBSPEC_FILE.tmp.XXXXXX")"
+    awk -v value="$value" '/^version:/ { print "version: " value; next } { print }' \
+        "$PUBSPEC_FILE" > "$temp_file"
+    mv "$temp_file" "$PUBSPEC_FILE"
+}
+
+resolve_java() {
+    if java -version >/dev/null 2>&1; then
+        local detected_java_home
+        detected_java_home="$(java -XshowSettings:properties -version 2>&1 | \
+            awk -F= '/^[[:space:]]*java.home =/ { value=$2; sub(/^[[:space:]]+/, "", value); print value; exit }')"
+        [[ -n "$detected_java_home" && -x "$detected_java_home/bin/java" ]] || \
+            fail 'Java 可执行，但无法确定 JAVA_HOME。'
+        export JAVA_HOME="$detected_java_home"
+        export PATH="$JAVA_HOME/bin:$PATH"
+        return
+    fi
+    local studio_jdk='/Applications/Android Studio.app/Contents/jbr/Contents/Home'
+    [[ -x "$studio_jdk/bin/java" ]] || fail '找不到 Java；请安装 JDK 21 或 Android Studio。'
+    export JAVA_HOME="$studio_jdk"
+    export PATH="$JAVA_HOME/bin:$PATH"
+}
+
+audit_pro_artifact() {
+    local android_sdk
+    local dependency_report
+    local dexdump
+    local dex_file
+    local dex_name
+    local pro_apk
+    local merged_manifest
+
+    dependency_report="$(mktemp -t windtorrent-pro-dependencies.XXXXXX)"
+    "$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" \
+        --init-script "$GRADLE_INIT_SCRIPT" \
+        :app:dependencies --configuration proReleaseRuntimeClasspath > "$dependency_report"
+    if grep -Eiq 'play-services-ads|user-messaging-platform|google-mobile-ads|google_mobile_ads' "$dependency_report"; then
+        rm -f "$dependency_report"
+        fail 'Pro 运行时依赖中发现广告 SDK。'
+    fi
+    rm -f "$dependency_report"
+
+    pro_apk="$PROJECT_DIR/build/app/outputs/apk/pro/release/app-pro-release.apk"
+    [[ -s "$pro_apk" ]] || fail "找不到 Pro APK：$pro_apk"
+    android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+    [[ -n "$android_sdk" ]] || fail '找不到 Android SDK；请设置 ANDROID_HOME。'
+    dexdump="$(find "$android_sdk/build-tools" -type f -name dexdump -print | sort -V | tail -1)"
+    [[ -x "$dexdump" ]] || fail 'Android SDK 中找不到 dexdump。'
+    while IFS= read -r dex_name; do
+        dex_file="$(mktemp -t windtorrent-pro-dex.XXXXXX)"
+        unzip -p "$pro_apk" "$dex_name" > "$dex_file"
+        if "$dexdump" "$dex_file" | \
+            grep -Eq "Class descriptor.*Lcom/google/android/(gms/ads|ump)"; then
+            rm -f "$dex_file"
+            fail 'Pro APK 中发现广告 SDK 类。'
+        fi
+        rm -f "$dex_file"
+    done < <(unzip -Z1 "$pro_apk" | grep -E '^classes[0-9]*\.dex$')
+
+    merged_manifest="$(find "$PROJECT_DIR/build/app/intermediates/merged_manifests/proRelease" \
+        -name AndroidManifest.xml -type f -print -quit 2>/dev/null || true)"
+    [[ -n "$merged_manifest" ]] || fail '找不到 Pro 合并后的 AndroidManifest.xml。'
+    if grep -Eq 'com.google.android.gms.ads.APPLICATION_ID|com.google.android.gms.permission.AD_ID|ACCESS_ADSERVICES_(AD_ID|ATTRIBUTION)' "$merged_manifest"; then
+        fail 'Pro Manifest 中发现广告 metadata 或权限。'
+    fi
+    grep -q 'com.android.vending.CHECK_LICENSE' "$merged_manifest" || \
+        fail 'Pro Manifest 缺少 Google Play 许可权限。'
+    grep -q 'package="com.hienao.windtorrent.pro"' "$merged_manifest" || \
+        fail 'Pro APK 包名不正确。'
+}
+
+POSITIONAL=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --version-code)
+            [[ $# -ge 2 ]] || fail '--version-code 需要参数'
+            VERSION_CODE="$2"
+            shift 2
+            ;;
+        --edition)
+            [[ $# -ge 2 ]] || fail '--edition 需要参数'
+            EDITION="$2"
+            shift 2
+            ;;
+        --track)
+            [[ $# -ge 2 ]] || fail '--track 需要参数'
+            TRACK="$2"
+            shift 2
+            ;;
+        --status)
+            [[ $# -ge 2 ]] || fail '--status 需要参数'
+            RELEASE_STATUS="$2"
+            shift 2
+            ;;
+        --reuse-version) REUSE_VERSION=true; shift ;;
+        --build-only) BUILD_ONLY=true; shift ;;
+        --skip-checks) SKIP_CHECKS=true; shift ;;
+        -h|--help) usage; exit 0 ;;
+        --*) fail "未知选项 $1" ;;
+        *) POSITIONAL+=("$1"); shift ;;
+    esac
+done
+
+[[ "$EDITION" == 'all' || "$EDITION" == 'free' || "$EDITION" == 'pro' ]] || \
+    fail '--edition 只能是 all、free 或 pro'
+[[ "$RELEASE_STATUS" == 'completed' || "$RELEASE_STATUS" == 'draft' ]] || \
+    fail '--status 只能是 completed 或 draft'
+(( ${#POSITIONAL[@]} <= 1 )) || fail '只能指定一个 versionName'
+
+existing_version="$(current_version)"
+[[ "$existing_version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]] || \
+    fail "pubspec.yaml 版本格式无效：$existing_version"
+existing_name="${BASH_REMATCH[1]}"
+existing_code="${BASH_REMATCH[2]}"
+
+if [[ "$REUSE_VERSION" == true ]]; then
+    [[ ${#POSITIONAL[@]} == 0 && -z "$VERSION_CODE" ]] || \
+        fail '--reuse-version 不能同时指定新版本'
+    VERSION_NAME="$existing_name"
+    VERSION_CODE="$existing_code"
+else
+    [[ ${#POSITIONAL[@]} == 1 ]] || fail '请指定 versionName，或使用 --reuse-version'
+    VERSION_NAME="${POSITIONAL[0]}"
+    [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'versionName 必须为 x.y.z'
+    VERSION_CODE="${VERSION_CODE:-$((existing_code + 1))}"
+    [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || fail 'versionCode 必须为正整数'
+    (( VERSION_CODE > existing_code )) || fail 'versionCode 必须大于当前值'
+fi
+
+resolve_java
+for name in ANDROID_KEYSTORE_FILE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+    require_env "$name"
+done
+[[ -f "$ANDROID_KEYSTORE_FILE" ]] || fail "签名文件不存在：$ANDROID_KEYSTORE_FILE"
+if [[ "$EDITION" == 'all' || "$EDITION" == 'free' ]]; then
+    require_env WINDTORRENT_FREE_ADMOB_APP_ID
+    require_env WINDTORRENT_FREE_ADMOB_OVERVIEW_AD_UNIT_ID
+fi
+if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
+    require_env WINDTORRENT_PRO_LICENSE_PUBLIC_KEY
+fi
+if [[ "$BUILD_ONLY" != true ]]; then
+    require_env PLAY_SERVICE_ACCOUNT_FILE
+    [[ -f "$PLAY_SERVICE_ACCOUNT_FILE" ]] || fail "Play 凭证不存在：$PLAY_SERVICE_ACCOUNT_FILE"
+fi
+
+if [[ "$REUSE_VERSION" != true ]]; then
+    set_version "$VERSION_NAME+$VERSION_CODE"
+fi
+
+cd "$PROJECT_DIR"
+flutter pub get
+if [[ "$SKIP_CHECKS" != true ]]; then
+    dart analyze
+    flutter test
+fi
+
+gradle_tasks=()
+if [[ "$EDITION" == 'all' || "$EDITION" == 'free' ]]; then
+    gradle_tasks+=(":app:assembleFreeRelease" ":app:bundleFreeRelease")
+fi
+if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
+    gradle_tasks+=(":app:assembleProRelease" ":app:bundleProRelease")
+fi
+"$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" \
+    --init-script "$GRADLE_INIT_SCRIPT" \
+    "${gradle_tasks[@]}"
+
+if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
+    audit_pro_artifact
+fi
+
+printf '本地产物检查完成：WindTorrent %s，%s+%s。\n' "$EDITION" "$VERSION_NAME" "$VERSION_CODE"
+if [[ "$BUILD_ONLY" == true ]]; then
+    exit 0
+fi
+
+publish_tasks=()
+if [[ "$EDITION" == 'all' || "$EDITION" == 'free' ]]; then
+    publish_tasks+=(":app:publishFreeReleaseBundle")
+fi
+if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
+    publish_tasks+=(":app:publishProReleaseBundle")
+fi
+"$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" "${publish_tasks[@]}" \
+    --init-script "$GRADLE_INIT_SCRIPT" \
+    --track "$TRACK" \
+    --release-status "$RELEASE_STATUS" \
+    --release-name "WindTorrent $VERSION_NAME"
+
+printf 'Google Play 上传完成：%s，%s。\n' "$TRACK" "$RELEASE_STATUS"

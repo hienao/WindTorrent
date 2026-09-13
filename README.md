@@ -108,17 +108,21 @@ Log.e('Error', error: e, stackTrace: st);  // Error level
 # 获取依赖
 flutter pub get
 
-# 运行项目
-flutter run
+# 运行 Free / Pro
+flutter run --flavor free
+flutter run --flavor pro
 
 # 运行测试
 flutter test
 
-# 构建 APK
-flutter build apk --debug --flavor play
+# 构建 Debug APK
+flutter build apk --debug --flavor free
+flutter build apk --debug --flavor pro
 ```
 
-Android 仅保留 `play` 分发 flavor，本地 Debug 使用 Google 测试广告位，正式版使用 CI 注入的生产配置。PR 只执行静态检查和测试，不读取任何 Secret。
+Free 使用 `com.hienao.windtorrent` 并包含原生广告实现；Pro 使用
+`com.hienao.windtorrent.pro`，不包含 Mobile Ads、UMP 或 Ads Identifier SDK。项目不使用 GitHub Actions，
+所有检查、构建和 Play 发布均在本机执行。
 
 ## 发布前：版本号调整（Google Play）
 
@@ -143,25 +147,19 @@ Android 版本号现在由 Flutter 默认机制注入，直接来自 `pubspec.ya
 
 本地发布命令（Google Play internal 内部测试）：
 ```bash
-cd android
-dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n'),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 | tr -d '\n')"
-./gradlew -Pdart-defines="$dart_defines" :app:publishPlayReleaseBundle \
-  --track internal \
-  --release-status completed
+./scripts/release-play.sh 1.2.0 --edition all --track internal
 ```
 
-发布命令需要通过 `ANDROID_KEYSTORE_FILE`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`、`PLAY_SERVICE_ACCOUNT_FILE`、`ADMOB_ANDROID_APP_ID`、`ADMOB_OVERVIEW_AD_UNIT_ID` 和 `PURCHASE_VERIFICATION_URL` 提供签名、Google Play 凭证、正式广告与购买验证配置；这些文件和配置不会提交到 Git。
+完整环境变量、单版本构建和 Pro 广告 SDK 审计规则见
+[`docs/EDITIONS_AND_RELEASE.md`](docs/EDITIONS_AND_RELEASE.md)。旧 `remove_ads` 内购、恢复购买和
+Cloudflare 验单已经移除，不提供历史权益迁移。
 
 发布规则：
 
-- CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后执行正式版发布。
-- 正式版固定构建 `play` flavor，并发布到 Google Play `internal` 内部测试轨道。
-- CI 不再构建 GitHub APK，也不再创建 GitHub Release 或 Pre-release。
-- 普通 push、tag、手动运行以及仅关闭但未合并的 PR 都不会触发打包发布。
-- Play 渠道继续通过 Google Play 检查和安装更新。
-- `main` 版本名必须符合 `x.y.z`，`versionCode` 必须大于 `main` 上一正式版本的值。
-- 签名 Secret 与 Play 服务账号凭证通过 Repository Secrets 注入，CI 完成后会清理临时凭证文件。
-- Flutter、Pub 与 Gradle 依赖使用 Actions Cache 加速后续构建。
+- Free 与 Pro 共用 `pubspec.yaml` 中的版本名和构建号。
+- Release 构建必须使用本地上传签名，并为目标 edition 提供广告或许可配置。
+- 发布前脚本运行 Analyze、测试、APK/AAB 构建和 Pro 二进制审计。
+- Play 服务账号凭证、签名文件和密码只保存在仓库外部。
 
 ## 开发
 

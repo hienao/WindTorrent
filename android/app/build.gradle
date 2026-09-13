@@ -1,7 +1,6 @@
 plugins {
     id "com.android.application"
     id "dev.flutter.flutter-gradle-plugin"
-    id "com.google.gms.google-services"
     id "com.google.firebase.crashlytics"
     id "com.github.triplet.play"
 }
@@ -63,8 +62,13 @@ def playCredentialsPath = System.getenv('PLAY_SERVICE_ACCOUNT_FILE')
 def playCredentialsFile = (playCredentialsPath != null && playCredentialsPath.trim())
         ? file(playCredentialsPath)
         : rootProject.file("play-credentials.json")
-def admobAndroidAppId = System.getenv('ADMOB_ANDROID_APP_ID')
+def admobAndroidAppId = System.getenv('WINDTORRENT_FREE_ADMOB_APP_ID')
+def admobOverviewAdUnitId = System.getenv('WINDTORRENT_FREE_ADMOB_OVERVIEW_AD_UNIT_ID')
+def proLicensePublicKey = System.getenv('WINDTORRENT_PRO_LICENSE_PUBLIC_KEY')
 def admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+def asBuildConfigString = { String value ->
+    return '"' + (value ?: '').replace('\\', '\\\\').replace('"', '\\"') + '"'
+}
 android {
     namespace "com.hienao.windtorrent"
     compileSdkVersion flutter.compileSdkVersion
@@ -81,6 +85,11 @@ android {
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    buildFeatures {
+        buildConfig true
+        aidl true
     }
 
     signingConfigs {
@@ -107,13 +116,23 @@ android {
         multiDexEnabled true
     }
 
-    flavorDimensions "distribution"
+    flavorDimensions "edition"
     productFlavors {
-        play {
-            dimension "distribution"
+        free {
+            dimension "edition"
+            buildConfigField "boolean", "IS_PRO", "false"
+            buildConfigField "String", "PRO_LICENSE_PUBLIC_KEY", asBuildConfigString('')
+            buildConfigField "String", "ADMOB_BANNER_AD_UNIT_ID", asBuildConfigString(admobOverviewAdUnitId)
             manifestPlaceholders.admobAppId = (admobAndroidAppId != null && admobAndroidAppId.trim())
                     ? admobAndroidAppId
                     : admobTestAppId
+        }
+        pro {
+            dimension "edition"
+            applicationId "com.hienao.windtorrent.pro"
+            buildConfigField "boolean", "IS_PRO", "true"
+            buildConfigField "String", "PRO_LICENSE_PUBLIC_KEY", asBuildConfigString(proLicensePublicKey)
+            buildConfigField "String", "ADMOB_BANNER_AD_UNIT_ID", asBuildConfigString('')
         }
     }
 
@@ -141,7 +160,7 @@ android {
 }
 
 // Gradle configures every build type even when only assembleDebug is requested.
-// Validate signing after task selection so public CI can build Debug without
+// Validate signing after task selection so local Debug builds work without
 // release credentials while every Release task still fails fast when unsigned.
 gradle.taskGraph.whenReady { taskGraph ->
     def releaseTaskRequested = taskGraph.allTasks.any { task ->
@@ -150,11 +169,17 @@ gradle.taskGraph.whenReady { taskGraph ->
     if (releaseTaskRequested && !hasReleaseSigning) {
         throw new GradleException("Release signing is not fully configured. Please set ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD.")
     }
-    def playReleaseTaskRequested = taskGraph.allTasks.any { task ->
-        task.name.toLowerCase().contains('playrelease')
+    def freeReleaseTaskRequested = taskGraph.allTasks.any { task ->
+        task.name.toLowerCase().contains('freerelease')
     }
-    if (playReleaseTaskRequested && !(admobAndroidAppId != null && admobAndroidAppId.trim())) {
-        throw new GradleException("Play release requires ADMOB_ANDROID_APP_ID.")
+    if (freeReleaseTaskRequested && (!(admobAndroidAppId != null && admobAndroidAppId.trim()) || !(admobOverviewAdUnitId != null && admobOverviewAdUnitId.trim()))) {
+        throw new GradleException("Free release requires WINDTORRENT_FREE_ADMOB_APP_ID and WINDTORRENT_FREE_ADMOB_OVERVIEW_AD_UNIT_ID.")
+    }
+    def proReleaseTaskRequested = taskGraph.allTasks.any { task ->
+        task.name.toLowerCase().contains('prorelease')
+    }
+    if (proReleaseTaskRequested && !(proLicensePublicKey != null && proLicensePublicKey.trim())) {
+        throw new GradleException("Pro release requires WINDTORRENT_PRO_LICENSE_PUBLIC_KEY.")
     }
 }
 
@@ -166,6 +191,18 @@ dependencies {
     // WindowCompat.enableEdgeToEdge(Window) supports FlutterActivity without
     // requiring a switch to ComponentActivity/FlutterFragmentActivity.
     implementation "androidx.core:core:1.17.0"
+    freeImplementation "com.google.android.gms:play-services-ads:25.4.0"
+    freeImplementation "com.google.android.ump:user-messaging-platform:4.0.0"
+}
+
+configurations.configureEach { configuration ->
+    if (configuration.name.toLowerCase(Locale.ROOT).startsWith('pro')) {
+        configuration.exclude group: 'com.google.android.gms', module: 'play-services-ads'
+        configuration.exclude group: 'com.google.android.gms', module: 'play-services-ads-base'
+        configuration.exclude group: 'com.google.android.gms', module: 'play-services-ads-identifier'
+        configuration.exclude group: 'com.google.android.gms', module: 'play-services-ads-lite'
+        configuration.exclude group: 'com.google.android.ump', module: 'user-messaging-platform'
+    }
 }
 
 play {
@@ -179,7 +216,7 @@ play {
     defaultToAppBundles = true
 }
 
-tasks.matching { it.name == "publishPlayReleaseBundle" }.configureEach {
+tasks.matching { it.name ==~ /publish(Free|Pro)ReleaseBundle/ }.configureEach {
     doFirst {
         if (!playCredentialsFile.exists()) {
             throw new GradleException("Google Play credentials file not found. Set PLAY_SERVICE_ACCOUNT_FILE for publishing.")

@@ -5,12 +5,14 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:windwalker/app.dart';
+import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/utils/app_version.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/core/utils/startup_trace.dart';
 import 'package:windwalker/services/analytics_service.dart';
 
 void main() async {
+  final edition = AppEdition.current;
   StartupTrace.mark('main_enter');
   WidgetsFlutterBinding.ensureInitialized();
   StartupTrace.mark('binding_ready');
@@ -33,23 +35,22 @@ void main() async {
     }
   });
 
-  StartupTrace.mark('firebase_init_start');
-  // 致命初始化错误 fail-fast：Firebase 失败应让应用崩溃暴露问题，
-  // 而非 catch 后带隐性故障继续 runApp。参见 CLAUDE.md「禁止防御性编程」。
-  // 此处 try/catch 仅用于上报 app_init_failed 埋点，随后 rethrow 保持 fail-fast。
-  try {
-    await Firebase.initializeApp();
-    await AnalyticsService.instance.syncBuildUserProperties();
-    StartupTrace.mark('firebase_init_done');
-  } catch (e) {
-    await AnalyticsService.instance.track(
-      'app_init_failed',
-      params: <String, Object>{
-        'phase': 'firebase',
-        'error_type': e.runtimeType.toString(),
-      },
-    );
-    rethrow;
+  if (edition.isFree) {
+    StartupTrace.mark('firebase_init_start');
+    try {
+      await Firebase.initializeApp();
+      await AnalyticsService.instance.syncBuildUserProperties();
+      StartupTrace.mark('firebase_init_done');
+    } catch (e) {
+      await AnalyticsService.instance.track(
+        'app_init_failed',
+        params: <String, Object>{
+          'phase': 'firebase',
+          'error_type': e.runtimeType.toString(),
+        },
+      );
+      rethrow;
+    }
   }
 
   StartupTrace.mark('get_storage_init_start');
@@ -74,7 +75,7 @@ void main() async {
   final appInfo = await AppVersion.info();
 
   StartupTrace.mark('run_app');
-  runApp(WindTorrentApp(installTime: appInfo.installTime));
+  runApp(WindTorrentApp(edition: edition, installTime: appInfo.installTime));
 }
 
 /// 首次安装上报。基于 GetStorage 的 app_first_open 标记位，

@@ -1232,39 +1232,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advertisement => 'Advertisement';
 
   @override
-  String get monetization => 'Support & Ads';
+  String get appEditionSection => 'Edition';
 
   @override
-  String get removeAds => 'Remove ads permanently';
+  String get upgradeToPro => 'Upgrade to WindTorrent Pro';
 
   @override
-  String removeAdsDesc(String price) {
-    return 'One-time purchase · $price';
-  }
+  String get upgradeToProDesc => 'A separate paid edition with no advertising';
 
   @override
-  String get removeAdsUnavailable =>
-      'This product is not available from Google Play yet';
+  String get proEdition => 'WindTorrent Pro';
 
   @override
-  String get adsRemoved => 'Ads removed';
-
-  @override
-  String get adsRemovedDesc => 'Thank you for supporting WindTorrent';
-
-  @override
-  String get restorePurchases => 'Restore purchases';
-
-  @override
-  String get restorePurchasesDesc =>
-      'Restore a previous permanent ad-removal purchase';
-
-  @override
-  String get restorePurchasesRequested => 'Purchase restoration requested';
-
-  @override
-  String get purchaseFailed =>
-      'Purchase could not be completed. Please try again.';
+  String get proEditionDesc => 'Paid edition · No advertising SDK';
 
   @override
   String get adPrivacyOptions => 'Ad privacy options';
@@ -1275,6 +1255,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adPrivacyOptionsFailed => 'Unable to open ad privacy options';
+
+  @override
+  String get proLicenseTitle => 'WindTorrent Pro license';
+
+  @override
+  String get proLicenseChecking => 'Checking your Google Play app license…';
+
+  @override
+  String get proLicenseNotLicensed =>
+      'Google Play could not verify that this account owns WindTorrent Pro.';
+
+  @override
+  String get proLicenseNotMarketManaged =>
+      'This build is not registered in a Google Play test or production track.';
+
+  @override
+  String get proLicenseServiceUnavailable =>
+      'Google Play licensing is temporarily unavailable. Check the network and Play Store account.';
+
+  @override
+  String get proLicenseMisconfigured =>
+      'This Pro build is missing its Google Play licensing public key.';
+
+  @override
+  String get proLicenseRetry => 'Check again';
+
+  @override
+  String get openProStore => 'Open Google Play';
 
   @override
   String get backupRestore => 'Backup & Restore';

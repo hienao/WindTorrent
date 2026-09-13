@@ -99,36 +99,26 @@ Platform-native logging (Android LogCat, iOS os_log) is used automatically.
 ## COMMANDS
 ```bash
 flutter pub get
-flutter run
+flutter run --flavor free
+flutter run --flavor pro
 flutter test
 flutter test test/unit/models_test.dart
-flutter build apk --debug
-flutter build apk --release
-flutter build appbundle --release
+flutter build apk --debug --flavor free
+flutter build apk --debug --flavor pro
 ```
 
-## Google Play 发布（Gradle Play Publisher）
+## Google Play 本地发布
 ```bash
-# 进入 Android 工程
-cd android
-
-# 生成正式版 Dart defines（需先配置对应环境变量）
-dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n'),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 | tr -d '\n')"
-
-# 构建并上传到 Internal Testing（completed）
-./gradlew -Pdart-defines="$dart_defines" :app:publishPlayReleaseBundle \
-  --track internal \
-  --release-status completed
-
-# 仅构建（不上传）
-./gradlew -Pdart-defines="$dart_defines" :app:bundlePlayRelease
+./scripts/release-play.sh 1.2.0 --edition all --track internal
+./scripts/release-play.sh 1.2.0 --edition pro --build-only
 ```
 
-CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后发布 `play` 正式版，不创建 GitHub Release。
+GitHub Actions 不参与检查、构建或发布。详细环境变量、Free/Pro 边界和 Pro 广告 SDK
+审计规则见 `docs/EDITIONS_AND_RELEASE.md`。
 
 **前提条件：**
-- GitHub Actions 使用 Repository Secrets 注入 Google Play 服务账号凭证；凭证文件禁止提交到 Git
-- 已安装并配置可用 JDK（建议 17+）
+- 本机已安装 JDK 21，或可使用 Android Studio 内置 JBR
+- 本地环境已配置上传签名、Play 服务账号、Free AdMob ID 和 Pro Licensing 公钥
 - Play Console 中已完成：商店信息、内容分级、数据安全表单
 
 ## APP PAGES（介绍页、隐私政策、app-ads.txt）
@@ -145,5 +135,5 @@ npm run deploy # 仅从 main 发布到 https://hienao-apps.pages.dev/
 ## GOTCHAS
 1. DownloaderController.init() must be called by UI to avoid blocking startup
 2. Seed file selection in add_task unimplemented (TODO in code)
-3. Android applicationId and signing config are TODOs in build.gradle
-4. Log.init() should be called early in main() for platform logging
+3. Free 必须保持 `com.hienao.windtorrent` 和现有签名；Pro 使用 `com.hienao.windtorrent.pro`
+4. Pro 产物不得包含 Mobile Ads、UMP、AdMob metadata 或广告权限

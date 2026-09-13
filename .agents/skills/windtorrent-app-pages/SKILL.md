@@ -24,9 +24,11 @@ If any check fails, terminate the operation and tell the user: `MyPlayAppPages �
 
 ## Canonical values
 
-- Display name: `WindTorrent` only. Do not use `WindWalker` or `御风` in public page content.
-- Package: `com.hienao.windtorrent`.
-- Google Play: `https://play.google.com/store/apps/details?id=com.hienao.windtorrent`.
+- Product name: `WindTorrent`. The paid edition is `WindTorrent Pro`. Do not use `WindWalker` or `御风` in public page content.
+- Free package: `com.hienao.windtorrent`.
+- Pro package: `com.hienao.windtorrent.pro`.
+- Free Google Play: `https://play.google.com/store/apps/details?id=com.hienao.windtorrent`.
+- Pro Google Play: `https://play.google.com/store/apps/details?id=com.hienao.windtorrent.pro`.
 - Introduction: `https://hienao-apps.pages.dev/windtorrent/`.
 - Privacy: `https://hienao-apps.pages.dev/windtorrent/privacy/`.
 - Site root: `https://hienao-apps.pages.dev`.
@@ -35,7 +37,7 @@ If any check fails, terminate the operation and tell the user: `MyPlayAppPages �
 ## Safe update workflow
 
 1. Run the preflight checks above.
-2. If privacy wording changes, inspect the current Flutter implementation, Android manifest, dependencies, analytics/ad/billing code and storage behavior before changing claims.
+2. If privacy wording changes, inspect the current Flutter implementation, both Android flavor manifests, flavor-specific dependencies, analytics, advertising, licensing and storage behavior before changing claims. Free may disclose advertising and Firebase usage; Pro must be described as containing no advertising SDK and using Google Play application licensing. Do not describe either edition as offering an in-app remove-ads purchase.
 3. Hard rule: edit only `content/apps/windtorrent/intro.md`, `content/apps/windtorrent/privacy.md`, `content/apps/windtorrent/app.json` or its `app-ads.txt` in MyPlayAppPages. Never edit, commit, or treat generated HTML in `dist/` as source; change Markdown and rebuild instead. The legacy Firebase Hosting source has been removed and must not be recreated.
 4. Run `npm run build` in MyPlayAppPages, review generated `dist/`, and run `git diff --check` in both repositories.
 5. Use `npm run deploy` from MyPlayAppPages for a production Cloudflare Pages release only after the requested release has been confirmed and the repository is on `main`.

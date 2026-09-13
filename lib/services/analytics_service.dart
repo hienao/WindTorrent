@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/services/analytics_env.dart';
 import 'package:windwalker/services/analytics_privacy_filter.dart';
@@ -48,25 +49,30 @@ class AnalyticsService {
     AnalyticsEnvProvider? envProvider,
     AnalyticsPrivacyFilter? privacyFilter,
     AnalyticsBackend? backend,
+    bool? enabled,
   }) : _envProvider = envProvider ?? AnalyticsEnvProvider(),
        _privacyFilter = privacyFilter ?? AnalyticsPrivacyFilter(),
-       _backend = backend ?? AnalyticsBackend();
+       _backend = backend ?? AnalyticsBackend(),
+       _enabled = enabled ?? AppEdition.current.isFree;
 
   static final instance = AnalyticsService._default();
 
   AnalyticsService._default()
     : _envProvider = AnalyticsEnvProvider(),
       _privacyFilter = AnalyticsPrivacyFilter(),
-      _backend = AnalyticsBackend();
+      _backend = AnalyticsBackend(),
+      _enabled = AppEdition.current.isFree;
 
   static const _tag = 'AnalyticsService';
 
   final AnalyticsEnvProvider _envProvider;
   final AnalyticsPrivacyFilter _privacyFilter;
   final AnalyticsBackend _backend;
+  final bool _enabled;
 
   /// 上报事件（自动合并 env params + 隐私护栏）。
   Future<void> track(String name, {Map<String, Object>? params}) async {
+    if (!_enabled) return;
     try {
       final env = await _envProvider.getEnvParams();
       // Build identity is reserved metadata and cannot be overridden by an
@@ -83,6 +89,7 @@ class AnalyticsService {
   ///
   /// 属性名走隐私护栏黑名单校验（spec §3.4：user_property 也走同一套校验）。
   Future<void> setUserProperty(String name, String? value) async {
+    if (!_enabled) return;
     // 隐私护栏：属性名校验（值通常为枚举字符串，不单独过滤）
     final nameScrub = _privacyFilter.scrub({name: value ?? ''});
     if (!nameScrub.containsKey(name)) {
@@ -98,6 +105,7 @@ class AnalyticsService {
 
   /// 批量设置用户属性。
   Future<void> setUserProperties(Map<String, Object?> properties) async {
+    if (!_enabled) return;
     for (final entry in properties.entries) {
       await setUserProperty(entry.key, entry.value?.toString());
     }
@@ -105,6 +113,7 @@ class AnalyticsService {
 
   /// Mirrors build identity to Firebase user properties for segmentation.
   Future<void> syncBuildUserProperties() async {
+    if (!_enabled) return;
     try {
       final env = await _envProvider.getEnvParams();
       await setUserProperties(<String, Object?>{
@@ -118,6 +127,7 @@ class AnalyticsService {
 
   /// 绑定/解绑用户 ID。
   Future<void> setUserId(String? userId) async {
+    if (!_enabled) return;
     try {
       await _backend.setUserId(userId);
     } catch (e) {
@@ -127,6 +137,7 @@ class AnalyticsService {
 
   /// 退出登录时清理用户相关属性。
   Future<void> resetUserProperties() async {
+    if (!_enabled) return;
     const properties = ['user_role', 'account_age_days'];
     for (final p in properties) {
       await setUserProperty(p, null);

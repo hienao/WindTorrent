@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:windwalker/core/constants/app_constants.dart';
+import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
@@ -19,6 +19,7 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final edition = context.watch<AppEdition>();
     final update = context.watch<UpdateController>();
     final tokens = Theme.of(context).extension<NeoThemeTokens>()!;
 
@@ -30,7 +31,7 @@ class AboutPage extends StatelessWidget {
           children: [
             NeoPageHeader(
               title: l10n.aboutWindTorrent,
-              subtitle: AppConstants.appName,
+              subtitle: edition.displayName,
               onBack: () => context.pop(),
             ),
             ResponsiveContainer(
@@ -58,7 +59,7 @@ class AboutPage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.appName,
+                                edition.displayName,
                                 style: Theme.of(context).textTheme.titleLarge
                                     ?.copyWith(fontWeight: FontWeight.w700),
                               ),

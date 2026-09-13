@@ -2392,65 +2392,35 @@ abstract class AppLocalizations {
   /// **'Advertisement'**
   String get advertisement;
 
-  /// No description provided for @monetization.
+  /// No description provided for @appEditionSection.
   ///
   /// In en, this message translates to:
-  /// **'Support & Ads'**
-  String get monetization;
+  /// **'Edition'**
+  String get appEditionSection;
 
-  /// No description provided for @removeAds.
+  /// No description provided for @upgradeToPro.
   ///
   /// In en, this message translates to:
-  /// **'Remove ads permanently'**
-  String get removeAds;
+  /// **'Upgrade to WindTorrent Pro'**
+  String get upgradeToPro;
 
-  /// No description provided for @removeAdsDesc.
+  /// No description provided for @upgradeToProDesc.
   ///
   /// In en, this message translates to:
-  /// **'One-time purchase · {price}'**
-  String removeAdsDesc(String price);
+  /// **'A separate paid edition with no advertising'**
+  String get upgradeToProDesc;
 
-  /// No description provided for @removeAdsUnavailable.
+  /// No description provided for @proEdition.
   ///
   /// In en, this message translates to:
-  /// **'This product is not available from Google Play yet'**
-  String get removeAdsUnavailable;
+  /// **'WindTorrent Pro'**
+  String get proEdition;
 
-  /// No description provided for @adsRemoved.
+  /// No description provided for @proEditionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Ads removed'**
-  String get adsRemoved;
-
-  /// No description provided for @adsRemovedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Thank you for supporting WindTorrent'**
-  String get adsRemovedDesc;
-
-  /// No description provided for @restorePurchases.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore purchases'**
-  String get restorePurchases;
-
-  /// No description provided for @restorePurchasesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore a previous permanent ad-removal purchase'**
-  String get restorePurchasesDesc;
-
-  /// No description provided for @restorePurchasesRequested.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase restoration requested'**
-  String get restorePurchasesRequested;
-
-  /// No description provided for @purchaseFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase could not be completed. Please try again.'**
-  String get purchaseFailed;
+  /// **'Paid edition · No advertising SDK'**
+  String get proEditionDesc;
 
   /// No description provided for @adPrivacyOptions.
   ///
@@ -2469,6 +2439,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open ad privacy options'**
   String get adPrivacyOptionsFailed;
+
+  /// No description provided for @proLicenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WindTorrent Pro license'**
+  String get proLicenseTitle;
+
+  /// No description provided for @proLicenseChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your Google Play app license…'**
+  String get proLicenseChecking;
+
+  /// No description provided for @proLicenseNotLicensed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play could not verify that this account owns WindTorrent Pro.'**
+  String get proLicenseNotLicensed;
+
+  /// No description provided for @proLicenseNotMarketManaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This build is not registered in a Google Play test or production track.'**
+  String get proLicenseNotMarketManaged;
+
+  /// No description provided for @proLicenseServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play licensing is temporarily unavailable. Check the network and Play Store account.'**
+  String get proLicenseServiceUnavailable;
+
+  /// No description provided for @proLicenseMisconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This Pro build is missing its Google Play licensing public key.'**
+  String get proLicenseMisconfigured;
+
+  /// No description provided for @proLicenseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get proLicenseRetry;
+
+  /// No description provided for @openProStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play'**
+  String get openProStore;
 
   /// Settings section: backup and restore group title
   ///

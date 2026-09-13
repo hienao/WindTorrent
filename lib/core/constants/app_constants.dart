@@ -22,6 +22,8 @@ class AppConstants {
   static const String supportEmailSubject = '[WindTorrent Feedback]';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.hienao.windtorrent';
+  static const String proPlayStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.hienao.windtorrent.pro';
 
   // 下载器类型
   static const String aria2 = 'aria2';

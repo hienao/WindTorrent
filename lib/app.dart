@@ -4,13 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:windwalker/core/constants/app_constants.dart';
+import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/core/router/app_router.dart';
 import 'package:windwalker/core/utils/app_version.dart';
 import 'package:windwalker/features/backup/data/file_picker_backup_file_api.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
-import 'package:windwalker/features/monetization/presentation/controllers/monetization_controller.dart';
+import 'package:windwalker/features/advertising/presentation/controllers/advertising_controller.dart';
+import 'package:windwalker/features/licensing/presentation/controllers/pro_license_controller.dart';
+import 'package:windwalker/features/licensing/presentation/widgets/pro_license_gate.dart';
 import 'package:windwalker/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
 import 'package:windwalker/features/settings/presentation/controllers/settings_controller.dart';
@@ -23,21 +25,34 @@ import 'package:windwalker/l10n/app_localizations.dart';
 import 'package:windwalker/services/downloader_backup_service.dart';
 
 void main() {
-  runApp(const WindTorrentApp());
+  runApp(WindTorrentApp(edition: AppEdition.current));
 }
 
 /// 应用入口
 /// 按照 flutter-managing-state skill 规范使用 Provider
 /// 按照 flutter-implementing-navigation-and-routing skill 规范使用 go_router
 class WindTorrentApp extends StatelessWidget {
-  const WindTorrentApp({super.key, this.installTime});
+  const WindTorrentApp({
+    super.key,
+    this.edition = AppEdition.free,
+    this.installTime,
+  });
 
+  final AppEdition edition;
   final DateTime? installTime;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AppEdition>.value(value: edition),
+        ChangeNotifierProvider(
+          create: (_) {
+            final controller = ProLicenseController(edition: edition);
+            unawaited(controller.initialize());
+            return controller;
+          },
+        ),
         // 提供 TaskDomainStore 作为任务域单一事实来源
         // （snapshot、标准化任务、速度与任务数量摘要）
         ChangeNotifierProvider(create: (_) => TaskDomainStore()),
@@ -89,16 +104,20 @@ class WindTorrentApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsController()),
         // 首次引导完成状态与一次性情境提示的全 App 单一事实来源
         ChangeNotifierProvider(create: (_) => OnboardingController()),
-        // 广告、隐私同意与永久去广告权益的全 App 单一事实来源。
-        // 非 Play 渠道保持 disabled，不初始化任何广告或购买 SDK。
+        // Free 广告与隐私同意的全 App 单一事实来源。Pro 始终 disabled。
         ChangeNotifierProxyProvider<
           OnboardingController,
-          MonetizationController
+          AdvertisingController
         >(
-          create: (_) => MonetizationController(installTime: installTime),
+          create: (_) =>
+              AdvertisingController(edition: edition, installTime: installTime),
           update: (_, onboarding, previous) {
             final controller =
-                previous ?? MonetizationController(installTime: installTime);
+                previous ??
+                AdvertisingController(
+                  edition: edition,
+                  installTime: installTime,
+                );
             if (!onboarding.shouldShowOnboarding) {
               unawaited(controller.initialize());
             }
@@ -133,7 +152,7 @@ class WindTorrentApp extends StatelessWidget {
           final settings = context.watch<SettingsController>();
 
           return MaterialApp.router(
-            title: AppConstants.appName,
+            title: edition.displayName,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: settings.effectiveThemeMode,
@@ -143,7 +162,7 @@ class WindTorrentApp extends StatelessWidget {
                 value: AppTheme.systemUiOverlayStyle(
                   Theme.of(context).brightness,
                 ),
-                child: child!,
+                child: ProLicenseGate(child: child!),
               );
             },
             // 国际化配置

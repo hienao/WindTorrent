@@ -12,8 +12,9 @@ WindTorrent - 多下载器管理工具，支持 Aria2、qBittorrent、Transmissi
 # 获取依赖
 flutter pub get
 
-# 运行项目
-flutter run
+# 运行 Free / Pro
+flutter run --flavor free
+flutter run --flavor pro
 
 # 运行所有测试
 flutter test
@@ -21,9 +22,9 @@ flutter test
 # 运行指定测试
 flutter test test/unit/models_test.dart
 
-# 构建 APK
-flutter build apk --debug
-flutter build apk --release
+# 构建 Debug APK
+flutter build apk --debug --flavor free
+flutter build apk --debug --flavor pro
 ```
 
 ## 架构规范
@@ -68,28 +69,18 @@ npm run build
 npm run deploy # 仅从 main 发布到 https://hienao-apps.pages.dev/
 ```
 
-### Google Play 发布（Gradle Play Publisher）
+### Google Play 本地发布
 ```bash
-# 1. 进入 Android 工程目录
-cd android
-
-# 2. 生成正式版 Dart defines（需先配置对应环境变量）
-dart_defines="$(printf 'ADMOB_OVERVIEW_AD_UNIT_ID=%s' "$ADMOB_OVERVIEW_AD_UNIT_ID" | base64 | tr -d '\n'),$(printf 'PURCHASE_VERIFICATION_URL=%s' "$PURCHASE_VERIFICATION_URL" | base64 | tr -d '\n')"
-
-# 3. 构建并上传到 Google Play Internal Testing（completed）
-./gradlew -Pdart-defines="$dart_defines" :app:publishPlayReleaseBundle \
-  --track internal \
-  --release-status completed
-
-# 4. 仅构建（不上传）
-./gradlew -Pdart-defines="$dart_defines" :app:bundlePlayRelease
+./scripts/release-play.sh 1.2.0 --edition all --track internal
+./scripts/release-play.sh 1.2.0 --edition pro --build-only
 ```
 
-CI 仅在包含 `pubspec.yaml` 版本变更的 PR 合并到 `main` 后发布 `play` 正式版，不创建 GitHub Release。
+GitHub Actions 已移除。Free/Pro 架构、环境变量和 Pro 广告 SDK 审计见
+`docs/EDITIONS_AND_RELEASE.md`。
 
 **前提条件：**
-- GitHub Actions 使用 Repository Secrets 注入 Google Play 服务账号凭证；凭证文件禁止提交到 Git
-- 已安装并配置可用 JDK（建议 17+）
+- 本机已安装 JDK 21，或可使用 Android Studio 内置 JBR
+- 本地环境已配置上传签名、Play 服务账号、Free AdMob ID 和 Pro Licensing 公钥
 - Play Console 中已完成：商店信息、内容分级、数据安全表单
 
 ## 目录结构
