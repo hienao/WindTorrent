@@ -7,6 +7,22 @@ WindTorrent 从同一 Flutter 代码库构建两个可同时安装的 Google Pla
 | Free | `com.hienao.windtorrent` | 原生 Google Mobile Ads + UMP | 无 |
 | Pro | `com.hienao.windtorrent.pro` | 不包含广告 SDK | Google Play 应用许可 |
 
+Free 和 Pro 均初始化各自注册的 Firebase Android 应用，并使用同一套受隐私护栏保护的
+Firebase Analytics 业务埋点。仅广告、UMP、广告标识符权限和广告配置属于 Free；不得以
+“Pro 无广告”为由关闭 Pro 的 Firebase Analytics。
+
+Google Play“数据安全”声明应与实际 SDK 和调用保持一致：
+
+- 两个版本均申报大致位置、诊断信息、应用互动、设备 ID 或其他 ID，以及用于备份和
+  下载器功能的可选文件/文档数据。
+- 当前生产代码不调用 `AnalyticsService.setUserId`，且未集成 Firebase Crashlytics，
+  因此两个版本均不得申报用户 ID、崩溃日志或其他应用性能数据。
+- Free 因 Mobile Ads SDK 对大致位置、诊断信息、应用互动和设备 ID 申报收集与分享，
+  用途包含广告、分析及欺诈防范；Pro 对这些数据只申报收集和分析，不申报分享或广告用途。
+- 两个版本均允许用户连接自定义 HTTP 下载器，因此“所有用户数据是否在传输过程中加密”
+  保持为“否”；不能仅根据 Firebase 使用 TLS 将其改为“是”。
+- Pro 的广告 ID 声明必须为“否”，并与 Manifest 及发布脚本的广告标识符审计保持一致。
+
 Free 保留原包名与上传签名，继续承接现有用户升级。Pro 是独立付费应用。旧的
 `remove_ads` 应用内商品、恢复购买和 Cloudflare 购买验单均已移除，不提供旧权益迁移。
 
@@ -23,6 +39,13 @@ PLAY_SERVICE_ACCOUNT_FILE
 WINDTORRENT_FREE_ADMOB_APP_ID
 WINDTORRENT_FREE_ADMOB_OVERVIEW_AD_UNIT_ID
 WINDTORRENT_PRO_LICENSE_PUBLIC_KEY
+```
+
+Fish shell 中可使用 `set -Ux` 持久化导出 Free 的 AdMob 配置：
+
+```fish
+set -Ux WINDTORRENT_FREE_ADMOB_APP_ID 'ca-app-pub-xxxxxxxxxxxxxxxx~xxxxxxxxxx'
+set -Ux WINDTORRENT_FREE_ADMOB_OVERVIEW_AD_UNIT_ID 'ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx'
 ```
 
 只构建某个 edition 时，仅要求该 edition 的广告或许可配置。发布时使用的服务账号必须

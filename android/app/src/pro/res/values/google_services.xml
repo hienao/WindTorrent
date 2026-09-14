@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="google_app_id" translatable="false">1:500530883141:android:85abc0c51daaf93f93d12c</string>
+    <string name="gcm_defaultSenderId" translatable="false">500530883141</string>
+    <string name="google_api_key" translatable="false">AIzaSyBNU2AndK-b9zknuURz_O5QPFcw4Uevrw4</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyBNU2AndK-b9zknuURz_O5QPFcw4Uevrw4</string>
+    <string name="project_id" translatable="false">windtorrent-hienao</string>
+    <string name="google_storage_bucket" translatable="false">windtorrent-hienao.firebasestorage.app</string>
+</resources>

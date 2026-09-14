@@ -35,22 +35,20 @@ void main() async {
     }
   });
 
-  if (edition.isFree) {
-    StartupTrace.mark('firebase_init_start');
-    try {
-      await Firebase.initializeApp();
-      await AnalyticsService.instance.syncBuildUserProperties();
-      StartupTrace.mark('firebase_init_done');
-    } catch (e) {
-      await AnalyticsService.instance.track(
-        'app_init_failed',
-        params: <String, Object>{
-          'phase': 'firebase',
-          'error_type': e.runtimeType.toString(),
-        },
-      );
-      rethrow;
-    }
+  StartupTrace.mark('firebase_init_start');
+  try {
+    await Firebase.initializeApp();
+    await AnalyticsService.instance.syncBuildUserProperties();
+    StartupTrace.mark('firebase_init_done');
+  } catch (e) {
+    await AnalyticsService.instance.track(
+      'app_init_failed',
+      params: <String, Object>{
+        'phase': 'firebase',
+        'error_type': e.runtimeType.toString(),
+      },
+    );
+    rethrow;
   }
 
   StartupTrace.mark('get_storage_init_start');

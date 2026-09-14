@@ -1,5 +1,4 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:windwalker/core/edition/app_edition.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/services/analytics_env.dart';
 import 'package:windwalker/services/analytics_privacy_filter.dart';
@@ -53,7 +52,7 @@ class AnalyticsService {
   }) : _envProvider = envProvider ?? AnalyticsEnvProvider(),
        _privacyFilter = privacyFilter ?? AnalyticsPrivacyFilter(),
        _backend = backend ?? AnalyticsBackend(),
-       _enabled = enabled ?? AppEdition.current.isFree;
+       _enabled = enabled ?? true;
 
   static final instance = AnalyticsService._default();
 
@@ -61,7 +60,7 @@ class AnalyticsService {
     : _envProvider = AnalyticsEnvProvider(),
       _privacyFilter = AnalyticsPrivacyFilter(),
       _backend = AnalyticsBackend(),
-      _enabled = AppEdition.current.isFree;
+      _enabled = true;
 
   static const _tag = 'AnalyticsService';
 

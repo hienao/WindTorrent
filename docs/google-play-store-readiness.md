@@ -162,17 +162,16 @@ Google Play 商店列表需要：
 
 ---
 
-### 12. ~~没有崩溃报告 / 分析 SDK~~ ✅ 已修复
+### 12. 分析 SDK ✅ 已接入；崩溃报告 SDK 未接入
 
 **文件**: `pubspec.yaml`, `android/build.gradle`, `android/app/build.gradle`, `lib/main.dart`
 
-- ✅ `firebase_core` + `firebase_crashlytics` + `firebase_analytics` 已添加至 pubspec.yaml
-- ✅ `google-services` + `firebase-crashlytics-gradle` classpath 已配置
-- ✅ `com.google.gms.google-services` + `com.google.firebase.crashlytics` 插件已应用到 app/build.gradle
-- ✅ `google-services.json` 已放置至 `android/app/`
-- ✅ `lib/main.dart` 已接入 Firebase 初始化 + Analytics `app_opened` 事件 + Crashlytics 错误捕获（`recordFlutterFatalError` + `PlatformDispatcher`）
-- ✅ 已通过 Firebase Console 验证崩溃上报正常
-- ✅ Crashlytics 面包屑日志已通过 Analytics 启用
+- ✅ `firebase_core` + `firebase_analytics` + `firebase_remote_config` 已添加至 pubspec.yaml
+- ✅ Free / Pro 分别提供与包名匹配的 Firebase Android 资源配置
+- ✅ 未集成 Firebase Crashlytics；数据安全声明不得申报 Crashlytics 崩溃日志
+- ✅ `lib/main.dart` 已为 Free / Pro 接入 Firebase 初始化与 Analytics 业务埋点
+- ✅ Pro 显式关闭 Analytics Advertising ID 收集和广告个性化信号
+- ✅ Pro Release 构建会审计广告 SDK、广告权限和广告 metadata
 
 ---
 

@@ -175,6 +175,26 @@ void main() {
       expect(fake.logEventCalls, isEmpty);
     });
 
+    test('显式禁用时不向 backend 上报', () async {
+      final fake = _FakeBackend();
+      final service = AnalyticsService(
+        backend: fake,
+        envProvider: _FakeEnvProvider(),
+        privacyFilter: AnalyticsPrivacyFilter(
+          mode: ReleaseModeAssertion.disabled,
+        ),
+        enabled: false,
+      );
+
+      await service.track('test_event');
+      await service.setUserProperty('theme_mode', 'dark');
+      await service.setUserId('uid-123');
+
+      expect(fake.logEventCalls, isEmpty);
+      expect(fake.userProperties, isEmpty);
+      expect(fake.userId, isNull);
+    });
+
     test('resetUserProperties 清理 userId 和用户属性', () async {
       final fake = _FakeBackend();
       final service = AnalyticsService(

@@ -115,6 +115,12 @@ audit_pro_artifact() {
     if grep -Eq 'com.google.android.gms.ads.APPLICATION_ID|com.google.android.gms.permission.AD_ID|ACCESS_ADSERVICES_(AD_ID|ATTRIBUTION)' "$merged_manifest"; then
         fail 'Pro Manifest 中发现广告 metadata 或权限。'
     fi
+    grep -A2 'android:name="google_analytics_adid_collection_enabled"' "$merged_manifest" | \
+        grep -q 'android:value="false"' || \
+        fail 'Pro Manifest 未显式关闭 Firebase Analytics Advertising ID 收集。'
+    grep -A2 'android:name="google_analytics_default_allow_ad_personalization_signals"' "$merged_manifest" | \
+        grep -q 'android:value="false"' || \
+        fail 'Pro Manifest 未显式关闭 Firebase Analytics 广告个性化信号。'
     grep -q 'com.android.vending.CHECK_LICENSE' "$merged_manifest" || \
         fail 'Pro Manifest 缺少 Google Play 许可权限。'
     grep -q 'package="com.hienao.windtorrent.pro"' "$merged_manifest" || \
