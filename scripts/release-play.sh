@@ -240,10 +240,13 @@ fi
 if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
     publish_tasks+=(":app:publishProReleaseBundle")
 fi
-"$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" "${publish_tasks[@]}" \
-    --init-script "$GRADLE_INIT_SCRIPT" \
-    --track "$TRACK" \
-    --release-status "$RELEASE_STATUS" \
-    --release-name "WindTorrent $VERSION_NAME"
+for publish_task in "${publish_tasks[@]}"; do
+    "$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" "$publish_task" \
+        --init-script "$GRADLE_INIT_SCRIPT" \
+        --track "$TRACK" \
+        --release-status "$RELEASE_STATUS" \
+        --release-name "WindTorrent $VERSION_NAME" \
+        --rerun
+done
 
 printf 'Google Play 上传完成：%s，%s。\n' "$TRACK" "$RELEASE_STATUS"
