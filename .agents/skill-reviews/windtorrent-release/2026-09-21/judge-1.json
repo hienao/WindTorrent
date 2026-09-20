@@ -1,0 +1,82 @@
+{
+  "review_type": "paired comparison; no absolute rescoring",
+  "files": {
+    "A": "/tmp/windtorrent-skill-review.tl5Lo1/paired/A.md",
+    "B": "/tmp/windtorrent-skill-review.tl5Lo1/paired/B.md"
+  },
+  "preferred": "A",
+  "margin": "slight",
+  "reason": "A makes command selection and recovery state explicit where B leaves them distributed or implicit. It accurately distinguishes wrapper --status from Gradle --release-status, gives a version-preserving Pro build command, preserves original status/custom notes during retries, and checks the original version before --reuse-version. These are concrete execution improvements aligned with the real script, while most of both skills is identical and observed baseline behavior already passed all three scenarios.",
+  "dimension_comparison": [
+    {
+      "dimension": 1,
+      "name": "frontmatter",
+      "judgment": "tie",
+      "reason": "Identical valid name, trigger description and routing."
+    },
+    {
+      "dimension": 2,
+      "name": "workflow",
+      "judgment": "A",
+      "reason": "A distinguishes new-version release, current-version build-only, and both-editions-pending upload examples. B's generic build-only example increments the version, although nearby general instructions mitigate that ambiguity."
+    },
+    {
+      "dimension": 3,
+      "name": "failure_modes",
+      "judgment": "A",
+      "reason": "A separates committed, uploaded-but-not-committed, and not-yet-uploaded Pro states before retry. It explicitly preserves original track/status/notes and handles pubspec drift."
+    },
+    {
+      "dimension": 4,
+      "name": "checkpoints",
+      "judgment": "A",
+      "reason": "The retry checkpoint checks version identity against the original attempt and retains existing authorization. It does not introduce a user-approval gate."
+    },
+    {
+      "dimension": 5,
+      "name": "actionable_specificity",
+      "judgment": "A",
+      "reason": "The shell script accepts --status completed|draft and --reuse-version; A documents these choices and gives an explicit draft/custom-notes recovery command. B names only underlying --release-status in implementation guidance and its recovery command omits status/custom notes."
+    },
+    {
+      "dimension": 6,
+      "name": "resource_integration",
+      "judgment": "tie",
+      "reason": "Same relevant resources and relative links, resolved against original project skill directory."
+    },
+    {
+      "dimension": 7,
+      "name": "architecture",
+      "judgment": "tie",
+      "reason": "Both use the existing script as authority and delegate public-page operations; A remains a procedural clarification rather than duplicating the implementation."
+    },
+    {
+      "dimension": 8,
+      "name": "behavior",
+      "judgment": "not_established",
+      "reason": "Original-skill and no-skill baselines passed 3/3; candidate tests are pending. No observed behavioral uplift is claimed."
+    },
+    {
+      "dimension": 9,
+      "name": "antipatterns",
+      "judgment": "A slight",
+      "reason": "A more explicitly prevents default-parameter drift, duplicate uploads after uncertain commits, and accidental current-version increments while retaining all prior secret/Git/edition safeguards."
+    }
+  ],
+  "regressions": [],
+  "tradeoffs": [
+    "A is modestly longer, and its extra checkpoint heading adds ceremony. The content is narrowly tied to real recovery risks and does not require routine permission."
+  ],
+  "remaining_limitations": [
+    "Both still rely on operator/tool knowledge for inspection and completion of an existing uncommitted Play edit; neither provides a concrete no-reupload edit-commit command. This is shared and is not a regression.",
+    "Comparing versionName/versionCode alone does not establish identical application code; existing Git preflight remains necessary."
+  ],
+  "bias_disclosure": "Independent paired judgment with prior original-skill exposure; not fully blind. I previously read and executed the original skill and recognize B. I evaluated both complete files together, without candidate test results or expected criteria.",
+  "scope": "Read-only comparison; only this report written. No skill modifications, network, credentials, or release operations.",
+  "final_confirmation": {
+    "preferred": "A",
+    "margin": "slight",
+    "reason": "Preference remains after verifying A's checkpoint now applies specifically to resuming an interrupted release. This removes ambiguity for a first current-version build without adding an approval gate.",
+    "behavior_update": "Candidate, original-skill and no-skill scenarios all passed 3/3 synthetic tests. This establishes no observed behavioral uplift. No tests rerun for this clarification."
+  }
+}

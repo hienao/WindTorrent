@@ -32,6 +32,16 @@ void main() {
     test('rpcUrl should be formatted correctly', () {
       expect(service.downloader.rpcUrl, 'http://192.168.1.100:6800/jsonrpc');
     });
+
+    test(
+      'deleteFiles should fail explicitly because Aria2 cannot support it',
+      () async {
+        await expectLater(
+          service.removeTask('gid', deleteFiles: true),
+          throwsA(isA<UnsupportedError>()),
+        );
+      },
+    );
   });
 
   group('Downloader Model Tests', () {

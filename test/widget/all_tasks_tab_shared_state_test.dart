@@ -232,6 +232,54 @@ void main() {
         taskController.stopAutoRefresh();
       },
     );
+
+    testWidgets('AllTasksTabPage 长按任务进入跨下载器批量选择模式', (tester) async {
+      final downloaderController = MockDownloaderController()
+        ..testDownloaders = [
+          createTestDownloader(
+            id: 'test-1',
+            name: 'NAS qBit',
+            type: DownloaderType.qbittorrent,
+            port: 8080,
+          ),
+        ];
+      final stableTaskController = _StableAllTasksController();
+      final taskDomainStore = TaskDomainStore()
+        ..debugSetTasksForDownloader('test-1', [
+          DownloadTask(
+            id: 'task-1',
+            gid: 'task-1',
+            name: 'Global Batch Download',
+            status: TaskStatus.paused,
+            downloaderId: 'test-1',
+          ),
+        ]);
+
+      await tester.pumpWidget(
+        createTestApp(
+          downloaderController: downloaderController,
+          taskController: stableTaskController,
+          taskDomainStore: taskDomainStore,
+          child: const AllTasksTabPage(),
+        ),
+      );
+      await tester.pump();
+
+      await tester.longPress(
+        find.byKey(const ValueKey('task-card-test-1-task-1')),
+      );
+      await tester.pump();
+
+      expect(find.text('Selected: 1'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('task-selection-test-1-task-1')),
+        findsOneWidget,
+      );
+      expect(find.text('Resume (1)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('batch-delete')), findsOneWidget);
+
+      stableTaskController.dispose();
+    });
   });
 }
 

@@ -1,0 +1,1 @@
+Added batch task management: select multiple tasks in a downloader or the all-tasks list, then pause, resume, or delete them together. Batch actions run per downloader and report partial failures accurately. Aria2 now clearly explains that deleting downloaded files is unsupported.

@@ -187,6 +187,108 @@ void main() {
 
       stableTaskController.dispose();
     });
+
+    testWidgets('TasksPage 可进入多选模式并显示批量操作栏', (tester) async {
+      (downloaderController as MockDownloaderController).testDownloaders = [
+        createTestDownloader(
+          type: DownloaderType.qbittorrent,
+          name: 'NAS qBit',
+          port: 8080,
+        ),
+      ];
+      final stableTaskController = _StableDownloaderTasksController();
+      final taskDomainStore = TaskDomainStore()
+        ..debugSetTasksForDownloader('test-1', [
+          DownloadTask(
+            id: 'task-1',
+            gid: 'task-1',
+            name: 'Batch Download',
+            status: TaskStatus.downloading,
+            downloaderId: 'test-1',
+          ),
+        ]);
+
+      await tester.pumpWidget(
+        createTestApp(
+          downloaderController: downloaderController,
+          taskController: stableTaskController,
+          taskDomainStore: taskDomainStore,
+          child: const TasksPage(
+            downloaderId: 'test-1',
+            showBackButton: false,
+            showRefreshButton: false,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.checklist_rounded));
+      await tester.pump();
+
+      final checkbox = find.byKey(
+        const ValueKey('task-selection-test-1-task-1'),
+      );
+      expect(checkbox, findsOneWidget);
+      expect(find.byKey(const ValueKey('batch-pause')), findsOneWidget);
+
+      await tester.tap(checkbox);
+      await tester.pump();
+
+      expect(find.text('Selected: 1'), findsOneWidget);
+      expect(find.text('Pause (1)'), findsOneWidget);
+      expect(find.text('Delete (1)'), findsOneWidget);
+
+      stableTaskController.dispose();
+    });
+
+    testWidgets('Aria2 删除确认明确禁用远程删除文件选项', (tester) async {
+      (downloaderController as MockDownloaderController).testDownloaders = [
+        createTestDownloader(),
+      ];
+      final stableTaskController = _StableDownloaderTasksController();
+      final taskDomainStore = TaskDomainStore()
+        ..debugSetTasksForDownloader('test-1', [
+          DownloadTask(
+            id: 'task-1',
+            gid: 'task-1',
+            name: 'Aria2 Download',
+            status: TaskStatus.downloading,
+            downloaderId: 'test-1',
+          ),
+        ]);
+
+      await tester.pumpWidget(
+        createTestApp(
+          downloaderController: downloaderController,
+          taskController: stableTaskController,
+          taskDomainStore: taskDomainStore,
+          child: const TasksPage(
+            downloaderId: 'test-1',
+            showBackButton: false,
+            showRefreshButton: false,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      final deleteFilesTile = tester.widget<CheckboxListTile>(
+        find.byType(CheckboxListTile),
+      );
+      expect(deleteFilesTile.onChanged, isNull);
+      expect(
+        find.text(
+          'Aria2 cannot delete downloaded files remotely. Only task records will be removed.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      stableTaskController.dispose();
+    });
   });
 }
 

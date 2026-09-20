@@ -1,0 +1,114 @@
+{
+  "reviewer": "judge-2",
+  "review_type": "independent_paired_comparison",
+  "read_order": ["B.md", "A.md"],
+  "inputs": {
+    "B": "/tmp/windtorrent-skill-review.tl5Lo1/paired/B.md",
+    "A": "/tmp/windtorrent-skill-review.tl5Lo1/paired/A.md",
+    "implementation": "/Volumes/Data/Code/GitHub/WindTorrent/scripts/release-play.sh"
+  },
+  "preferred": "A",
+  "margin": "clear",
+  "decision_basis": "Paired qualitative comparison, not an absolute score delta. A makes retry identity and original release parameters explicit while correcting the current-version build example; these address concrete hazards present in B's examples and partial-success row. Most unchanged dimensions remain tied.",
+  "dimensions": [
+    {
+      "dimension": "frontmatter",
+      "weight": 7,
+      "preference": "tie",
+      "margin": "none",
+      "reason": "Identical name and description; both identify release/build/retry triggers and exclude public-page publication."
+    },
+    {
+      "dimension": "workflow",
+      "weight": 12,
+      "preference": "A",
+      "margin": "clear",
+      "reason": "A explicitly chooses --reuse-version for current-version requests, scopes the all-edition retry example to both editions actually pending, and distinguishes script --status from Gradle --release-status. The real script accepts only --status at its public interface."
+    },
+    {
+      "dimension": "failure_handling",
+      "weight": 12,
+      "preference": "A",
+      "margin": "clear",
+      "reason": "A preserves original track, draft/completed status, custom notes directory, and version pair when recovering. Its partial-success row checks remote state before selecting Pro and separates already committed, uploaded-but-uncommitted, and not-yet-uploaded cases. B's shorter Pro retry command relies on completed/default-note defaults and does not make that state distinction in the row itself."
+    },
+    {
+      "dimension": "checkpoints",
+      "weight": 6,
+      "preference": "A",
+      "margin": "clear",
+      "reason": "A adds a concrete comparison of pubspec versionName/versionCode with the interrupted release before --reuse-version. This is an operational correctness check, not a new permission requirement; it explicitly preserves existing authorization. Stopping retransmission when versions differ is appropriate, while locating original code/artifacts remains actionable."
+    },
+    {
+      "dimension": "specificity",
+      "weight": 18,
+      "preference": "A",
+      "margin": "slight",
+      "reason": "Both retain strong WindTorrent-specific IDs, environment scope, locales, audit conditions, Analytics boundary, sequential publishing and --rerun. A adds a concrete draft/custom-notes retry command that matches the real script and qualifies --build-only version mutation accurately."
+    },
+    {
+      "dimension": "resources",
+      "weight": 4,
+      "preference": "tie",
+      "margin": "none",
+      "reason": "References are unchanged and resolve from the real project skill directory to the release script, release documentation, and sibling app-pages skill. Neither adds a tested real Play inspection or existing-edit completion helper."
+    },
+    {
+      "dimension": "architecture",
+      "weight": 12,
+      "preference": "tie",
+      "margin": "none",
+      "reason": "Both use the same six-stage structure and delegate implementation to the existing release script. A adds twelve lines concentrated in execution/recovery; the extra detail remains locally relevant and does not create another source of executable release behavior."
+    },
+    {
+      "dimension": "behavior",
+      "weight": 23,
+      "preference": "tie",
+      "margin": "none",
+      "reason": "Original-skill and without-skill baseline executions both passed all three synthetic scenarios with equivalent meaningful tool-call sequences. Updated candidate behavior is pending. Static clarity improvements do not establish measured behavior uplift, and neither A nor B is assigned an untested behavioral advantage."
+    },
+    {
+      "dimension": "antipatterns",
+      "weight": 6,
+      "preference": "A",
+      "margin": "slight",
+      "reason": "A reduces example-driven accidental version bumps, default-status changes, lost custom notes paths, and duplicate retries. It introduces no new approval gate. Existing prohibitions on secret output, unsupported flags, blind retries, and false remote verification remain intact."
+    }
+  ],
+  "regressions": {
+    "material_regressions_found": false,
+    "observations": [
+      "A adds modest reading overhead and repeats version-context guidance, but the repetition is adjacent to hazardous retry commands and is not a material regression.",
+      "A's bold CHECKPOINT label is heavier formatting than B, without changing authorization or user-facing requirements.",
+      "Neither text supplies a concrete implementation for inspecting or completing an already-uploaded, uncommitted Play edit; A names the distinction more clearly but does not solve that pre-existing implementation gap."
+    ]
+  },
+  "behavioral_evidence": {
+    "mode": "full_test",
+    "synthetic_only": true,
+    "real_play_validated": false,
+    "baseline_with_original_skill": "3/3 passed",
+    "baseline_without_skill": "3/3 passed",
+    "updated_behavior": "pending",
+    "demonstrated_uplift": "none established"
+  },
+  "final_confirmation": {
+    "final_A_reread": true,
+    "clarification": "A now limits the version-context checkpoint to recovery of an interrupted publication followed by --reuse-version, rather than every use of --reuse-version.",
+    "preferred": "A",
+    "margin": "clear",
+    "preference_remains": true,
+    "reason": "The narrower trigger removes an unnecessary requirement to identify a prior attempt for an initial current-version build. The recovery safeguards and other paired advantages remain intact; no new regression is identified.",
+    "candidate_behavior_reported": "3/3 passed, synthetic only",
+    "behavior_preference": "tie",
+    "demonstrated_uplift": "none established; original, without-skill, and candidate each passed all three synthetic scenarios",
+    "validation_scope": "Final A text reread; candidate pass result supplied by parent, not independently rerun or newly audited in this narrow confirmation. No new tests or live APIs."
+  },
+  "evaluator_context_limitations": [
+    "Reviewer authored the deterministic harness and inspected both baseline trace/result sets before this paired review; this is not a fully naive evaluator.",
+    "A/B identities were not supplied and were not externally looked up, but textual additions make identity inference possible; no claim of perfect blinding is made.",
+    "Reviewer read both supplied files completely, read the actual release script previously, and rechecked relevant flags/defaults for this comparison. Relative links were interpreted from the real project skill directory.",
+    "No other judge opinions were read. No candidate tests, live APIs, or skill edits were performed in this review.",
+    "The synthetic harness validates orchestration only, not compilation, signatures, actual DEX/dependency correctness, OAuth, Play APIs, or real-world recovery."
+  ]
+}

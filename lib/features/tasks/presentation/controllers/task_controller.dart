@@ -7,6 +7,7 @@ import 'package:windwalker/services/analytics_service.dart';
 import 'package:windwalker/models/add_task_request.dart';
 import 'package:windwalker/models/download_task.dart';
 import 'package:windwalker/models/downloader.dart';
+import 'package:windwalker/models/task_batch.dart';
 import 'package:windwalker/services/aria2_service.dart';
 import 'package:windwalker/services/base_downloader_service.dart';
 import 'package:windwalker/services/downloader_service_exception.dart';
@@ -486,6 +487,135 @@ class TaskController extends ChangeNotifier {
           'error_type': e.runtimeType.toString(),
         },
       );
+    }
+  }
+
+  /// 对一个或多个下载器中的任务执行批量操作。
+  ///
+  /// 任务逐项执行以保留精确的部分失败结果；每个下载器在本组操作结束后只刷新一次，
+  /// 避免复用单任务入口时产生的重复列表请求。调用方根据返回值仅保留失败项的选择态。
+  Future<TaskBatchActionResult> executeBatchAction(
+    TaskBatchAction action,
+    Set<TaskRef> targets,
+    DownloaderController downloaderController, {
+    bool deleteFiles = false,
+  }) async {
+    final succeeded = <TaskRef>{};
+    final failed = <TaskRef>{};
+    final skipped = <TaskRef>{};
+    final targetsByDownloader = <String, List<TaskRef>>{};
+    for (final target in targets) {
+      targetsByDownloader
+          .putIfAbsent(target.downloaderId, () => <TaskRef>[])
+          .add(target);
+    }
+
+    _isActionInProgress = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    Object? firstError;
+    try {
+      for (final entry in targetsByDownloader.entries) {
+        final downloader = downloaderController.getDownloader(entry.key);
+        if (downloader == null) {
+          final error = StateError('Downloader no longer exists: ${entry.key}');
+          firstError ??= error;
+          failed.addAll(entry.value);
+          Log.e('TaskController batch action failed', error: error);
+          continue;
+        }
+
+        final service = _createService(downloader);
+        var attempted = false;
+        for (final target in entry.value) {
+          final task = taskForDownloader(target.downloaderId, target.taskId);
+          if (task == null || !_supportsBatchAction(task, action)) {
+            skipped.add(target);
+            continue;
+          }
+
+          if (action == TaskBatchAction.remove &&
+              deleteFiles &&
+              downloader.type == DownloaderType.aria2) {
+            final error = UnsupportedError(
+              'Aria2 does not support deleting local files remotely',
+            );
+            firstError ??= error;
+            failed.add(target);
+            Log.e('TaskController batch action failed', error: error);
+            continue;
+          }
+
+          attempted = true;
+          try {
+            switch (action) {
+              case TaskBatchAction.pause:
+                await service.pauseTask(target.taskId);
+              case TaskBatchAction.resume:
+                await service.resumeTask(target.taskId);
+              case TaskBatchAction.remove:
+                await service.removeTask(
+                  target.taskId,
+                  deleteFiles: deleteFiles,
+                );
+            }
+            succeeded.add(target);
+          } catch (error, stackTrace) {
+            firstError ??= error;
+            failed.add(target);
+            Log.e(
+              'TaskController batch action failed',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }
+        }
+
+        if (attempted) {
+          await _loadTasksForDownloader(entry.key, downloaderController);
+        }
+      }
+
+      if (firstError != null) {
+        _errorMessage = firstError is DownloaderServiceException
+            ? firstError.message
+            : firstError.toString();
+      }
+
+      await _eventTracker(
+        'task_batch_action_result',
+        params: <String, Object>{
+          'action': action.name,
+          'requested_count': targets.length,
+          'success_count': succeeded.length,
+          'failure_count': failed.length,
+          'skipped_count': skipped.length,
+          'downloader_count': targetsByDownloader.length,
+          'delete_files': action == TaskBatchAction.remove && deleteFiles,
+        },
+      );
+    } finally {
+      _isActionInProgress = false;
+      notifyListeners();
+    }
+
+    return TaskBatchActionResult(
+      succeeded: Set.unmodifiable(succeeded),
+      failed: Set.unmodifiable(failed),
+      skipped: Set.unmodifiable(skipped),
+    );
+  }
+
+  bool _supportsBatchAction(DownloadTask task, TaskBatchAction action) {
+    switch (action) {
+      case TaskBatchAction.pause:
+        return task.status == TaskStatus.downloading ||
+            task.status == TaskStatus.waiting;
+      case TaskBatchAction.resume:
+        return task.status == TaskStatus.paused;
+      case TaskBatchAction.remove:
+        return task.status != TaskStatus.removed;
     }
   }
 

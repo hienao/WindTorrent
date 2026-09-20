@@ -45,6 +45,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get manage => '管理';
 
   @override
+  String get manageTasks => 'タスクを一括管理';
+
+  @override
+  String selectedTasks(int count) {
+    return '$count 件選択中';
+  }
+
+  @override
+  String get selectAllVisible => '表示中のタスクをすべて選択';
+
+  @override
   String get data => '概要';
 
   @override
@@ -424,6 +435,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get confirmDeleteTask => 'このタスクを削除してもよろしいですか？';
+
+  @override
+  String confirmDeleteTasks(int count) {
+    return '選択した $count 件のタスクを削除してもよろしいですか？';
+  }
+
+  @override
+  String get aria2DeleteFilesUnsupported =>
+      'Aria2 ではダウンロード済みファイルをリモート削除できません。タスク履歴のみ削除されます。';
+
+  @override
+  String batchActionResult(
+    int successCount,
+    int failureCount,
+    int skippedCount,
+  ) {
+    return '成功: $successCount、失敗: $failureCount、スキップ: $skippedCount';
+  }
 
   @override
   String get pauseFeatureInDev => '一時停止機能は開発中です';

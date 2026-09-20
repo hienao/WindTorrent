@@ -45,6 +45,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get manage => '管理';
 
   @override
+  String get manageTasks => '批量管理任务';
+
+  @override
+  String selectedTasks(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String get selectAllVisible => '全选当前任务';
+
+  @override
   String get data => '总览';
 
   @override
@@ -424,6 +435,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirmDeleteTask => '确定要删除这个任务吗？';
+
+  @override
+  String confirmDeleteTasks(int count) {
+    return '确定要删除选中的 $count 个任务吗？';
+  }
+
+  @override
+  String get aria2DeleteFilesUnsupported => 'Aria2 不支持远程删除已下载文件，本次只能移除任务记录。';
+
+  @override
+  String batchActionResult(
+    int successCount,
+    int failureCount,
+    int skippedCount,
+  ) {
+    return '成功 $successCount 个，失败 $failureCount 个，跳过 $skippedCount 个';
+  }
 
   @override
   String get pauseFeatureInDev => '暂停功能开发中';

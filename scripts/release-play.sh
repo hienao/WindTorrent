@@ -14,6 +14,8 @@ SKIP_CHECKS=false
 REUSE_VERSION=false
 VERSION_NAME=""
 VERSION_CODE=""
+RELEASE_NOTES_DIR=""
+SUPPORTED_RELEASE_NOTE_LOCALES=("en-US" "zh-CN" "ja-JP")
 
 usage() {
     printf '%s\n' \
@@ -27,6 +29,8 @@ usage() {
         '  --edition VALUE       all、free 或 pro，默认 all' \
         '  --track VALUE         Play 轨道，默认 internal' \
         '  --status VALUE        completed 或 draft，默认 completed' \
+        '  --release-notes-dir DIR 多语言更新说明目录，默认使用' \
+        '                          docs/play-store/release-notes/<版本号>' \
         '  --reuse-version       使用 pubspec.yaml 中的当前版本' \
         '  --build-only          只检查并构建，不上传 Google Play' \
         '  --skip-checks         跳过 Analyze 和 Flutter 测试' \
@@ -41,6 +45,43 @@ fail() {
 require_env() {
     local name="$1"
     [[ -n "${!name:-}" ]] || fail "缺少环境变量 $name"
+}
+
+resolve_project_path() {
+    local path="$1"
+    if [[ "$path" == /* ]]; then
+        printf '%s\n' "$path"
+    else
+        printf '%s\n' "$PROJECT_DIR/$path"
+    fi
+}
+
+validate_release_notes() {
+    local notes_dir="$1"
+    local locale
+    local source_file
+    local character_count
+
+    [[ -d "$notes_dir" ]] || fail "找不到更新说明目录：$notes_dir"
+    for locale in "${SUPPORTED_RELEASE_NOTE_LOCALES[@]}"; do
+        source_file="$notes_dir/$locale.txt"
+        [[ -s "$source_file" ]] || fail "缺少或为空的更新说明：$source_file"
+        character_count="$(wc -m < "$source_file" | tr -d '[:space:]')"
+        [[ "$character_count" =~ ^[0-9]+$ ]] || fail "无法统计更新说明长度：$source_file"
+        (( character_count <= 500 )) || fail "$source_file 超过 Google Play 的 500 字符限制"
+    done
+}
+
+stage_release_notes() {
+    local notes_dir="$1"
+    local locale
+    local target_dir
+
+    for locale in "${SUPPORTED_RELEASE_NOTE_LOCALES[@]}"; do
+        target_dir="$PROJECT_DIR/android/app/src/main/play/release-notes/$locale"
+        mkdir -p "$target_dir"
+        cp "$notes_dir/$locale.txt" "$target_dir/$TRACK.txt"
+    done
 }
 
 current_version() {
@@ -150,6 +191,11 @@ while [[ $# -gt 0 ]]; do
             RELEASE_STATUS="$2"
             shift 2
             ;;
+        --release-notes-dir)
+            [[ $# -ge 2 ]] || fail '--release-notes-dir 需要参数'
+            RELEASE_NOTES_DIR="$2"
+            shift 2
+            ;;
         --reuse-version) REUSE_VERSION=true; shift ;;
         --build-only) BUILD_ONLY=true; shift ;;
         --skip-checks) SKIP_CHECKS=true; shift ;;
@@ -185,6 +231,14 @@ else
     (( VERSION_CODE > existing_code )) || fail 'versionCode 必须大于当前值'
 fi
 
+if [[ -z "$RELEASE_NOTES_DIR" ]]; then
+    RELEASE_NOTES_DIR="$PROJECT_DIR/docs/play-store/release-notes/$VERSION_NAME"
+else
+    RELEASE_NOTES_DIR="$(resolve_project_path "$RELEASE_NOTES_DIR")"
+fi
+validate_release_notes "$RELEASE_NOTES_DIR"
+stage_release_notes "$RELEASE_NOTES_DIR"
+
 resolve_java
 for name in ANDROID_KEYSTORE_FILE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
     require_env "$name"
@@ -205,6 +259,9 @@ fi
 if [[ "$REUSE_VERSION" != true ]]; then
     set_version "$VERSION_NAME+$VERSION_CODE"
 fi
+
+printf '更新说明：%s（%s）\n' \
+    "$RELEASE_NOTES_DIR" "${SUPPORTED_RELEASE_NOTE_LOCALES[*]}"
 
 cd "$PROJECT_DIR"
 flutter pub get

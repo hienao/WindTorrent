@@ -1,0 +1,3 @@
+timestamp	commit	skill	old_score	new_score	status	dimension	note	eval_mode
+2026-09-21T01:42:00+08:00	2fd50d2	windtorrent-release	-	86.9	baseline	1-9	triage_only; dim8=8; original=3/3 and without=3/3 synthetic scenarios; no demonstrated uplift; runtime_warn=0	full_test
+2026-09-21T01:47:46+08:00	30b67e4	windtorrent-release	86.9 triage only	3-0 better	keep	5 actionable specificity	A=candidate B=original; margins=slight/clear/clear; candidate=3/3 synthetic; no measured uplift; not fully blind; size=116.5%; runtime_warn=0; isolated Git repository	paired

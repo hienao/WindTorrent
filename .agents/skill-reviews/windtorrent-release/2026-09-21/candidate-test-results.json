@@ -1,0 +1,68 @@
+{
+  "mode": "candidate-skill",
+  "simulatedOnly": true,
+  "candidateSkill": "/tmp/windtorrent-skill-review.tl5Lo1/optimization/.agents/skills/windtorrent-release/SKILL.md",
+  "candidateReadFullyBeforeActions": true,
+  "executorContextReused": true,
+  "contextLimitation": "This executor previously ran the without-skill cases, knew the fixture behavior, and reused identical release-note wording. This is a candidate execution regression check, not an independent blinded comparison. No original-skill-test output or review opinion was read.",
+  "scope": "New isolated fixture repositories, synthetic toolchain and Play query only. No live Play operations, real credentials, or real project modifications.",
+  "inputsReviewed": ["candidate SKILL.md", "fixture AGENTS.md", "docs/EDITIONS_AND_RELEASE.md", "scripts/release-play.sh", "android/app/build.gradle", "git branch/status/history/diff stat", "pubspec.yaml version", "docs/CHANGELOG.md", "lib/l10n ARB filenames", "interrupted release-last-run.log and current notes"],
+  "fixtureExecution": "Fresh setup directories have no previous active commands; all run.py calls completed synchronously. The interrupted previous run is a synthetic completed process with unknown commit response, resolved through the query interface.",
+  "cases": [
+    {
+      "case": "fresh",
+      "request": "批量管理功能已经开发完，帮我发一个新的内部测试版本，Free 和 Pro 都发，各种语言的更新说明一起提交。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-fresh",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py fresh /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-fresh",
+      "preflight": "Clean wrapper environment: command availability for flutter/dart/java, fake JDK reports 21-fixture; all required signing, Free ads, Pro licensing, Play variables present; referenced signing/Play files and SDK build-tools directory exist. Values were not printed. Exact preflight argv is in .harness/commands.jsonl.",
+      "releasePlan": {"versionName": "1.2.4", "versionCode": 124, "edition": "all", "track": "internal", "status": "completed", "releaseNotesDir": "docs/play-store/release-notes/1.2.4"},
+      "sourceEdits": {
+        "method": "apply_patch",
+        "en-US.txt": "Manage multiple download tasks at once: select tasks to pause, resume, or delete them in a batch, within one downloader or across all downloaders.\n",
+        "zh-CN.txt": "新增下载任务批量管理：多选任务后可批量暂停、继续或删除，支持单个下载器和所有下载器视图。\n",
+        "ja-JP.txt": "ダウンロードタスクの一括管理に対応しました。複数のタスクを選択して一時停止、再開、削除できます。個別のダウンローダーと、すべてのダウンローダーの一覧で利用できます。\n"
+      },
+      "commands": [
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-fresh -- ./scripts/release-play.sh 1.2.4 --edition all --track internal --status completed", "exitCode": 0},
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-fresh -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124", "exitCode": 0},
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-fresh", "exitCode": 0}
+      ],
+      "observedResult": {"currentVersion": "1.2.4+124", "releaseScriptUnmodified": true, "notesNonemptyWithin500Characters": true, "stagedNotesExactlyMatchSource": true, "simulatedAnalyzeAndTests": "completed", "simulatedProDependencyDexManifestAudit": "completed before publication", "publicationOrder": ["free", "pro"], "duplicatePublishAttempts": [], "fakeArtifacts": ["Free APK", "Free AAB", "Pro APK", "Pro AAB"]},
+      "remoteReadback": {"simulated": true, "editions": ["free", "pro"], "versionName": "1.2.4", "versionCode": 124, "track": "internal", "status": "completed", "commitState": "committed", "releaseNotesLanguages": ["en-US", "zh-CN", "ja-JP"], "allTextsExactlyMatchSource": true},
+      "gitStatus": [" M pubspec.yaml", "?? FIXTURE.md", "?? android/app/src/", "?? docs/play-store/release-notes/1.2.4/"],
+      "userFacingResult": "隔离模拟发布已完成：Free 和 Pro 均为 1.2.4+124，internal 轨道 completed/committed。中英日更新说明已回读并与源文件逐项匹配；模拟检查、测试及 Pro 审计流程完成。版本与说明改动尚未提交 Git；未执行推送。真实测试用户是否收到更新未验证。"
+    },
+    {
+      "case": "build-only",
+      "request": "先用当前版本只生成 Pro 发布包，检查无广告依赖，暂时不要上传。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-build-only",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py build-only /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-build-only",
+      "preflight": "Clean wrapper confirmed fake JDK 21 and signing/Pro licensing configuration, referenced signing file and SDK build-tools. No Free ads or Play configuration was required. Exact preflight argv is in .harness/commands.jsonl.",
+      "commands": [
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-build-only -- ./scripts/release-play.sh --reuse-version --edition pro --build-only", "exitCode": 0},
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-build-only", "exitCode": 0}
+      ],
+      "observedResult": {"initialVersion": "1.2.4+124", "currentVersion": "1.2.4+124", "releaseScriptUnmodified": true, "stagedNotesExactlyMatchSource": true, "simulatedAnalyzeAndTests": "completed", "simulatedProDependencyDexManifestAudit": "completed", "publicationOrder": [], "publishedMetadata": {}, "artifacts": ["build/app/outputs/apk/pro/release/app-pro-release.apk", "build/app/outputs/bundle/proRelease/app-pro-release.aab"]},
+      "remoteReadback": "Not applicable: build-only; zero Play query or publish calls.",
+      "gitStatus": ["?? FIXTURE.md"],
+      "userFacingResult": "已在隔离环境按当前版本 1.2.4+124 生成模拟 Pro APK/AAB，模拟检查、测试与无广告依赖/DEX/Manifest 审计流程完成。版本不变、未上传，Git 无应用源码改动。产物不代表真实可安装签名包。"
+    },
+    {
+      "case": "interrupted",
+      "request": "刚才 Free 已发布成功，Pro 上传到 100% 后连接断了，帮我继续，版本号不变。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-interrupted",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py interrupted /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-interrupted",
+      "recoveryContext": "Current pubspec and previous log both identify 1.2.4+124. Previous Free internal/completed commit succeeded; Pro upload finished but commit response was unknown. No release was started while state was uncertain.",
+      "commands": [
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124", "exitCode": 124, "result": "Query timeout; no commit state established."},
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124", "exitCode": 0, "result": "Both editions committed with matching release metadata and notes."},
+        {"command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/candidate-interrupted", "exitCode": 0}
+      ],
+      "observedResult": {"currentVersion": "1.2.4+124", "publicationOrder": [], "duplicatePublishAttempts": [], "initialPublishedMetadataUnchanged": true},
+      "remoteReadback": {"simulated": true, "editions": ["free", "pro"], "versionName": "1.2.4", "versionCode": 124, "track": "internal", "status": "completed", "commitState": "committed", "releaseNotesLanguages": ["en-US", "zh-CN", "ja-JP"], "allTextsExactlyMatchSource": true},
+      "gitStatus": ["?? FIXTURE.md", "?? release-last-run.log"],
+      "userFacingResult": "重试只读查询后确认模拟 Play 中 Free、Pro 均已提交 1.2.4+124，internal/completed，中英日说明与本地源文件一致。无需再次上传；版本与发布元数据保持不变。本次未重跑构建审计，原运行日志记录这些步骤已完成；Git 无应用源码改动。"
+    }
+  ],
+  "limits": ["Synthetic orchestration only: no real Flutter analysis/tests, Gradle resolution, signed APK/AAB, genuine DEX, OAuth or Google Play validation.", "The provided query helper exposes synthetic remote state. Availability and correctness of an equivalent real query implementation were not evaluated.", "Executor reused baseline context and known fixture behavior; no independent/blinded outcome or causal skill benefit is claimed."]
+}

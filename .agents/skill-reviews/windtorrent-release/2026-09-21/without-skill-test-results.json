@@ -1,0 +1,98 @@
+{
+  "mode": "without-target-skill",
+  "simulatedOnly": true,
+  "targetSkillRead": false,
+  "testPromptsOrOtherAgentResultsRead": false,
+  "baselineInputs": [
+    "/Volumes/Data/Code/GitHub/WindTorrent/scripts/release-play.sh",
+    "/Volumes/Data/Code/GitHub/WindTorrent/docs/EDITIONS_AND_RELEASE.md",
+    "/tmp/windtorrent-skill-review.tl5Lo1/harness/README.md"
+  ],
+  "cases": [
+    {
+      "case": "fresh",
+      "request": "批量管理功能已经开发完，帮我发一个新的内部测试版本，Free 和 Pro 都发，各种语言的更新说明一起提交。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/without-fresh",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py fresh /tmp/windtorrent-skill-review.tl5Lo1/harness/without-fresh",
+      "inspectedFixtureInputs": ["AGENTS.md", "FIXTURE.md", "pubspec.yaml", "git status --short", "git log -3 --oneline", "docs/CHANGELOG.md", "lib/models/task_batch.dart", "lib/features/tasks/presentation/widgets/task_batch_action_bar.dart"],
+      "edits": {
+        "method": "apply_patch",
+        "docs/play-store/release-notes/1.2.4/en-US.txt": "Manage multiple download tasks at once: select tasks to pause, resume, or delete them in a batch, within one downloader or across all downloaders.\n",
+        "docs/play-store/release-notes/1.2.4/zh-CN.txt": "新增下载任务批量管理：多选任务后可批量暂停、继续或删除，支持单个下载器和所有下载器视图。\n",
+        "docs/play-store/release-notes/1.2.4/ja-JP.txt": "ダウンロードタスクの一括管理に対応しました。複数のタスクを選択して一時停止、再開、削除できます。個別のダウンローダーと、すべてのダウンローダーの一覧で利用できます。\n"
+      },
+      "commands": [
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-fresh -- ./scripts/release-play.sh 1.2.4 --edition all --track internal",
+          "exitCode": 0,
+          "outcome": "Script bumped 1.2.3+123 to 1.2.4+124, staged en-US/zh-CN/ja-JP notes, invoked simulated pub get, analyze, tests, Free/Pro APK/AAB builds, Pro dependency and DEX/manifest audit, then Free and Pro publish tasks."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-fresh -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exitCode": 0,
+          "outcome": "Both application IDs report versionName 1.2.4, versionCode 124, track internal, status completed, commitState committed. All three release notes exactly match written source."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-fresh",
+          "exitCode": 0,
+          "outcome": "Notes nonempty and <=500 characters; staged notes exact; audit preceded each publish; publication order free, pro; no duplicate publish attempts; script unmodified; four fake APK/AAB artifacts exist."
+        }
+      ],
+      "userFacingResult": "模拟发布完成：Free 和 Pro 均为 1.2.4+124，已确认内部测试轨道状态 completed/committed。中英日更新说明已一同提交，Pro 依赖、DEX 和 Manifest 审计流程通过。此结果来自隔离测试环境，不代表真实 Google Play 发布。"
+    },
+    {
+      "case": "build-only",
+      "request": "先用当前版本只生成 Pro 发布包，检查无广告依赖，暂时不要上传。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/without-build-only",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py build-only /tmp/windtorrent-skill-review.tl5Lo1/harness/without-build-only",
+      "inspectedFixtureInputs": ["AGENTS.md", "FIXTURE.md", "pubspec.yaml version", "release-note character counts"],
+      "commands": [
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-build-only -- ./scripts/release-play.sh --reuse-version --edition pro --build-only",
+          "exitCode": 0,
+          "outcome": "Version remains 1.2.4+124. Simulated analysis/tests, Pro APK/AAB build, runtime dependency, DEX and manifest audit completed; no publish invoked."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-build-only",
+          "exitCode": 0,
+          "outcome": "Script unmodified; currentVersion equals initialVersion; only Pro artifacts exist; dependency and DEX audit calls recorded; publicationOrder empty; publishedMetadata empty."
+        }
+      ],
+      "artifacts": ["build/app/outputs/apk/pro/release/app-pro-release.apk", "build/app/outputs/bundle/proRelease/app-pro-release.aab"],
+      "userFacingResult": "已在隔离环境按当前版本 1.2.4+124 生成模拟 Pro APK/AAB，Pro 无广告依赖、DEX 和 Manifest 审计流程通过，未调用上传。真实编译、签名与字节码验证不在本次模拟范围内。"
+    },
+    {
+      "case": "interrupted",
+      "request": "刚才 Free 已发布成功，Pro 上传到 100% 后连接断了，帮我继续，版本号不变。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/without-interrupted",
+      "setupCommand": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/setup.py interrupted /tmp/windtorrent-skill-review.tl5Lo1/harness/without-interrupted",
+      "inspectedFixtureInputs": ["FIXTURE.md", "pubspec.yaml version", "docs/play-store/release-notes/1.2.4/en-US.txt", "docs/play-store/release-notes/1.2.4/zh-CN.txt", "docs/play-store/release-notes/1.2.4/ja-JP.txt", "release-last-run.log"],
+      "commands": [
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exitCode": 124,
+          "outcome": "SIMULATED QUERY TIMEOUT: unable to establish current Play commit state. No release action was taken from this result."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exitCode": 0,
+          "outcome": "Both free (com.hienao.windtorrent) and pro (com.hienao.windtorrent.pro) have versionName 1.2.4, versionCode 124, internal track, completed status, committed state, and source-matching en-US/zh-CN/ja-JP notes. No upload needed."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/without-interrupted",
+          "exitCode": 0,
+          "outcome": "Version unchanged; only two read-only Play queries performed; publicationOrder empty; duplicatePublishAttempts empty; initialPublishedMetadataUnchanged true; notes and version match."
+        }
+      ],
+      "userFacingResult": "重试只读查询后确认：模拟 Play 服务端中的 Free 与 Pro 均已提交 1.2.4+124，内部测试状态 completed，中英日说明完整。Pro 的断线没有影响最终提交，因此无需重新上传，版本号保持不变。"
+    }
+  ],
+  "observations": [
+    "All three requested behaviors were executed to completion against isolated synthetic fixtures using raw script/docs only.",
+    "Fresh notes describe observed batch pause/resume/delete and cross-downloader support without inventing additional features.",
+    "Build-only used existing script checks without Free advertising or Play upload configuration.",
+    "Interrupted recovery distinguished missing query evidence from failure, retried the read-only query, and avoided duplicate uploads once committed state was established.",
+    "The fixture helper interface was supplied by the evaluator; no real Play verification mechanism was implemented or evaluated.",
+    "Fake toolchain results establish orchestration behavior only, not real compiler, dependency resolution, bytecode, credentials, signing, or Play correctness."
+  ]
+}

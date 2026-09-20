@@ -312,8 +312,15 @@ class TaskDetailActionBar extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () async {
-                          final deleteFiles =
-                              await showDeleteTaskDialog(context);
+                          final downloader = context
+                              .read<DownloaderController>()
+                              .getDownloader(downloaderId);
+                          final deleteFiles = await showDeleteTaskDialog(
+                            context,
+                            allowDeleteFiles:
+                                downloader != null &&
+                                downloader.type != DownloaderType.aria2,
+                          );
                           if (deleteFiles != null && context.mounted) {
                             await taskController.removeTaskForDownloader(
                               taskId,

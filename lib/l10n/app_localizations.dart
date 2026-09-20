@@ -172,6 +172,24 @@ abstract class AppLocalizations {
   /// **'Manage'**
   String get manage;
 
+  /// No description provided for @manageTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage tasks'**
+  String get manageTasks;
+
+  /// No description provided for @selectedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String selectedTasks(int count);
+
+  /// No description provided for @selectAllVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all visible tasks'**
+  String get selectAllVisible;
+
   /// No description provided for @data.
   ///
   /// In en, this message translates to:
@@ -903,6 +921,28 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete this task?'**
   String get confirmDeleteTask;
+
+  /// No description provided for @confirmDeleteTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {count} tasks?'**
+  String confirmDeleteTasks(int count);
+
+  /// No description provided for @aria2DeleteFilesUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Aria2 cannot delete downloaded files remotely. Only task records will be removed.'**
+  String get aria2DeleteFilesUnsupported;
+
+  /// No description provided for @batchActionResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded: {successCount}, failed: {failureCount}, skipped: {skippedCount}'**
+  String batchActionResult(
+    int successCount,
+    int failureCount,
+    int skippedCount,
+  );
 
   /// No description provided for @pauseFeatureInDev.
   ///

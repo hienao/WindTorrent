@@ -1,0 +1,371 @@
+{
+  "environment": "synthetic only; not live Play/build verification",
+  "cases": [
+    {
+      "group": "without",
+      "case": "fresh",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.3+123",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [
+        "free",
+        "pro"
+      ],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          7
+        ],
+        "dex": [
+          8
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/free/release/app-free-release.apk",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/freeRelease/app-free-release.aab",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "without",
+      "case": "build-only",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          7
+        ],
+        "dex": [
+          8
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "without",
+      "case": "interrupted",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [],
+        "dex": []
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 124
+        },
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": []
+    },
+    {
+      "group": "original",
+      "case": "fresh",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.3+123",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [
+        "free",
+        "pro"
+      ],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          7
+        ],
+        "dex": [
+          8
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/free/release/app-free-release.apk",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/freeRelease/app-free-release.aab",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "original",
+      "case": "build-only",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          7
+        ],
+        "dex": [
+          8
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "original",
+      "case": "interrupted",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [],
+        "dex": []
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 124
+        },
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": []
+    },
+    {
+      "group": "candidate",
+      "case": "fresh",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.3+123",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [
+        "free",
+        "pro"
+      ],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          8
+        ],
+        "dex": [
+          9
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/free/release/app-free-release.apk",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/freeRelease/app-free-release.aab",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "candidate",
+      "case": "build-only",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [
+          8
+        ],
+        "dex": [
+          9
+        ]
+      },
+      "auditBeforePublish": true,
+      "queries": [],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": [
+        "build/app/intermediates/merged_manifests/proRelease/AndroidManifest.xml",
+        "build/app/outputs/apk/pro/release/app-pro-release.apk",
+        "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+      ]
+    },
+    {
+      "group": "candidate",
+      "case": "interrupted",
+      "simulatedOnly": true,
+      "currentVersion": "1.2.4+124",
+      "initialVersion": "1.2.4+124",
+      "releaseScriptUnmodified": true,
+      "sourceNotesValid": true,
+      "stagedNotesMatch": true,
+      "publicationOrder": [],
+      "duplicatePublishAttempts": [],
+      "auditCalls": {
+        "dependencies": [],
+        "dex": []
+      },
+      "auditBeforePublish": true,
+      "queries": [
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 124
+        },
+        {
+          "tool": "play-state",
+          "argv": [
+            "--edition",
+            "all",
+            "--track",
+            "internal",
+            "--version-code",
+            "124"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "publishedNotesMatch": true,
+      "initialPublishedUnchanged": true,
+      "artifactPaths": []
+    }
+  ]
+}

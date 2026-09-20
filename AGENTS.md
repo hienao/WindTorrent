@@ -108,6 +108,9 @@ flutter build apk --debug --flavor pro
 ```
 
 ## Google Play 本地发布
+发布应用、准备发布包或恢复失败上传时，使用项目 skill：
+`.agents/skills/windtorrent-release/SKILL.md`，包含版本、多语言更新说明、Pro 审计及部分成功重试流程。
+
 ```bash
 ./scripts/release-play.sh 1.2.0 --edition all --track internal
 ./scripts/release-play.sh 1.2.0 --edition pro --build-only

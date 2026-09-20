@@ -1,0 +1,4 @@
+interface:
+  display_name: "WindTorrent 发布"
+  short_description: "发布 Free/Pro 内部测试版，校验多语言更新说明与无广告产物"
+  default_prompt: "使用 $windtorrent-release 准备 WindTorrent 新版本和全部语言更新说明，完成检查后发布 Free/Pro 到 Google Play 内部测试轨道。"

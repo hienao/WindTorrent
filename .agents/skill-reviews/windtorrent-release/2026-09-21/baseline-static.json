@@ -1,0 +1,15 @@
+{
+  "reviewer": "baseline_structure",
+  "mode": "independent_static_review",
+  "scores": {"1": 10, "2": 9, "3": 9, "4": 9, "5": 8, "6": 10, "7": 9, "9": 9},
+  "weights": {"1": 7, "2": 12, "3": 12, "4": 6, "5": 18, "6": 4, "7": 12, "8": 23, "9": 6},
+  "weighted_points_excluding_behavior": 68.5,
+  "behavior_score": null,
+  "runtime_warnings": 0,
+  "findings": [
+    "Retry examples do not explicitly preserve original status and custom release-notes directory; wrapper defaults can change a draft retry into completed.",
+    "--reuse-version reads the current local version; compare it against the interrupted release before retrying.",
+    "Clarify wrapper --status versus underlying Gradle --release-status and identify artifact paths."
+  ],
+  "interpretation": "Absolute scores are triage only; no effect score has been assigned before execution tests."
+}

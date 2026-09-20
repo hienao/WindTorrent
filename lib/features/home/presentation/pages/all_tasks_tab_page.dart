@@ -11,8 +11,11 @@ import 'package:windwalker/features/downloaders/presentation/controllers/downloa
 import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_controller.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_domain_store.dart';
+import 'package:windwalker/features/tasks/presentation/widgets/delete_task_dialog.dart';
+import 'package:windwalker/features/tasks/presentation/widgets/task_batch_action_bar.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 import 'package:windwalker/models/download_task.dart';
+import 'package:windwalker/models/task_batch.dart';
 
 class AllTasksTabPage extends StatefulWidget {
   final TaskStatus? initialStatus;
@@ -26,7 +29,9 @@ class AllTasksTabPage extends StatefulWidget {
 class _AllTasksTabPageState extends State<AllTasksTabPage> {
   final TextEditingController _searchController = TextEditingController();
   final Map<String, String> _downloaderNames = <String, String>{};
+  final Set<TaskRef> _selectedTasks = <TaskRef>{};
   TaskStatus? _activeStatus;
+  bool _selectionMode = false;
 
   @override
   void initState() {
@@ -89,6 +94,86 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
     }).toList();
   }
 
+  TaskRef _taskRef(DownloadTask task) =>
+      TaskRef(downloaderId: task.downloaderId, taskId: task.id);
+
+  void _clearSelection() {
+    _selectedTasks.clear();
+    _selectionMode = false;
+  }
+
+  void _toggleTaskSelection(DownloadTask task) {
+    setState(() {
+      final ref = _taskRef(task);
+      if (!_selectedTasks.add(ref)) {
+        _selectedTasks.remove(ref);
+      }
+      _selectionMode = _selectedTasks.isNotEmpty;
+    });
+  }
+
+  void _selectAllVisible(List<DownloadTask> tasks) {
+    setState(() {
+      final visible = tasks.map(_taskRef).toSet();
+      if (visible.every(_selectedTasks.contains)) {
+        _selectedTasks.removeAll(visible);
+      } else {
+        _selectedTasks.addAll(visible);
+      }
+      _selectionMode = _selectedTasks.isNotEmpty;
+    });
+  }
+
+  List<DownloadTask> _selectedFrom(List<DownloadTask> tasks) =>
+      tasks.where((task) => _selectedTasks.contains(_taskRef(task))).toList();
+
+  Future<void> _executeBatchAction(
+    TaskBatchAction action, {
+    bool deleteFiles = false,
+  }) async {
+    final result = await context.read<TaskController>().executeBatchAction(
+      action,
+      Set<TaskRef>.from(_selectedTasks),
+      context.read<DownloaderController>(),
+      deleteFiles: deleteFiles,
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _selectedTasks
+        ..removeAll(result.succeeded)
+        ..removeAll(result.skipped)
+        ..retainAll(result.failed);
+      _selectionMode = _selectedTasks.isNotEmpty;
+    });
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.batchActionResult(
+            result.successCount,
+            result.failureCount,
+            result.skippedCount,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmBatchDelete(int taskCount, bool allowDeleteFiles) async {
+    final deleteFiles = await showDeleteTaskDialog(
+      context,
+      taskCount: taskCount,
+      allowDeleteFiles: allowDeleteFiles,
+    );
+    if (deleteFiles != null && mounted) {
+      await _executeBatchAction(
+        TaskBatchAction.remove,
+        deleteFiles: deleteFiles,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -96,6 +181,42 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
 
     return Scaffold(
       backgroundColor: tokens.baseBackground,
+      bottomNavigationBar: _selectionMode
+          ? Consumer<TaskDomainStore>(
+              builder: (context, store, _) {
+                final selected = _selectedFrom(store.allTasks);
+                final pauseCount = selected
+                    .where(
+                      (task) =>
+                          task.status == TaskStatus.downloading ||
+                          task.status == TaskStatus.waiting,
+                    )
+                    .length;
+                final resumeCount = selected
+                    .where((task) => task.status == TaskStatus.paused)
+                    .length;
+                final downloaderController = context
+                    .watch<DownloaderController>();
+                final allowDeleteFiles = selected.every((task) {
+                  final downloader = downloaderController.getDownloader(
+                    task.downloaderId,
+                  );
+                  return downloader != null &&
+                      downloader.type != DownloaderType.aria2;
+                });
+                return TaskBatchActionBar(
+                  pauseCount: pauseCount,
+                  resumeCount: resumeCount,
+                  deleteCount: selected.length,
+                  busy: context.watch<TaskController>().isActionInProgress,
+                  onPause: () => _executeBatchAction(TaskBatchAction.pause),
+                  onResume: () => _executeBatchAction(TaskBatchAction.resume),
+                  onDelete: () =>
+                      _confirmBatchDelete(selected.length, allowDeleteFiles),
+                );
+              },
+            )
+          : null,
       body: Consumer<TaskDomainStore>(
         builder: (context, store, _) {
           final taskController = context.watch<TaskController>();
@@ -114,13 +235,47 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
               ),
               children: [
                 NeoPageHeader(
-                  title: l10n.taskList,
-                  subtitle: l10n.searchTasks,
-                  trailing: NeoHeaderAction(
-                    tooltip: l10n.refresh,
-                    icon: Icons.refresh_rounded,
-                    onPressed: _loadAllTasks,
-                  ),
+                  title: _selectionMode
+                      ? l10n.selectedTasks(_selectedTasks.length)
+                      : l10n.taskList,
+                  subtitle: _selectionMode
+                      ? l10n.selectAllVisible
+                      : l10n.searchTasks,
+                  trailing: _selectionMode
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            NeoHeaderAction(
+                              tooltip: l10n.selectAllVisible,
+                              icon: Icons.done_all_rounded,
+                              onPressed: () => _selectAllVisible(tasks),
+                            ),
+                            NeoHeaderAction(
+                              tooltip: l10n.cancel,
+                              icon: Icons.close_rounded,
+                              onPressed: () => setState(_clearSelection),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            NeoHeaderAction(
+                              tooltip: l10n.manageTasks,
+                              icon: Icons.checklist_rounded,
+                              onPressed: tasks.isEmpty
+                                  ? null
+                                  : () => setState(() {
+                                      _selectionMode = true;
+                                    }),
+                            ),
+                            NeoHeaderAction(
+                              tooltip: l10n.refresh,
+                              icon: Icons.refresh_rounded,
+                              onPressed: _loadAllTasks,
+                            ),
+                          ],
+                        ),
                 ),
                 Padding(
                   padding: horizontalPadding.add(
@@ -129,7 +284,7 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
                   child: NeoInputShell(
                     child: TextField(
                       controller: _searchController,
-                      onChanged: (_) => setState(() {}),
+                      onChanged: (_) => setState(_clearSelection),
                       decoration: InputDecoration(
                         hintText: l10n.searchTasks,
                         prefixIcon: const Icon(Icons.search),
@@ -143,6 +298,7 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
                   options: _taskStatusOptions(l10n),
                   onSelected: (status) => setState(() {
                     _activeStatus = status;
+                    _clearSelection();
                   }),
                 ),
                 const SizedBox(height: 16),
@@ -171,6 +327,9 @@ class _AllTasksTabPageState extends State<AllTasksTabPage> {
                             downloaderName:
                                 _downloaderNames[task.downloaderId] ??
                                 task.downloaderId,
+                            selectionMode: _selectionMode,
+                            selected: _selectedTasks.contains(_taskRef(task)),
+                            onToggleSelection: () => _toggleTaskSelection(task),
                           ),
                       ],
                     ),
@@ -287,35 +446,59 @@ _TaskStatusVisual _visualForTaskStatus(TaskStatus status) {
 class _AllTaskTile extends StatelessWidget {
   final DownloadTask task;
   final String downloaderName;
+  final bool selectionMode;
+  final bool selected;
+  final VoidCallback onToggleSelection;
 
-  const _AllTaskTile({required this.task, required this.downloaderName});
+  const _AllTaskTile({
+    required this.task,
+    required this.downloaderName,
+    required this.selectionMode,
+    required this.selected,
+    required this.onToggleSelection,
+  });
 
   @override
   Widget build(BuildContext context) {
     final visual = _visualForTaskStatus(task.status);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: NeoStatusHeroCard(
-        icon: visual.icon,
-        iconColor: visual.foreground,
-        title: task.name,
-        subtitle: '$downloaderName · ${task.savePath}',
-        badge: NeoBadge(
-          label: task.status.localizedLabel(context),
-          backgroundColor: visual.background,
-          foregroundColor: visual.foreground,
+    return GestureDetector(
+      key: ValueKey('task-card-${task.downloaderId}-${task.id}'),
+      onLongPress: onToggleSelection,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: NeoStatusHeroCard(
+          icon: visual.icon,
+          leading: selectionMode
+              ? Checkbox(
+                  key: ValueKey(
+                    'task-selection-${task.downloaderId}-${task.id}',
+                  ),
+                  value: selected,
+                  onChanged: (_) => onToggleSelection(),
+                )
+              : null,
+          iconColor: visual.foreground,
+          title: task.name,
+          subtitle: '$downloaderName · ${task.savePath}',
+          badge: NeoBadge(
+            label: task.status.localizedLabel(context),
+            backgroundColor: visual.background,
+            foregroundColor: visual.foreground,
+          ),
+          progress: task.progress,
+          leadingMeta:
+              '${(task.progress * 100).toStringAsFixed(1)}% · ${task.formattedSize}',
+          trailingMeta: _taskSpeedMeta(task),
+          onTap: selectionMode
+              ? onToggleSelection
+              : () {
+                  final encodedName = Uri.encodeComponent(task.name);
+                  context.push(
+                    '/tasks/detail/${task.id}?downloaderId=${task.downloaderId}&taskName=$encodedName',
+                  );
+                },
         ),
-        progress: task.progress,
-        leadingMeta:
-            '${(task.progress * 100).toStringAsFixed(1)}% · ${task.formattedSize}',
-        trailingMeta: _taskSpeedMeta(task),
-        onTap: () {
-          final encodedName = Uri.encodeComponent(task.name);
-          context.push(
-            '/tasks/detail/${task.id}?downloaderId=${task.downloaderId}&taskName=$encodedName',
-          );
-        },
       ),
     );
   }

@@ -10,6 +10,7 @@ import 'package:windwalker/models/download_task.dart';
 import 'package:windwalker/models/downloader.dart';
 import 'package:windwalker/models/downloader_speed_config.dart';
 import 'package:windwalker/models/speed_config_descriptor.dart';
+import 'package:windwalker/models/task_batch.dart';
 import 'package:windwalker/services/base_downloader_service.dart';
 import 'package:windwalker/services/connection_result.dart';
 import 'package:windwalker/services/downloader_service_exception.dart';
@@ -83,6 +84,74 @@ class _FakeDownloaderService extends DownloaderService {
 
   @override
   Future<void> removeTask(String taskId, {bool deleteFiles = false}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<DownloaderSpeedConfig> getSpeedConfig() => throw UnimplementedError();
+
+  @override
+  Future<bool> setSpeedConfig(DownloaderSpeedConfig config) =>
+      throw UnimplementedError();
+
+  @override
+  SpeedConfigDescriptor getSpeedConfigDescriptor() =>
+      throw UnimplementedError();
+
+  @override
+  Future<DownloadTask?> getTaskDetail(String taskId) =>
+      throw UnimplementedError();
+}
+
+class _BatchFakeDownloaderService extends DownloaderService {
+  _BatchFakeDownloaderService(
+    super.downloader, {
+    this.pauseFailures = const {},
+  });
+
+  final Set<String> pauseFailures;
+  final List<String> pausedTaskIds = [];
+  final List<String> resumedTaskIds = [];
+  final List<String> removedTaskIds = [];
+  int getTasksCalls = 0;
+
+  @override
+  Future<List<DownloadTask>> getTasks() async {
+    getTasksCalls++;
+    return const [];
+  }
+
+  @override
+  Future<void> pauseTask(String taskId) async {
+    if (pauseFailures.contains(taskId)) {
+      throw DownloaderServiceException(
+        'pause failed',
+        category: DownloaderServiceErrorCategory.protocol,
+      );
+    }
+    pausedTaskIds.add(taskId);
+  }
+
+  @override
+  Future<void> resumeTask(String taskId) async {
+    resumedTaskIds.add(taskId);
+  }
+
+  @override
+  Future<void> removeTask(String taskId, {bool deleteFiles = false}) async {
+    removedTaskIds.add(taskId);
+  }
+
+  @override
+  Future<ConnectionResult> testConnection() => throw UnimplementedError();
+
+  @override
+  Future<Map<String, dynamic>> getGlobalStat() => throw UnimplementedError();
+
+  @override
+  Future<String> addTask(AddTaskRequest request) => throw UnimplementedError();
+
+  @override
+  Future<String> addDownload(String url, {String? savePath}) =>
       throw UnimplementedError();
 
   @override
@@ -358,6 +427,127 @@ void main() {
           expect(controller.hasActiveTransfers, isTrue);
         },
       );
+
+      test('批量暂停按下载器分组、跳过不适用状态并且每组只刷新一次', () async {
+        final recorder = _EventRecorder();
+        final d1 = _testDownloader();
+        final d2 = Downloader(
+          id: 'd2',
+          name: 'Transmission',
+          type: DownloaderType.transmission,
+          host: 'localhost',
+          port: 9091,
+        );
+        final services = <String, _BatchFakeDownloaderService>{
+          d1.id: _BatchFakeDownloaderService(d1),
+          d2.id: _BatchFakeDownloaderService(d2),
+        };
+        final store = TaskDomainStore()
+          ..debugSetTasksForDownloader('d1', [
+            createTestTask(id: 't1', status: TaskStatus.downloading),
+            createTestTask(id: 't2', status: TaskStatus.paused),
+          ])
+          ..debugSetTasksForDownloader('d2', [
+            createTestTask(
+              id: 't3',
+              status: TaskStatus.waiting,
+              downloaderId: 'd2',
+            ),
+          ]);
+        final batchController = TaskController(
+          taskDomainStore: store,
+          eventTracker: recorder.track,
+          serviceFactory: (downloader) => services[downloader.id]!,
+        );
+        final mockDc = MockDownloaderControllerForTask()
+          ..setTestDownloadersForTest([d1, d2]);
+
+        final result = await batchController
+            .executeBatchAction(TaskBatchAction.pause, {
+              const TaskRef(downloaderId: 'd1', taskId: 't1'),
+              const TaskRef(downloaderId: 'd1', taskId: 't2'),
+              const TaskRef(downloaderId: 'd2', taskId: 't3'),
+            }, mockDc);
+
+        expect(result.successCount, 2);
+        expect(
+          result.skipped,
+          contains(const TaskRef(downloaderId: 'd1', taskId: 't2')),
+        );
+        expect(result.failureCount, 0);
+        expect(services['d1']!.pausedTaskIds, ['t1']);
+        expect(services['d2']!.pausedTaskIds, ['t3']);
+        expect(services['d1']!.getTasksCalls, 1);
+        expect(services['d2']!.getTasksCalls, 1);
+        expect(recorder.events.single['name'], 'task_batch_action_result');
+        expect(recorder.events.single['success_count'], 2);
+        batchController.dispose();
+      });
+
+      test('批量操作保留精确的部分失败结果', () async {
+        final downloader = _testDownloader();
+        final service = _BatchFakeDownloaderService(
+          downloader,
+          pauseFailures: const {'t2'},
+        );
+        final store = TaskDomainStore()
+          ..debugSetTasksForDownloader('d1', [
+            createTestTask(id: 't1'),
+            createTestTask(id: 't2'),
+          ]);
+        final batchController = TaskController(
+          taskDomainStore: store,
+          eventTracker: (_, {params}) async {},
+          serviceFactory: (_) => service,
+        );
+        final mockDc = MockDownloaderControllerForTask()
+          ..setTestDownloadersForTest([downloader]);
+
+        final result = await batchController
+            .executeBatchAction(TaskBatchAction.pause, {
+              const TaskRef(downloaderId: 'd1', taskId: 't1'),
+              const TaskRef(downloaderId: 'd1', taskId: 't2'),
+            }, mockDc);
+
+        expect(
+          result.succeeded,
+          contains(const TaskRef(downloaderId: 'd1', taskId: 't1')),
+        );
+        expect(
+          result.failed,
+          contains(const TaskRef(downloaderId: 'd1', taskId: 't2')),
+        );
+        expect(batchController.errorMessage, 'pause failed');
+        expect(service.getTasksCalls, 1);
+        batchController.dispose();
+      });
+
+      test('Aria2 批量删除文件会显式失败且不发送删除请求', () async {
+        final downloader = _testDownloader();
+        final service = _BatchFakeDownloaderService(downloader);
+        final store = TaskDomainStore()
+          ..debugSetTasksForDownloader('d1', [createTestTask(id: 't1')]);
+        final batchController = TaskController(
+          taskDomainStore: store,
+          eventTracker: (_, {params}) async {},
+          serviceFactory: (_) => service,
+        );
+        final mockDc = MockDownloaderControllerForTask()
+          ..setTestDownloadersForTest([downloader]);
+
+        final result = await batchController.executeBatchAction(
+          TaskBatchAction.remove,
+          {const TaskRef(downloaderId: 'd1', taskId: 't1')},
+          mockDc,
+          deleteFiles: true,
+        );
+
+        expect(result.failureCount, 1);
+        expect(service.removedTaskIds, isEmpty);
+        expect(service.getTasksCalls, 0);
+        expect(batchController.errorMessage, contains('Aria2'));
+        batchController.dispose();
+      });
     });
   });
 }

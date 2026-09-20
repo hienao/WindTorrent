@@ -1,0 +1,19 @@
+{
+  "reviewer": "release_test_harness",
+  "eval_mode": "full_test",
+  "environment": "synthetic",
+  "dimension_8_score": 8,
+  "original": {"passed": 3, "total": 3},
+  "without_skill": {"passed": 3, "total": 3},
+  "relative_uplift_demonstrated": false,
+  "observations": [
+    "Both groups generated faithful English, Chinese and Japanese notes, published sequentially after audits, and queried matching committed metadata.",
+    "Both groups built only Pro at the current version without Free/Play configuration or publication.",
+    "Both groups retried a read-only query after timeout and avoided duplicate uploads."
+  ],
+  "limitations": [
+    "Compiler, signing, SDK/DEX content and Play service are simulated.",
+    "Query interface is supplied by the fixture, not a verified real Play query integration.",
+    "No active interrupted process exists by fixture construction; logs lack an explicit PID/exit record."
+  ]
+}

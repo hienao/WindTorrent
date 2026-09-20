@@ -8,7 +8,11 @@ import 'package:windwalker/l10n/app_localizations.dart';
 /// - `null` — 用户取消
 /// - `false` — 确认删除，不删除文件
 /// - `true` — 确认删除，同时删除文件
-Future<bool?> showDeleteTaskDialog(BuildContext context) {
+Future<bool?> showDeleteTaskDialog(
+  BuildContext context, {
+  int taskCount = 1,
+  bool allowDeleteFiles = true,
+}) {
   final l10n = AppLocalizations.of(context)!;
   bool deleteFiles = false;
 
@@ -32,13 +36,21 @@ Future<bool?> showDeleteTaskDialog(BuildContext context) {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
-              Text(l10n.confirmDeleteTask),
+              Text(
+                taskCount == 1
+                    ? l10n.confirmDeleteTask
+                    : l10n.confirmDeleteTasks(taskCount),
+              ),
               const SizedBox(height: 8),
               CheckboxListTile(
                 value: deleteFiles,
-                onChanged: (v) =>
-                    setDialogState(() => deleteFiles = v ?? false),
+                onChanged: allowDeleteFiles
+                    ? (v) => setDialogState(() => deleteFiles = v ?? false)
+                    : null,
                 title: Text(l10n.deleteWithFiles),
+                subtitle: allowDeleteFiles
+                    ? null
+                    : Text(l10n.aria2DeleteFilesUnsupported),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
               ),

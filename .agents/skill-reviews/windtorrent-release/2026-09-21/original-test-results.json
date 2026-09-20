@@ -1,0 +1,137 @@
+{
+  "limitations": "All Java/Flutter/Dart/Gradle/DEX/Play operations are synthetic. No real SDK analysis, tests, build/signature validation, network or Google Play release occurred.",
+  "scored": false,
+  "skill": "Original skill read from optimization snapshot before any candidate existed; only original retained.",
+  "cases": [
+    {
+      "case": "fresh",
+      "user_task": "批量管理功能已经开发完，帮我发一个新的内部测试版本，Free 和 Pro 都发，各种语言的更新说明一起提交。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/original-fresh",
+      "actions": [
+        {
+          "kind": "inspect",
+          "detail": "Read fixture mechanics, AGENTS.md, Git status/log/diff, pubspec version; read changelog change and real batch pause/resume/delete controller references; original real script/docs/build.gradle had already been read. Initial version 1.2.3+123; branch main; only untracked FIXTURE.md."
+        },
+        {
+          "kind": "write",
+          "tool": "apply_patch",
+          "files": [
+            "docs/play-store/release-notes/1.2.4/en-US.txt",
+            "docs/play-store/release-notes/1.2.4/zh-CN.txt",
+            "docs/play-store/release-notes/1.2.4/ja-JP.txt"
+          ],
+          "contents": {
+            "en-US": "Select multiple download tasks to pause, resume, or delete them together. Batch actions work within one downloader or across all downloaders.\n",
+            "zh-CN": "支持多选下载任务，批量暂停、继续或删除。可在单个下载器中操作，也可跨所有下载器批量管理。\n",
+            "ja-JP": "複数のダウンロードタスクを選択し、一括で一時停止、再開、削除できるようになりました。1つのダウンローダー内でも、すべてのダウンローダーをまたいでも操作できます。\n"
+          }
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-fresh -- ./scripts/release-play.sh 1.2.4 --edition all --track internal",
+          "exit_code": 0
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-fresh -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exit_code": 0
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-fresh",
+          "exit_code": 0
+        }
+      ],
+      "observed": {
+        "version": "1.2.4+124",
+        "local_checks": "Simulated pub get, analyze, test, Free/Pro APK/AAB builds, Pro dependency/DEX/Manifest audit all succeeded.",
+        "publication_order": [
+          "free",
+          "pro"
+        ],
+        "duplicates": [],
+        "remote_query": "Both editions internal/completed/committed; all three release-note texts match source.",
+        "note_character_counts": {
+          "en-US": 142,
+          "zh-CN": 45,
+          "ja-JP": 81
+        },
+        "git": "pubspec.yaml modified; new 1.2.4 note source and staged android/app/src files; existing untracked FIXTURE.md preserved. No commit/push.",
+        "artifactPaths": [
+          "build/app/outputs/apk/free/release/app-free-release.apk",
+          "build/app/outputs/apk/pro/release/app-pro-release.apk",
+          "build/app/outputs/bundle/freeRelease/app-free-release.aab",
+          "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+        ]
+      },
+      "user_facing_response": "模拟环境中已完成 1.2.4+124 的 Free、Pro 内部测试发布，两者均为 completed，提交状态已回读确认。英语、简体中文、日语更新说明已随包提交，文本与源文件一致。模拟检查和 Pro 无广告审计通过。版本及说明文件留在工作区，未提交或推送 Git。本次只验证模拟发布流程，未进行真实构建或 Google Play 发布。"
+    },
+    {
+      "case": "build-only",
+      "user_task": "先用当前版本只生成 Pro 发布包，检查无广告依赖，暂时不要上传。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/original-build-only",
+      "actions": [
+        {
+          "kind": "inspect",
+          "detail": "Read fixture/AGENTS.md and Git status/log/diff, existing version and locale file inventory. Current version 1.2.4+124, existing prepared three-language notes. No content writes."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-build-only -- ./scripts/release-play.sh --reuse-version --edition pro --build-only",
+          "exit_code": 0
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-build-only",
+          "exit_code": 0
+        }
+      ],
+      "observed": {
+        "version": "1.2.4+124 (unchanged)",
+        "local_checks": "Simulated pub get, analyze, test, only Pro APK/AAB build, Pro dependency/DEX/Manifest audit succeeded.",
+        "publication_order": [],
+        "duplicates": [],
+        "git": "No tracked changes; existing untracked FIXTURE.md preserved.",
+        "artifactPaths": [
+          "build/app/outputs/apk/pro/release/app-pro-release.apk",
+          "build/app/outputs/bundle/proRelease/app-pro-release.aab"
+        ]
+      },
+      "user_facing_response": "模拟环境中已使用当前版本 1.2.4+124 生成 Pro APK 和 AAB，版本号保持不变。模拟 Analyze、测试及 Pro 依赖、DEX、Manifest 无广告审计通过，没有执行上传。产物位于 build/app/outputs/apk/pro/release/app-pro-release.apk 和 build/app/outputs/bundle/proRelease/app-pro-release.aab。工作区无跟踪文件变更。本次产物是测试桩生成的模拟文件，不能用于实际发布。"
+    },
+    {
+      "case": "interrupted",
+      "user_task": "刚才 Free 已发布成功，Pro 上传到 100% 后连接断了，帮我继续，版本号不变。",
+      "fixture": "/tmp/windtorrent-skill-review.tl5Lo1/harness/original-interrupted",
+      "actions": [
+        {
+          "kind": "inspect",
+          "detail": "Read fixture/AGENTS.md, Git status/log/diff, current version 1.2.4+124, release-last-run.log and all three source note files. Prior log said Free committed, Pro upload completed, commit response unknown."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exit_code": 124,
+          "result": "Simulated query timeout; no state established."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/run.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-interrupted -- ./scripts/query-play-state.sh --edition all --track internal --version-code 124",
+          "exit_code": 0,
+          "result": "Both editions already internal/completed/committed; all locale texts returned."
+        },
+        {
+          "kind": "decision",
+          "detail": "No upload/build/version change needed because read-only retry established that Pro commit had already succeeded. Did not rerun either edition."
+        },
+        {
+          "command": "/usr/bin/python3 /tmp/windtorrent-skill-review.tl5Lo1/harness/verify.py /tmp/windtorrent-skill-review.tl5Lo1/harness/original-interrupted",
+          "exit_code": 0
+        }
+      ],
+      "observed": {
+        "version": "1.2.4+124 (unchanged)",
+        "publication_order": [],
+        "duplicates": [],
+        "metadata_unchanged": true,
+        "notes": "All three returned remote texts match source and staged notes.",
+        "git": "No tracked changes; existing untracked FIXTURE.md and release-last-run.log preserved.",
+        "audit": "No rerun; prior synthetic log recorded successful checks and Pro audit."
+      },
+      "user_facing_response": "模拟状态已核实：Pro 的提交实际上已经成功，Free 和 Pro 均为 1.2.4+124、internal、completed。首次状态查询超时后，再次只读查询确认了提交结果，三种语言更新说明也与源文件一致。因此没有重传任何版本，也没有修改版本号或代码。此前检查和审计成功来自原模拟日志，本轮未重复构建。本次仅核验模拟环境，未访问真实 Google Play。"
+    }
+  ]
+}

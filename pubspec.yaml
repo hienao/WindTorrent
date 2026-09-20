@@ -1,7 +1,7 @@
 name: windwalker
 description: "WindTorrent - Remote manager for Aria2, qBittorrent, and Transmission"
 publish_to: 'none'
-version: 1.1.17+2026090603
+version: 1.1.18+2026090604
 
 environment:
   sdk: '>=3.11.0 <3.20.0'

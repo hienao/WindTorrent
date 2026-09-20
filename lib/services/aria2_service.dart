@@ -295,6 +295,11 @@ class Aria2Service extends DownloaderService {
 
   @override
   Future<void> removeTask(String taskId, {bool deleteFiles = false}) async {
+    if (deleteFiles) {
+      throw UnsupportedError(
+        'Aria2 does not support deleting local files remotely',
+      );
+    }
     // aria2.remove 停止活跃/等待中的任务，返回 GID
     final resultGid = await _call('aria2.remove', ['token:$_secret', taskId]);
     final gidToPurge = resultGid ?? taskId;
