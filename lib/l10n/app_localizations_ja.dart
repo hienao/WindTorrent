@@ -9,6 +9,47 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get speedHistory => 'ダウンロード速度の推移';
+
+  @override
+  String speedHistoryWindow(int minutes) {
+    return '直近 $minutes 分';
+  }
+
+  @override
+  String get speedHistoryCollecting => '速度データを収集中…';
+
+  @override
+  String speedHistoryCoverage(int valid, int total) {
+    return '有効なデータ：$valid/$total';
+  }
+
+  @override
+  String get speedHistoryUnavailable => '現在のデータなし';
+
+  @override
+  String speedHistoryExpand(int count) {
+    return 'すべてのダウンローダーを表示（$count）';
+  }
+
+  @override
+  String get speedHistoryCollapse => '折りたたむ';
+
+  @override
+  String get speedHistoryNow => '現在';
+
+  @override
+  String get speedHistoryCompare => 'ダウンローダーをタップして比較、グラフをドラッグして詳細を確認。';
+
+  @override
+  String get speedHistoryPartial => '破線：不完全な合計';
+
+  @override
+  String speedHistoryAgo(int minutes) {
+    return '$minutes 分前';
+  }
+
+  @override
   String get appName => 'WindTorrent';
 
   @override

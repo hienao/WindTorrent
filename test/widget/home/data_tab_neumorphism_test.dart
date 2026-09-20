@@ -88,10 +88,14 @@ void main() {
         final l10n = await AppLocalizations.delegate.load(const Locale('en'));
         expect(find.byType(NeoOverviewHeader), findsOneWidget);
         expect(find.byType(NeoOverviewSummaryPanel), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byType(NeoStatusMatrix),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.byType(NeoStatusMatrix), findsOneWidget);
         expect(find.text(l10n.data), findsWidgets);
         expect(find.text('Total 20 tasks'), findsOneWidget);
-        expect(find.text(l10n.windTorrentConsole), findsOneWidget);
         // Status matrix values are in view.
         expect(find.text('3'), findsWidgets);
         expect(find.text('9'), findsWidgets);
@@ -134,6 +138,8 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
 
       // The summary panel's "查看任务" quick action jumps to the tasks tab.
+      await tester.ensureVisible(find.text(l10n.viewTasks));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: find.byType(NeoOverviewSummaryPanel),
@@ -148,6 +154,13 @@ void main() {
       // then the "下载器" quick action jumps to the downloaders tab. The
       // downloaders tab renders each downloader's name.
       await tester.tap(find.text(l10n.data));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.descendant(
+          of: find.byType(NeoOverviewSummaryPanel),
+          matching: find.text(l10n.downloadersTab),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(

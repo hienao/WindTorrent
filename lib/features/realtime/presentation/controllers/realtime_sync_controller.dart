@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:windwalker/core/constants/app_constants.dart';
 import 'package:windwalker/core/utils/log.dart';
 import 'package:windwalker/features/downloaders/presentation/controllers/downloader_controller.dart';
+import 'package:windwalker/features/home/presentation/controllers/speed_history_store.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_domain_store.dart';
 import 'package:windwalker/models/aria2_realtime_snapshot.dart';
 import 'package:windwalker/models/downloader.dart';
@@ -31,7 +32,14 @@ class RealtimeSyncController extends ChangeNotifier
     this.qbitPollerFactory,
     this.transmissionPollerFactory,
     this.aria2PollerFactory,
-  }) : _interval = interval;
+    SpeedHistoryStore? speedHistory,
+  }) : _interval = interval,
+       speedHistory = speedHistory ?? SpeedHistoryStore();
+
+  /// Owned for the lifetime of this coordinator, not a particular home tab.
+  final SpeedHistoryStore speedHistory;
+  Timer? _historyTimer;
+  int _lifecycleEpoch = 0;
 
   /// 轮询间隔（默认 5 秒）。
   final Duration _interval;
@@ -91,14 +99,19 @@ class RealtimeSyncController extends ChangeNotifier
 
   @override
   void dispose() {
+    _lifecycleEpoch++;
+    _paused = true;
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
     }
     _cancelAllTimers();
+    speedHistory.dispose();
     super.dispose();
   }
 
   void _cancelAllTimers() {
+    _historyTimer?.cancel();
+    _historyTimer = null;
     for (final timer in _timers.values) {
       timer.cancel();
     }
@@ -108,6 +121,7 @@ class RealtimeSyncController extends ChangeNotifier
   /// 绑定下载器列表来源。生产环境通过 `ChangeNotifierProxyProvider` 注入。
   void attach({required DownloaderController downloaderController}) {
     _downloaderController = downloaderController;
+    speedHistory.track(_trackedDownloaders.map((d) => d.id));
     if (_started) {
       _syncTrackedDownloaders();
     }
@@ -179,6 +193,7 @@ class RealtimeSyncController extends ChangeNotifier
   @visibleForTesting
   void debugBindDownloaders(List<Downloader> downloaders) {
     _debugDownloaders = List.unmodifiable(downloaders);
+    speedHistory.track(downloaders.map((d) => d.id));
   }
 
   /// 当前受追踪的下载器 ID（仅 qBit / Transmission）。
@@ -216,6 +231,8 @@ class RealtimeSyncController extends ChangeNotifier
   void _onPaused() {
     if (_paused) return;
     _paused = true;
+    _lifecycleEpoch++;
+    speedHistory.pause();
     Log.i('RealtimeSyncController: app paused, cancelling all timers');
     _cancelAllTimers();
   }
@@ -224,6 +241,7 @@ class RealtimeSyncController extends ChangeNotifier
   void _onResumed() {
     if (!_paused) return;
     _paused = false;
+    speedHistory.resume();
     Log.i(
       'RealtimeSyncController: app resumed, resetting backoff and '
       'refreshing all downloaders',
@@ -260,8 +278,19 @@ class RealtimeSyncController extends ChangeNotifier
 
   /// 同步 tracked 集合：移除已不存在的下载器 timer，为新下载器启动 timer。
   void _syncTrackedDownloaders() {
+    if (_paused) return;
     final tracked = _trackedDownloaders;
     final trackedIds = tracked.map((d) => d.id).toSet();
+    speedHistory.track(trackedIds);
+    // This only ages local samples; it does not issue additional requests.
+    if (tracked.isEmpty) {
+      _historyTimer?.cancel();
+      _historyTimer = null;
+    } else {
+      _historyTimer ??= Timer.periodic(SpeedHistoryStore.cadence, (_) {
+        speedHistory.advance();
+      });
+    }
 
     // 移除不再追踪的下载器
     for (final id in _timers.keys.toList()) {
@@ -295,6 +324,8 @@ class RealtimeSyncController extends ChangeNotifier
     Downloader downloader, {
     bool bypassBackoff = false,
   }) async {
+    if (_paused) return;
+    final epoch = _lifecycleEpoch;
     // 退避检查：未到下次轮询时间则跳过（无 IO）
     if (!bypassBackoff) {
       final nextAt = _nextPollAt[downloader.id];
@@ -310,31 +341,40 @@ class RealtimeSyncController extends ChangeNotifier
     try {
       switch (downloader.type) {
         case DownloaderType.qbittorrent:
-          await _pollQBit(downloader);
+          await _pollQBit(downloader, epoch);
           break;
         case DownloaderType.transmission:
-          await _pollTransmission(downloader);
+          await _pollTransmission(downloader, epoch);
           break;
         case DownloaderType.aria2:
-          await _pollAria2(downloader);
+          await _pollAria2(downloader, epoch);
           break;
       }
+      if (!_acceptResult(downloader.id, epoch)) return;
       // 成功：清零退避状态
       _failureCounts[downloader.id] = 0;
       _consecutiveFailures.remove(downloader.id);
       _nextPollAt.remove(downloader.id);
     } catch (e, st) {
-      _onPollFailure(downloader, e, st);
+      if (_acceptResult(downloader.id, epoch)) {
+        _onPollFailure(downloader, e, st);
+      }
     } finally {
-      _inFlight[downloader.id] = false;
+      if (epoch == _lifecycleEpoch) _inFlight[downloader.id] = false;
     }
   }
 
-  Future<void> _pollQBit(Downloader downloader) async {
+  bool _acceptResult(String id, int epoch) =>
+      !_paused &&
+      epoch == _lifecycleEpoch &&
+      _trackedDownloaders.any((d) => d.id == id);
+
+  Future<void> _pollQBit(Downloader downloader, int epoch) async {
     final previousRid = _qbitRidByDownloader[downloader.id] ?? 0;
     final raw = await (qbitPollerFactory != null
         ? qbitPollerFactory!(downloader, previousRid)
         : _defaultQBitPoller(downloader, previousRid));
+    if (!_acceptResult(downloader.id, epoch)) return;
 
     final newRid = (raw['rid'] as num?)?.toInt() ?? previousRid;
     final isFullUpdate = raw['full_update'] == true;
@@ -350,20 +390,22 @@ class RealtimeSyncController extends ChangeNotifier
     notifyListeners();
   }
 
-  Future<void> _pollTransmission(Downloader downloader) async {
+  Future<void> _pollTransmission(Downloader downloader, int epoch) async {
     final snapshot = await (transmissionPollerFactory != null
         ? transmissionPollerFactory!(downloader)
         : _defaultTransmissionPoller(downloader));
+    if (!_acceptResult(downloader.id, epoch)) return;
 
     _transmissionSnapshots[downloader.id] = snapshot;
     _propagateTransmission(downloader, snapshot);
     notifyListeners();
   }
 
-  Future<void> _pollAria2(Downloader downloader) async {
+  Future<void> _pollAria2(Downloader downloader, int epoch) async {
     final snapshot = await (aria2PollerFactory != null
         ? aria2PollerFactory!(downloader)
         : _defaultAria2Poller(downloader));
+    if (!_acceptResult(downloader.id, epoch)) return;
 
     _aria2Snapshots[downloader.id] = snapshot;
     _propagateAria2(downloader, snapshot);
@@ -372,6 +414,11 @@ class RealtimeSyncController extends ChangeNotifier
 
   /// 将 qBit 快照写入 TaskDomainStore（任务域单一事实来源）。
   void _propagateQBit(Downloader downloader, QBitRealtimeSnapshot snapshot) {
+    speedHistory.record(
+      downloader.id,
+      download: snapshot.serverState.downloadSpeed,
+      upload: snapshot.serverState.uploadSpeed,
+    );
     _downloaderController?.reportConnectionSuccess(
       downloader.id,
       downloadSpeed: snapshot.serverState.downloadSpeed,
@@ -386,6 +433,11 @@ class RealtimeSyncController extends ChangeNotifier
     Downloader downloader,
     TransmissionRealtimeSnapshot snapshot,
   ) {
+    speedHistory.record(
+      downloader.id,
+      download: snapshot.totalDownloadSpeed,
+      upload: snapshot.totalUploadSpeed,
+    );
     _downloaderController?.reportConnectionSuccess(
       downloader.id,
       downloadSpeed: snapshot.totalDownloadSpeed,
@@ -397,6 +449,11 @@ class RealtimeSyncController extends ChangeNotifier
 
   /// 将 Aria2 快照写入 TaskDomainStore（任务域单一事实来源）。
   void _propagateAria2(Downloader downloader, Aria2RealtimeSnapshot snapshot) {
+    speedHistory.record(
+      downloader.id,
+      download: snapshot.downloadSpeed,
+      upload: snapshot.uploadSpeed,
+    );
     _downloaderController?.reportConnectionSuccess(
       downloader.id,
       downloadSpeed: snapshot.downloadSpeed,
@@ -408,6 +465,7 @@ class RealtimeSyncController extends ChangeNotifier
 
   /// 单次轮询失败处理：累计失败次数，达到阈值标记下载器离线，计算退避时间。
   void _onPollFailure(Downloader downloader, Object e, StackTrace st) {
+    speedHistory.unavailable(downloader.id);
     final count = (_failureCounts[downloader.id] ?? 0) + 1;
     _failureCounts[downloader.id] = count;
     Log.e(

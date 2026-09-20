@@ -8,24 +8,15 @@ import 'package:windwalker/core/extensions/l10n_extensions.dart';
 import 'package:windwalker/core/theme/app_theme.dart';
 import 'package:windwalker/core/theme/neo_components.dart';
 import 'package:windwalker/core/theme/neo_theme_extension.dart';
+import 'package:windwalker/core/utils/format_speed.dart';
 import 'package:windwalker/features/downloaders/presentation/widgets/downloader_type_icon.dart';
 import 'package:windwalker/features/tasks/presentation/controllers/task_domain_store.dart';
+import 'package:windwalker/features/realtime/presentation/controllers/realtime_sync_controller.dart';
+import 'package:windwalker/features/home/presentation/widgets/speed_history_panel.dart';
 import 'package:windwalker/l10n/app_localizations.dart';
 import 'package:windwalker/models/downloader.dart';
 
-/// Formats a bytes-per-second value into a human-readable speed string.
-String formatSpeed(int bytesPerSecond) {
-  if (bytesPerSecond <= 0) return '0 KB/s';
-  const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
-  var value = bytesPerSecond.toDouble();
-  var unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  final fractionDigits = value >= 10 || unitIndex == 0 ? 0 : 1;
-  return '${value.toStringAsFixed(fractionDigits)} ${units[unitIndex]}';
-}
+export 'package:windwalker/core/utils/format_speed.dart';
 
 /// Number of tasks that are actively consuming slots (downloading, waiting or
 /// seeding), derived from aggregated stats.
@@ -165,53 +156,13 @@ class NeoOverviewSummaryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final taskStore = context.watch<TaskDomainStore>();
-    int totalDownloadSpeed = 0;
-    int totalUploadSpeed = 0;
-    for (final d in downloaders) {
-      if (d.status != DownloaderStatus.online) continue;
-      final summary = taskStore.summary(d.id);
-      totalDownloadSpeed += summary?.downloadSpeed ?? d.downloadSpeed;
-      totalUploadSpeed += summary?.uploadSpeed ?? d.uploadSpeed;
-    }
-
     return NeoSurface(
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _MetricPill(
-                  label: l10n.totalDownloadSpeed,
-                  value: formatSpeed(totalDownloadSpeed),
-                  icon: Icons.south_rounded,
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 44,
-                color: Theme.of(context).dividerColor,
-              ),
-              Expanded(
-                child: _MetricPill(
-                  label: l10n.activeTasks,
-                  value: '${activeTaskCount(stats)}',
-                  icon: Icons.bolt_rounded,
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 44,
-                color: Theme.of(context).dividerColor,
-              ),
-              Expanded(
-                child: _MetricPill(
-                  label: l10n.totalUploadSpeed,
-                  value: formatSpeed(totalUploadSpeed),
-                  icon: Icons.north_rounded,
-                ),
-              ),
-            ],
+          SpeedHistoryPanel(
+            store: context.read<RealtimeSyncController>().speedHistory,
+            downloaders: downloaders,
+            activeTasks: activeTaskCount(stats),
           ),
           const SizedBox(height: 16),
           Row(
@@ -243,46 +194,6 @@ class NeoOverviewSummaryPanel extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MetricPill extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-
-  const _MetricPill({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<NeoThemeTokens>()!;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        Icon(icon, color: tokens.primaryAccent, size: 22),
-        const SizedBox(height: 6),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodySmall,
-        ),
-      ],
     );
   }
 }

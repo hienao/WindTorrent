@@ -9,6 +9,48 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get speedHistory => 'Download speed';
+
+  @override
+  String speedHistoryWindow(int minutes) {
+    return 'Last $minutes min';
+  }
+
+  @override
+  String get speedHistoryCollecting => 'Collecting speed history…';
+
+  @override
+  String speedHistoryCoverage(int valid, int total) {
+    return 'Valid data: $valid/$total';
+  }
+
+  @override
+  String get speedHistoryUnavailable => 'No current data';
+
+  @override
+  String speedHistoryExpand(int count) {
+    return 'Show all downloaders ($count)';
+  }
+
+  @override
+  String get speedHistoryCollapse => 'Show fewer';
+
+  @override
+  String get speedHistoryNow => 'Now';
+
+  @override
+  String get speedHistoryCompare =>
+      'Tap a downloader to compare; drag the chart to inspect.';
+
+  @override
+  String get speedHistoryPartial => 'Dashed line: incomplete total';
+
+  @override
+  String speedHistoryAgo(int minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
   String get appName => 'WindTorrent';
 
   @override

@@ -100,6 +100,72 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @speedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Download speed'**
+  String get speedHistory;
+
+  /// No description provided for @speedHistoryWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {minutes} min'**
+  String speedHistoryWindow(int minutes);
+
+  /// No description provided for @speedHistoryCollecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Collecting speed history…'**
+  String get speedHistoryCollecting;
+
+  /// No description provided for @speedHistoryCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid data: {valid}/{total}'**
+  String speedHistoryCoverage(int valid, int total);
+
+  /// No description provided for @speedHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No current data'**
+  String get speedHistoryUnavailable;
+
+  /// No description provided for @speedHistoryExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all downloaders ({count})'**
+  String speedHistoryExpand(int count);
+
+  /// No description provided for @speedHistoryCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get speedHistoryCollapse;
+
+  /// No description provided for @speedHistoryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get speedHistoryNow;
+
+  /// No description provided for @speedHistoryCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a downloader to compare; drag the chart to inspect.'**
+  String get speedHistoryCompare;
+
+  /// No description provided for @speedHistoryPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed line: incomplete total'**
+  String get speedHistoryPartial;
+
+  /// No description provided for @speedHistoryAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String speedHistoryAgo(int minutes);
+
   /// Application name
   ///
   /// In en, this message translates to:

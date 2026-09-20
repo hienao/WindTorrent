@@ -9,6 +9,47 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get speedHistory => '下载速率趋势';
+
+  @override
+  String speedHistoryWindow(int minutes) {
+    return '最近 $minutes 分钟';
+  }
+
+  @override
+  String get speedHistoryCollecting => '正在收集速率趋势…';
+
+  @override
+  String speedHistoryCoverage(int valid, int total) {
+    return '数据有效：$valid/$total';
+  }
+
+  @override
+  String get speedHistoryUnavailable => '暂无实时数据';
+
+  @override
+  String speedHistoryExpand(int count) {
+    return '展开全部下载器（$count）';
+  }
+
+  @override
+  String get speedHistoryCollapse => '收起';
+
+  @override
+  String get speedHistoryNow => '现在';
+
+  @override
+  String get speedHistoryCompare => '点击下载器对比，拖动主图查看时间和速率。';
+
+  @override
+  String get speedHistoryPartial => '虚线表示合计数据不完整';
+
+  @override
+  String speedHistoryAgo(int minutes) {
+    return '$minutes 分钟前';
+  }
+
+  @override
   String get appName => 'WindTorrent';
 
   @override
