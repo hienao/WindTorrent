@@ -17,6 +17,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String speedHistoryMinutesShort(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get speedHistoryUploadShort => 'アップロード';
+
+  @override
+  String get speedHistoryDataCoverageLabel => 'データ完全性';
+
+  @override
   String get speedHistoryCollecting => '速度データを収集中…';
 
   @override
@@ -37,12 +48,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speedHistoryNow => '現在';
-
-  @override
-  String get speedHistoryCompare => 'ダウンローダーをタップして比較、グラフをドラッグして詳細を確認。';
-
-  @override
-  String get speedHistoryPartial => '破線：不完全な合計';
 
   @override
   String speedHistoryAgo(int minutes) {

@@ -155,19 +155,15 @@ void main() {
       // downloaders tab renders each downloader's name.
       await tester.tap(find.text(l10n.data));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.descendant(
-          of: find.byType(NeoOverviewSummaryPanel),
-          matching: find.text(l10n.downloadersTab),
-        ),
-      );
+      final downloaderQuickAction = find
+          .descendant(
+            of: find.byType(NeoOverviewSummaryPanel),
+            matching: find.text(l10n.downloadersTab),
+          )
+          .last;
+      await tester.ensureVisible(downloaderQuickAction);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NeoOverviewSummaryPanel),
-          matching: find.text(l10n.downloadersTab),
-        ),
-      );
+      await tester.tap(downloaderQuickAction);
       await tester.pumpAndSettle();
       expect(find.text('NAS Aria2'), findsWidgets);
       taskController.stopAutoRefresh();

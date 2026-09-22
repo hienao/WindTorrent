@@ -73,13 +73,22 @@ void main() {
     addTearDown(tester.view.reset);
     await pump(tester);
     expect(find.text('Collecting speed history…'), findsOneWidget);
-    expect(find.text('Total download speed · —'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('speed-history-total'))).data,
+      '—',
+    );
     store.record('0', download: 0, upload: 0);
     await tester.pump();
-    expect(find.text('Total download speed · 0 KB/s'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('speed-history-total'))).data,
+      '0 KB/s',
+    );
     store.unavailable('0');
     await tester.pump();
-    expect(find.text('Total download speed · —'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('speed-history-total'))).data,
+      '—',
+    );
   });
 
   testWidgets('expand, compare, inspect, range switch and selected deletion', (
@@ -97,23 +106,21 @@ void main() {
     expect(find.text('NAS 5'), findsOneWidget);
     await tester.tap(find.byKey(const Key('speed-history-downloader-0')));
     await tester.pump();
-    expect(find.text('● NAS 0'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     await tester.drag(
       find.byKey(const Key('speed-history-chart')),
       const Offset(50, 0),
     );
     await tester.pump();
     expect(find.byKey(const Key('speed-history-inspection')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('speed-history-window')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Last 1 min').last);
+    await tester.tap(find.byKey(const Key('speed-history-window-1')));
     await tester.pumpAndSettle();
     expect(find.text('1 min ago'), findsOneWidget);
     expect(find.byKey(const Key('speed-history-inspection')), findsNothing);
     downloaders.removeAt(0);
     store.track(downloaders.map((d) => d.id));
     await pump(tester);
-    expect(find.text('● NAS 0'), findsNothing);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -17,6 +17,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speedHistoryMinutesShort(int minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String get speedHistoryUploadShort => '上传';
+
+  @override
+  String get speedHistoryDataCoverageLabel => '数据完整度';
+
+  @override
   String get speedHistoryCollecting => '正在收集速率趋势…';
 
   @override
@@ -37,12 +48,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speedHistoryNow => '现在';
-
-  @override
-  String get speedHistoryCompare => '点击下载器对比，拖动主图查看时间和速率。';
-
-  @override
-  String get speedHistoryPartial => '虚线表示合计数据不完整';
 
   @override
   String speedHistoryAgo(int minutes) {

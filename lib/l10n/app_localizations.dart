@@ -112,6 +112,24 @@ abstract class AppLocalizations {
   /// **'Last {minutes} min'**
   String speedHistoryWindow(int minutes);
 
+  /// No description provided for @speedHistoryMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String speedHistoryMinutesShort(int minutes);
+
+  /// No description provided for @speedHistoryUploadShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get speedHistoryUploadShort;
+
+  /// No description provided for @speedHistoryDataCoverageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data coverage'**
+  String get speedHistoryDataCoverageLabel;
+
   /// No description provided for @speedHistoryCollecting.
   ///
   /// In en, this message translates to:
@@ -147,18 +165,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Now'**
   String get speedHistoryNow;
-
-  /// No description provided for @speedHistoryCompare.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a downloader to compare; drag the chart to inspect.'**
-  String get speedHistoryCompare;
-
-  /// No description provided for @speedHistoryPartial.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashed line: incomplete total'**
-  String get speedHistoryPartial;
 
   /// No description provided for @speedHistoryAgo.
   ///

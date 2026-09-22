@@ -17,6 +17,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String speedHistoryMinutesShort(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get speedHistoryUploadShort => 'Upload';
+
+  @override
+  String get speedHistoryDataCoverageLabel => 'Data coverage';
+
+  @override
   String get speedHistoryCollecting => 'Collecting speed history…';
 
   @override
@@ -37,13 +48,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedHistoryNow => 'Now';
-
-  @override
-  String get speedHistoryCompare =>
-      'Tap a downloader to compare; drag the chart to inspect.';
-
-  @override
-  String get speedHistoryPartial => 'Dashed line: incomplete total';
 
   @override
   String speedHistoryAgo(int minutes) {
