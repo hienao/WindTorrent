@@ -1,1 +1,1 @@
-Added real-time download speed charts to the Overview. See the combined rate and each downloader's trend, switch between 1, 5, and 10 minute ranges, and tap a downloader to compare it with the total. The redesigned panel also shows upload speed, active tasks, and data coverage at a glance.
+Fixed a release packaging issue that kept the latest features out of the app. Download speed charts are now available in Overview, and task batch management is available from the task list. This release also improves build verification for future updates.

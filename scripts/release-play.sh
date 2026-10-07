@@ -184,6 +184,36 @@ audit_pro_artifact() {
         fail 'Pro APK 包名不正确。'
 }
 
+verify_bundle_dart_libraries() {
+    local edition="$1"
+    local variant
+    local bundle
+    local entry
+    local abi
+    local stripped_library
+    local library_count=0
+
+    if [[ "$edition" == 'free' ]]; then
+        variant='Free'
+    else
+        variant='Pro'
+    fi
+    bundle="$PROJECT_DIR/build/app/outputs/bundle/${edition}Release/app-${edition}-release.aab"
+    [[ -s "$bundle" ]] || fail "找不到 ${variant} AAB：$bundle"
+
+    while IFS= read -r entry; do
+        abi="${entry#base/lib/}"
+        abi="${abi%/libapp.so}"
+        stripped_library="$PROJECT_DIR/build/app/intermediates/stripped_native_libs/${edition}Release/strip${variant}ReleaseDebugSymbols/out/lib/$abi/libapp.so"
+        [[ -s "$stripped_library" ]] || fail "找不到本轮 ${variant} 构建的 Dart 库：$stripped_library"
+        unzip -p "$bundle" "$entry" | cmp -s "$stripped_library" - || \
+            fail "${variant} AAB 的 $abi Dart 库与本轮构建产物不一致"
+        library_count=$((library_count + 1))
+    done < <(unzip -Z1 "$bundle" | grep -E '^base/lib/[^/]+/libapp\.so$')
+    (( library_count > 0 )) || fail "${variant} AAB 不包含 Dart 库"
+    printf '%s AAB 已核对 %s 个架构的 Dart 库。\n' "$variant" "$library_count"
+}
+
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -292,11 +322,16 @@ printf '更新说明：%s（%s）\n' \
     "$RELEASE_NOTES_DIR" "${SUPPORTED_RELEASE_NOTE_LOCALES[*]}"
 
 cd "$PROJECT_DIR"
+flutter clean
 flutter pub get
 if [[ "$SKIP_CHECKS" != true ]]; then
     dart analyze
     flutter test
 fi
+
+"$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" \
+    --init-script "$GRADLE_INIT_SCRIPT" \
+    --no-build-cache :app:clean
 
 gradle_tasks=()
 if [[ "$EDITION" == 'all' || "$EDITION" == 'free' ]]; then
@@ -307,7 +342,15 @@ if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
 fi
 "$PROJECT_DIR/android/gradlew" -p "$PROJECT_DIR/android" \
     --init-script "$GRADLE_INIT_SCRIPT" \
+    --no-build-cache --rerun-tasks \
     "${gradle_tasks[@]}"
+
+if [[ "$EDITION" == 'all' || "$EDITION" == 'free' ]]; then
+    verify_bundle_dart_libraries free
+fi
+if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
+    verify_bundle_dart_libraries pro
+fi
 
 if [[ "$EDITION" == 'all' || "$EDITION" == 'pro' ]]; then
     audit_pro_artifact

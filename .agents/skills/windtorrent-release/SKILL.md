@@ -87,7 +87,7 @@ ja-JP.txt
 
 `--build-only` 仍会同步说明并执行检查和构建；与新版本号一起使用时还会修改版本，不是只读预览。先构建后上传时使用 `--reuse-version`，避免再次递增 versionCode。
 
-脚本依次运行 `flutter pub get`、`dart analyze`、`flutter test`、指定 edition 的 Release APK/AAB 构建、Pro 依赖/DEX/Manifest 审计，最后逐个 edition 调用 Gradle Play Publisher 并提交 edit。
+脚本依次运行 `flutter clean`、`flutter pub get`、`dart analyze`、`flutter test`、Gradle clean、指定 edition 的无缓存全量 Release APK/AAB 构建、AAB Dart 库一致性校验、Pro 依赖/DEX/Manifest 审计，最后逐个 edition 调用 Gradle Play Publisher 并提交 edit。重试和 `--build-only` 也必须经过同样的全量构建，不复用上一次的原生中间产物。
 
 默认执行完整检查。仅当同一应用代码和依赖的 Analyze/测试已有本轮成功记录，且后续修改不影响这些结果，才可用 `--skip-checks` 恢复发布并说明复用依据；该参数不跳过构建和 Pro 审计。
 

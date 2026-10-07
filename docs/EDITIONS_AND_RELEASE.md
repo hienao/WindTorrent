@@ -94,9 +94,10 @@ docs/play-store/release-notes/<版本号>/
 `android/app/src/main/play/release-notes/<语言>/<轨道>.txt`，随 Free 和 Pro AAB 一起上传。
 也可以通过 `--release-notes-dir DIR` 指定其他更新说明目录。
 
-脚本会在上传前运行 Analyze、Flutter 测试、Release APK/AAB 构建，并审计 Pro 的运行时
+脚本会在上传前清理 Flutter 和 Gradle 构建产物，禁用 Gradle 构建缓存并强制重跑 Release
+构建任务，然后核对 AAB 中每个架构的 Dart 库与本轮构建产物一致。之后还会审计 Pro 的运行时
 依赖、DEX 和合并 Manifest。Pro 中出现 Mobile Ads、UMP、Ads Identifier、AdMob metadata 或广告权限时
-发布会立即失败。
+发布会立即失败。Analyze 和 Flutter 测试也会在构建前运行。
 
 ## 发布外部配置
 

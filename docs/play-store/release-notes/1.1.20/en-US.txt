@@ -1,0 +1,1 @@
+Fixed a release packaging issue that kept the latest features out of the app. Download speed charts are now available in Overview, and task batch management is available from the task list. This release also improves build verification for future updates.
