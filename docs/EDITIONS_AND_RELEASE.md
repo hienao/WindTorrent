@@ -68,6 +68,17 @@ flutter run --flavor pro
 ./scripts/release-play.sh --reuse-version --edition all --track internal
 ```
 
+## versionCode 规则
+
+- Google Play 允许的最大 `versionCode` 是 `2100000000`。
+- Free 和 Pro 共用 `pubspec.yaml` 中的版本代码。新版本应先核实两个应用在 Play 各轨道已经使用的
+  最高值，再从两者的最大值连续增加 `1`；不要使用日期或时间戳生成版本代码。
+- 正常发布由脚本默认执行 `+1`。显式 `--version-code` 如果跨过多个数字会失败，防止再次产生
+  大跨度跳号。
+- 仅当本地版本落后于已经核实的 Play 远端状态时，使用
+  `--version-code CODE --allow-version-code-gap`，其中 `CODE` 必须等于远端最高值加 `1`。
+- 已上传到 Play 的高版本代码不能降低、重置或复用。
+
 ## 多语言更新说明
 
 每个版本的 Google Play 更新说明放在：

@@ -26,7 +26,7 @@ description: 准备、构建和发布 WindTorrent Free/Pro 到 Google Play，包
 
 1. 检查 `git status --short`、当前分支、差异和最近版本提交/标签，确认将打包的内容。保留用户改动；若混有无法确定是否应进入本次产物的改动，先说明具体文件和影响。
 2. 检查是否已有发版进程或尚未结束的上传。中断恢复先续读原任务日志和状态，不启动并发发布。
-3. 新发版使用 `x.y.z` 版本名，脚本默认将当前 versionCode 加 1，也支持 `--version-code CODE`。不得硬编码本 skill 创建时的版本号；本地自增不能证明它大于 Play 已使用的版本号，遇到冲突先核实远端状态。
+3. 新发版使用 `x.y.z` 版本名，并让 versionCode 从 Free、Pro 在 Play 所有轨道已经使用的最高值连续加 1。Google Play 上限是 `2100000000`；不要用日期、时间戳或语义版本生成 versionCode，也不能降低或复用已上传的值。脚本默认把本地当前值加 1；本地状态不能证明它大于 Play 已使用值，发版前应核实远端。只有本地落后于已核实的远端最高值时，才同时使用 `--version-code CODE --allow-version-code-gap`，且 `CODE` 必须是两个应用远端最高值中的较大者加 1。
 4. 确认 Flutter/Dart、JDK 21 或 Android Studio JBR、Android SDK 可用。Pro 审计需要 `ANDROID_HOME` 或 `ANDROID_SDK_ROOT` 以及 build-tools 中的 `dexdump`。
 5. 按发布范围检查以下环境变量是否已配置、引用文件是否存在；只报告是否就绪，不输出密码、密钥或服务账号 JSON 内容。
 
@@ -65,6 +65,8 @@ ja-JP.txt
 - 需要修改公共介绍页、隐私政策或 app-ads.txt 时，按 [windtorrent-app-pages](../windtorrent-app-pages/SKILL.md) 操作集中维护的 MyPlayAppPages；不在本仓库重建静态站点。
 
 当前脚本没有 NFC Studio 的 `--disclosures-reviewed`、`--update-priority`、`--confirm-production` 参数，也不会自动 commit、tag 或 push。不要传不存在的参数或声称代码已推送。用户要求提交/推送时再完成对应 Git 操作，并只纳入本次授权的改动。
+
+脚本会拒绝超过 Google Play 上限的 versionCode，也会拒绝未显式确认的跨号。不要为了绕过保护而使用 `--allow-version-code-gap`；该参数仅用于已回读 Play 远端状态后的版本恢复。
 
 ## 4. 执行检查、构建与发布
 

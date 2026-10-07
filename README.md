@@ -131,14 +131,16 @@ Android 版本号现在由 Flutter 默认机制注入，直接来自 `pubspec.ya
 
 1. `pubspec.yaml`
 - `version: x.y.z+buildNumber`
-- 示例：`version: 0.0.2+2026052701`
+- 示例：`version: 1.1.20+2026090606`
 
 推荐规则：
-- `versionName`（展示版本）使用语义化版本，如 `0.0.2`
+- `versionName`（展示版本）使用语义化版本，如 `1.1.20`
 - `versionCode`（构建号）必须严格递增，且不能重复
-- `versionCode` 必须是正整数，且 **<= 2147483647**（Android `int` 上限）
-- 建议使用 10 位：`yyyyMMddNN`（`NN` 为当日递增序号），例如 `2026053001`
-- 不要使用 12 位分钟时间戳（如 `202605301528`），会超出上限导致构建失败
+- Google Play 允许的 `versionCode` 最大值是 **2100000000**
+- 从两个 Play 应用已经使用的最高值开始，每次发布只增加 `1`
+- 不要再把日期、时间戳或语义版本编码到 `versionCode`；当前高位基数已经发布，不能降低或重置
+- 发布脚本默认连续 `+1`。只有本地版本落后于已核实的 Play 远端最高值时，才可同时使用
+  `--version-code CODE --allow-version-code-gap` 恢复到“远端最高值 + 1”
 
 映射关系：
 - `versionName` = `x.y.z`

@@ -14,8 +14,11 @@ SKIP_CHECKS=false
 REUSE_VERSION=false
 VERSION_NAME=""
 VERSION_CODE=""
+VERSION_CODE_WAS_EXPLICIT=false
+ALLOW_VERSION_CODE_GAP=false
 RELEASE_NOTES_DIR=""
 SUPPORTED_RELEASE_NOTE_LOCALES=("en-US" "zh-CN" "ja-JP")
+PLAY_MAX_VERSION_CODE=2100000000
 
 usage() {
     printf '%s\n' \
@@ -25,7 +28,9 @@ usage() {
         '  ./scripts/release-play.sh [versionName] [选项]' \
         '' \
         '选项：' \
-        '  --version-code CODE   指定严格递增的 Android versionCode' \
+        '  --version-code CODE   指定 Android versionCode；默认只允许当前值 +1' \
+        '  --allow-version-code-gap 允许 versionCode 跨号；仅用于已核实 Play 远端' \
+        '                          最高值后的恢复操作' \
         '  --edition VALUE       all、free 或 pro，默认 all' \
         '  --track VALUE         Play 轨道，默认 internal' \
         '  --status VALUE        completed 或 draft，默认 completed' \
@@ -40,6 +45,17 @@ usage() {
 fail() {
     printf '错误：%s\n' "$*" >&2
     exit 1
+}
+
+validate_version_code() {
+    local label="$1"
+    local value="$2"
+
+    [[ "$value" =~ ^[1-9][0-9]*$ ]] || fail "$label 必须为正整数且不能包含前导零"
+    (( ${#value} <= ${#PLAY_MAX_VERSION_CODE} )) || \
+        fail "$label 不能超过 Google Play 上限 $PLAY_MAX_VERSION_CODE"
+    (( value <= PLAY_MAX_VERSION_CODE )) || \
+        fail "$label 不能超过 Google Play 上限 $PLAY_MAX_VERSION_CODE"
 }
 
 require_env() {
@@ -174,7 +190,12 @@ while [[ $# -gt 0 ]]; do
         --version-code)
             [[ $# -ge 2 ]] || fail '--version-code 需要参数'
             VERSION_CODE="$2"
+            VERSION_CODE_WAS_EXPLICIT=true
             shift 2
+            ;;
+        --allow-version-code-gap)
+            ALLOW_VERSION_CODE_GAP=true
+            shift
             ;;
         --edition)
             [[ $# -ge 2 ]] || fail '--edition 需要参数'
@@ -210,15 +231,19 @@ done
 [[ "$RELEASE_STATUS" == 'completed' || "$RELEASE_STATUS" == 'draft' ]] || \
     fail '--status 只能是 completed 或 draft'
 (( ${#POSITIONAL[@]} <= 1 )) || fail '只能指定一个 versionName'
+if [[ "$ALLOW_VERSION_CODE_GAP" == true && "$VERSION_CODE_WAS_EXPLICIT" != true ]]; then
+    fail '--allow-version-code-gap 必须与 --version-code CODE 一起使用'
+fi
 
 existing_version="$(current_version)"
 [[ "$existing_version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]] || \
     fail "pubspec.yaml 版本格式无效：$existing_version"
 existing_name="${BASH_REMATCH[1]}"
 existing_code="${BASH_REMATCH[2]}"
+validate_version_code '当前 versionCode' "$existing_code"
 
 if [[ "$REUSE_VERSION" == true ]]; then
-    [[ ${#POSITIONAL[@]} == 0 && -z "$VERSION_CODE" ]] || \
+    [[ ${#POSITIONAL[@]} == 0 && "$VERSION_CODE_WAS_EXPLICIT" != true && "$ALLOW_VERSION_CODE_GAP" != true ]] || \
         fail '--reuse-version 不能同时指定新版本'
     VERSION_NAME="$existing_name"
     VERSION_CODE="$existing_code"
@@ -227,8 +252,11 @@ else
     VERSION_NAME="${POSITIONAL[0]}"
     [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'versionName 必须为 x.y.z'
     VERSION_CODE="${VERSION_CODE:-$((existing_code + 1))}"
-    [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || fail 'versionCode 必须为正整数'
+    validate_version_code 'versionCode' "$VERSION_CODE"
     (( VERSION_CODE > existing_code )) || fail 'versionCode 必须大于当前值'
+    if (( VERSION_CODE > existing_code + 1 )) && [[ "$ALLOW_VERSION_CODE_GAP" != true ]]; then
+        fail "versionCode 从 $existing_code 跳到 ${VERSION_CODE}；核实 Play 远端最高值后，使用 --allow-version-code-gap 显式放行"
+    fi
 fi
 
 if [[ -z "$RELEASE_NOTES_DIR" ]]; then

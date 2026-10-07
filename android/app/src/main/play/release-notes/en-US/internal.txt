@@ -1,1 +1,1 @@
-Added batch task management: select multiple tasks in a downloader or the all-tasks list, then pause, resume, or delete them together. Batch actions run per downloader and report partial failures accurately. Aria2 now clearly explains that deleting downloaded files is unsupported.
+Added real-time download speed charts to the Overview. See the combined rate and each downloader's trend, switch between 1, 5, and 10 minute ranges, and tap a downloader to compare it with the total. The redesigned panel also shows upload speed, active tasks, and data coverage at a glance.
