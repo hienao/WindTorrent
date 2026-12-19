@@ -18,14 +18,14 @@
 WindTorrent se connecte aux outils de téléchargement que vous utilisez déjà sur un NAS, un serveur ou un ordinateur. Consultez leur progression, ajoutez des tâches et mettez vos téléchargements en pause ou reprenez-les au même endroit. Les fichiers sont téléchargés et enregistrés sur la machine qui exécute l’outil connecté.
 
 <p align="center">
-  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Aperçu Google Play de la vue d’ensemble des connexions et des tâches"></a>
-  <a href="assets/readme/downloaders-en-US.webp"><img src="assets/readme/downloaders-en-US.webp" width="31%" alt="Aperçu Google Play des connexions Aria2, qBittorrent et Transmission"></a>
-  <a href="assets/readme/tasks-en-US.webp"><img src="assets/readme/tasks-en-US.webp" width="31%" alt="Aperçu Google Play de la recherche, des filtres et de la progression des tâches"></a>
+  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Vue d’ensemble"></a>
+  <a href="assets/readme/files-en-US.webp"><img src="assets/readme/files-en-US.webp" width="31%" alt="Sélection de fichiers"></a>
+  <a href="assets/readme/filters-en-US.webp"><img src="assets/readme/filters-en-US.webp" width="31%" alt="Filtres enregistrés"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="WindTorrent tablet interface preview"></a></p>
+<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="Affichage côte à côte sur tablette"></a></p>
 
-<p align="center"><sub>Visuels officiels de Google Play en anglais. Cliquez pour les agrandir ; l’interface peut varier selon la version installée.</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · Aperçus en anglais avec des données fictives</sub></p>
 
 ## Moins de changements d’application, plus de contrôle
 
@@ -34,6 +34,12 @@ WindTorrent se connecte aux outils de téléchargement que vous utilisez déjà 
 - **Effectuez les opérations courantes.** Ajoutez des liens ou des fichiers torrent, puis mettez en pause, reprenez ou supprimez des tâches. Les formats acceptés dépendent de l’outil connecté.
 - **Accédez aux détails utiles.** Consultez les détails des tâches et, selon les fonctions prises en charge, les fichiers, trackers, pairs et options.
 - **Adaptez l’application à vos habitudes.** Choisissez le thème et la langue, et transférez vos paramètres par export et import JSON local.
+
+**1.2.6**
+
+- Partagez des liens depuis Android ou ouvrez un fichier torrent. Sur tablette, affichez la liste et les détails côte à côte.
+- Sélectionnez les fichiers par dossier. Aria2 permet la sélection seule. Avec qBittorrent et Transmission, vous pouvez aussi définir des priorités.
+- Enregistrez des filtres pour plusieurs serveurs et vérifiez le certificat HTTPS autosigné de chacun.
 
 ## Se connecter
 

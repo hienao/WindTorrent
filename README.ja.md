@@ -18,14 +18,14 @@
 WindTorrent は、NAS、サーバー、パソコンで稼働しているダウンローダーに接続するリモート管理アプリです。進捗の確認、タスクの追加、一時停止、再開をひとつの場所で行えます。ファイルのダウンロードと保存は、接続先のダウンローダーが動作する機器で行われます。
 
 <p align="center">
-  <a href="assets/readme/overview-ja.webp"><img src="assets/readme/overview-ja.webp" width="31%" alt="Google Play 掲載画像：ダウンローダーとタスクの概要"></a>
-  <a href="assets/readme/downloaders-ja.webp"><img src="assets/readme/downloaders-ja.webp" width="31%" alt="Google Play 掲載画像：Aria2、qBittorrent、Transmission の接続管理"></a>
-  <a href="assets/readme/tasks-ja.webp"><img src="assets/readme/tasks-ja.webp" width="31%" alt="Google Play 掲載画像：タスク検索、状態フィルター、ダウンロード進捗"></a>
+  <a href="assets/readme/overview-ja.webp"><img src="assets/readme/overview-ja.webp" width="31%" alt="概要"></a>
+  <a href="assets/readme/files-ja.webp"><img src="assets/readme/files-ja.webp" width="31%" alt="ファイル選択"></a>
+  <a href="assets/readme/filters-ja.webp"><img src="assets/readme/filters-ja.webp" width="31%" alt="保存したフィルター"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet-ja.webp"><img src="assets/readme/tablet-ja.webp" width="80%" alt="WindTorrent のタブレット画面プレビュー"></a></p>
+<p align="center"><a href="assets/readme/tablet-ja.webp"><img src="assets/readme/tablet-ja.webp" width="80%" alt="タブレットの分割表示"></a></p>
 
-<p align="center"><sub>公式 Google Play の英語版掲載画像です。クリックすると拡大できます。実際の画面はバージョンにより異なる場合があります。</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · サンプルデータを使った画面例</sub></p>
 
 ## 切り替える手間を減らし、管理をもっと手軽に
 
@@ -34,6 +34,12 @@ WindTorrent は、NAS、サーバー、パソコンで稼働しているダウ�
 - **日常の操作をスムーズに。** リンクや torrent ファイルからタスクを追加し、一時停止、再開、削除できます。対応する入力形式はダウンローダーによって異なります。
 - **必要なときに詳しく確認。** 対応するダウンローダーでは、ファイル、トラッカー、ピア、タスク設定を確認できます。
 - **自分に合った使い方で。** テーマや言語を選び、ローカル JSON のエクスポートとインポートでダウンローダー設定を移行できます。
+
+**1.2.6**
+
+- Android から複数のリンクを共有したり、トレントファイルを 1 件開いたりできます。タブレットでは一覧と詳細を並べて表示できます。
+- フォルダー単位でファイルを選択できます。Aria2 は選択のみ、qBittorrent と Transmission は優先度の設定にも対応します。
+- 複数の接続先を対象にした絞り込み条件を保存し、接続先ごとに HTTPS 自己署名証明書を確認できます。
 
 ## 接続を始める
 

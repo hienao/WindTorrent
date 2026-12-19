@@ -18,14 +18,14 @@
 WindTorrent 连接你已经部署在 NAS、服务器或电脑上的下载器。在手机上查看进度、添加任务、暂停和继续下载。文件由连接的下载器下载，并保存在下载器所在的设备上。
 
 <p align="center">
-  <a href="assets/readme/overview-zh-CN.webp"><img src="assets/readme/overview-zh-CN.webp" width="31%" alt="Google Play 展示图：下载器和任务总览"></a>
-  <a href="assets/readme/downloaders-zh-CN.webp"><img src="assets/readme/downloaders-zh-CN.webp" width="31%" alt="Google Play 展示图：Aria2、qBittorrent 和 Transmission 连接管理"></a>
-  <a href="assets/readme/tasks-zh-CN.webp"><img src="assets/readme/tasks-zh-CN.webp" width="31%" alt="Google Play 展示图：任务搜索、状态筛选和下载进度"></a>
+  <a href="assets/readme/overview-zh-CN.webp"><img src="assets/readme/overview-zh-CN.webp" width="31%" alt="总览"></a>
+  <a href="assets/readme/files-zh-CN.webp"><img src="assets/readme/files-zh-CN.webp" width="31%" alt="文件选择"></a>
+  <a href="assets/readme/filters-zh-CN.webp"><img src="assets/readme/filters-zh-CN.webp" width="31%" alt="常用筛选"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet-zh-CN.webp"><img src="assets/readme/tablet-zh-CN.webp" width="80%" alt="WindTorrent 平板界面展示图"></a></p>
+<p align="center"><a href="assets/readme/tablet-zh-CN.webp"><img src="assets/readme/tablet-zh-CN.webp" width="80%" alt="平板分栏"></a></p>
 
-<p align="center"><sub>以上为官方 Google Play 展示图，点击可查看大图；实际界面可能随版本更新调整。</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · 示例数据展示图</sub></p>
 
 ## 少些切换，管理更从容
 
@@ -34,6 +34,12 @@ WindTorrent 连接你已经部署在 NAS、服务器或电脑上的下载器。�
 - **常用操作随手完成。** 添加链接或种子文件，暂停、继续和删除任务；可用输入类型取决于下载器。
 - **需要时，查看更多细节。** 查看任务详情，并在支持的下载器中查看文件、Tracker、节点和任务选项。
 - **按习惯使用。** 切换主题和语言，通过本地 JSON 导出、导入迁移下载器配置。
+
+**1.2.6**
+
+- 从 Android 分享多条链接或打开单个种子文件。平板横屏可并排查看列表和详情。
+- 按目录勾选文件。Aria2 支持选取，qBittorrent 和 Transmission 还可设置优先级。
+- 保存跨下载器的组合筛选，逐台核对 HTTPS 自签证书。
 
 ## 三步开始使用
 

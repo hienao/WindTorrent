@@ -18,14 +18,14 @@
 WindTorrent connects to downloaders you already run on a NAS, server, or computer. Check progress, add tasks, and pause or resume downloads from one place. Files are downloaded by your connected downloader and saved on that machine.
 
 <p align="center">
-  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Google Play preview of WindTorrent's downloader and task overview"></a>
-  <a href="assets/readme/downloaders-en-US.webp"><img src="assets/readme/downloaders-en-US.webp" width="31%" alt="Google Play preview of Aria2, qBittorrent, and Transmission connections"></a>
-  <a href="assets/readme/tasks-en-US.webp"><img src="assets/readme/tasks-en-US.webp" width="31%" alt="Google Play preview of task search, status filters, and download progress"></a>
+  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Overview"></a>
+  <a href="assets/readme/files-en-US.webp"><img src="assets/readme/files-en-US.webp" width="31%" alt="File selection"></a>
+  <a href="assets/readme/filters-en-US.webp"><img src="assets/readme/filters-en-US.webp" width="31%" alt="Saved filters"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="WindTorrent tablet interface preview"></a></p>
+<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="Tablet split view"></a></p>
 
-<p align="center"><sub>Official Google Play preview images. Tap an image to view it larger; the installed version may look different.</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · Preview images with sample data</sub></p>
 
 ## Less switching, more control
 
@@ -34,6 +34,12 @@ WindTorrent connects to downloaders you already run on a NAS, server, or compute
 - **Handle everyday tasks.** Add links or torrent files, then pause, resume, or remove tasks. Accepted inputs depend on the downloader.
 - **Look closer when needed.** Inspect task details, with downloader-specific views for files, trackers, peers, and options where supported.
 - **Make it yours.** Choose a theme and language, and move downloader settings with local JSON export and import.
+
+**1.2.6**
+
+- Share links from Android or open one torrent file. On tablets, view the list and details side by side.
+- Choose files by folder. Aria2 supports selection only. qBittorrent and Transmission also support priorities.
+- Save filters across downloaders and verify self-signed HTTPS certificates per server.
 
 ## Get connected
 

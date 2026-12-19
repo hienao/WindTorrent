@@ -18,14 +18,14 @@
 WindTorrent подключается к загрузчикам, которые уже работают на вашем NAS, сервере или компьютере. Проверяйте прогресс, добавляйте задания, приостанавливайте и возобновляйте загрузки в одном приложении. Файлы скачиваются и сохраняются на устройстве, где работает подключённый загрузчик.
 
 <p align="center">
-  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Изображение из Google Play: обзор загрузчиков и заданий"></a>
-  <a href="assets/readme/downloaders-en-US.webp"><img src="assets/readme/downloaders-en-US.webp" width="31%" alt="Изображение из Google Play: подключения к Aria2, qBittorrent и Transmission"></a>
-  <a href="assets/readme/tasks-en-US.webp"><img src="assets/readme/tasks-en-US.webp" width="31%" alt="Изображение из Google Play: поиск, фильтры состояния и прогресс заданий"></a>
+  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Обзор"></a>
+  <a href="assets/readme/files-en-US.webp"><img src="assets/readme/files-en-US.webp" width="31%" alt="Выбор файлов"></a>
+  <a href="assets/readme/filters-en-US.webp"><img src="assets/readme/filters-en-US.webp" width="31%" alt="Сохранённые фильтры"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="WindTorrent tablet interface preview"></a></p>
+<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="Две панели на планшете"></a></p>
 
-<p align="center"><sub>Официальные изображения из Google Play на английском языке. Нажмите для увеличения; интерфейс установленной версии может отличаться.</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · Примеры на английском языке с вымышленными данными</sub></p>
 
 ## Меньше переключений, удобнее управление
 
@@ -34,6 +34,12 @@ WindTorrent подключается к загрузчикам, которые �
 - **Выполняйте повседневные действия.** Добавляйте ссылки или торрент-файлы, приостанавливайте, возобновляйте и удаляйте задания. Допустимые форматы зависят от загрузчика.
 - **Открывайте нужные подробности.** Просматривайте файлы, трекеры, пиры и параметры заданий, если загрузчик поддерживает соответствующие функции.
 - **Настраивайте под себя.** Выбирайте тему и язык, переносите настройки загрузчиков с помощью локального экспорта и импорта JSON.
+
+**1.2.6**
+
+- Передавайте ссылки из Android или открывайте по одному торрент-файлу. На планшете список и подробности видны одновременно.
+- Выбирайте файлы по папкам. Aria2 поддерживает только выбор файлов, а qBittorrent и Transmission позволяют также задавать приоритеты.
+- Сохраняйте фильтры для нескольких серверов и проверяйте самоподписанный сертификат HTTPS каждого сервера.
 
 ## Как подключиться
 

@@ -1,7 +1,7 @@
 # Public presentation assets
 
 - `icon.png`: WindTorrent's existing Android launcher icon.
-- `overview*.webp`, `downloaders*.webp`, `tasks*.webp`, `tablet*.webp`: compressed showcase compositions generated on 2026-10-31 from dedicated Goldie captures of the current Flutter interface. The captures use fictional tasks and local demo downloader fixtures; they are promotional compositions, not live transfer data. English, Simplified Chinese, and Japanese variants are provided.
+- `overview*.webp`, `files*.webp`, `filters*.webp` and `tablet*.webp` are compressed versions of the 1.2.6 promotional previews prepared on 2026-12-19. Phone frames 1, 6 and 7 and landscape tablet frame 2 use dedicated demo captures and fictional tasks. English, Simplified Chinese and Japanese versions are included. Captions and device frames are part of the composition.
 - `social-preview.png`: the existing WindTorrent English feature graphic, fitted to a solid 1280 × 640 canvas for GitHub link sharing. Its downloader panel is a promotional illustration, not a live status display.
 
 ## Refreshing assets

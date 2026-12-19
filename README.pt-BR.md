@@ -18,14 +18,14 @@
 O WindTorrent se conecta aos gerenciadores de download que você já executa em um NAS, servidor ou computador. Acompanhe o progresso, adicione tarefas e pause ou retome downloads em um só lugar. Os arquivos são baixados e salvos no equipamento em que o gerenciador conectado está sendo executado.
 
 <p align="center">
-  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Imagem do Google Play com a visão geral das conexões e tarefas"></a>
-  <a href="assets/readme/downloaders-en-US.webp"><img src="assets/readme/downloaders-en-US.webp" width="31%" alt="Imagem do Google Play com conexões ao Aria2, qBittorrent e Transmission"></a>
-  <a href="assets/readme/tasks-en-US.webp"><img src="assets/readme/tasks-en-US.webp" width="31%" alt="Imagem do Google Play com busca, filtros de status e progresso das tarefas"></a>
+  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Visão geral"></a>
+  <a href="assets/readme/files-en-US.webp"><img src="assets/readme/files-en-US.webp" width="31%" alt="Seleção de arquivos"></a>
+  <a href="assets/readme/filters-en-US.webp"><img src="assets/readme/filters-en-US.webp" width="31%" alt="Filtros salvos"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="WindTorrent tablet interface preview"></a></p>
+<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="Tela dividida no tablet"></a></p>
 
-<p align="center"><sub>Imagens oficiais do Google Play em inglês. Toque para ampliar; a interface pode variar conforme a versão instalada.</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · Prévias em inglês com dados de exemplo</sub></p>
 
 ## Menos trocas de aplicativo, mais controle
 
@@ -34,6 +34,12 @@ O WindTorrent se conecta aos gerenciadores de download que você já executa em 
 - **Cuide das tarefas do dia a dia.** Adicione links ou arquivos torrent, depois pause, retome ou remova tarefas. Os formatos aceitos dependem do gerenciador conectado.
 - **Confira os detalhes quando precisar.** Veja arquivos, trackers, peers e opções das tarefas nos gerenciadores compatíveis.
 - **Use do seu jeito.** Escolha o tema e o idioma e transfira configurações com exportação e importação local em JSON.
+
+**1.2.6**
+
+- Compartilhe links pelo Android ou abra um arquivo torrent. No tablet, veja a lista e os detalhes lado a lado.
+- Selecione arquivos por pasta. O Aria2 permite apenas selecionar arquivos. No qBittorrent e no Transmission, você também pode definir prioridades.
+- Salve filtros para vários servidores e confira o certificado HTTPS autoassinado de cada um.
 
 ## Como conectar
 

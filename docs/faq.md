@@ -78,6 +78,28 @@ Use [Google Play](https://play.google.com/store/apps/details?id=com.hienao.windt
 
 The application is closed source. This repository contains public documentation and feedback, and accepts documentation improvements. It does not contain the application source code.
 
+## What can I share from Android?
+
+Share up to 100 distinct supported links in text, open a magnet, or grant read access to one .torrent file up to 8 MiB. Check the destination before adding. The receiving downloader determines which links it accepts. On a landscape tablet, the list and details can appear side by side.
+
+## How do I download just a few files?
+
+Choose files by folder. Aria2 supports selection, qBittorrent offers normal, high and maximum priority, and Transmission offers low, normal and high. If preselection is unavailable, try a local torrent or edit files on a paused task. Keep it paused until your changes are saved. Cancellation attempts to remove a newly created task without deleting data. Check the task list after an interruption.
+
+Magnet preselection is optional and works one link at a time. For Transmission it requires a v1 info hash. With an xs parameter, the phone requests metadata directly from the specified eligible HTTPS source on port 443 without a peer prompt. An invalid source does not fall back to peers. Without xs, Android asks separately before contacting trackers, public DHT nodes and peers for up to 50 seconds. They may see your IP and torrent identifier. Avoid this for private torrents. Ordinary additions go to your downloader.
+
+## How do I find tasks across servers?
+
+Combine server, status and path filters. Category, tag and tracker matching depend on information returned by the downloader. Save a named combination to reuse it. The app remembers sorting separately.
+
+## Can I trust a self-signed certificate?
+
+Compare the SHA-256 fingerprint with your administrator over a trusted channel before accepting it. Trust applies to that downloader, type, host and port. Verify replacements again and renew expired certificates. A settings export does not transfer this trust.
+
+## What does Feedback export?
+
+You can clear recent diagnostic events, save a ZIP or share it manually. The log includes version information, times, operation stages, downloader types, failure categories, durations and code line numbers. It excludes credentials, addresses, task names and system logs. Review it before sharing privately. Clearing the log cannot recall shared copies.
+
 ## How do I report a problem safely?
 
 Search [existing issues](https://github.com/hienao/WindTorrent/issues) first, then use the [bug report form](https://github.com/hienao/WindTorrent/issues/new?template=bug_report.yml). Include the app version, Android version, downloader type and version, network setup, steps, and exact error.

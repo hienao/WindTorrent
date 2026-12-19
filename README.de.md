@@ -18,14 +18,14 @@
 WindTorrent verbindet sich mit Downloadern, die bereits auf deinem NAS, Server oder Computer laufen. Prüfe den Fortschritt, füge Aufgaben hinzu und pausiere oder starte Downloads an einem Ort. Die Dateien werden vom verbundenen Downloader heruntergeladen und auf dessen Gerät gespeichert.
 
 <p align="center">
-  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Google-Play-Vorschaubild mit Downloader- und Aufgabenübersicht"></a>
-  <a href="assets/readme/downloaders-en-US.webp"><img src="assets/readme/downloaders-en-US.webp" width="31%" alt="Google-Play-Vorschaubild mit Verbindungen zu Aria2, qBittorrent und Transmission"></a>
-  <a href="assets/readme/tasks-en-US.webp"><img src="assets/readme/tasks-en-US.webp" width="31%" alt="Google-Play-Vorschaubild mit Aufgabensuche, Statusfiltern und Fortschritt"></a>
+  <a href="assets/readme/overview-en-US.webp"><img src="assets/readme/overview-en-US.webp" width="31%" alt="Übersicht"></a>
+  <a href="assets/readme/files-en-US.webp"><img src="assets/readme/files-en-US.webp" width="31%" alt="Dateiauswahl"></a>
+  <a href="assets/readme/filters-en-US.webp"><img src="assets/readme/filters-en-US.webp" width="31%" alt="Gespeicherte Filter"></a>
 </p>
 
-<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="WindTorrent tablet interface preview"></a></p>
+<p align="center"><a href="assets/readme/tablet.webp"><img src="assets/readme/tablet.webp" width="80%" alt="Geteilte Tablet-Ansicht"></a></p>
 
-<p align="center"><sub>Offizielle englische Google-Play-Vorschaubilder. Zum Vergrößern anklicken; die installierte Version kann anders aussehen.</sub></p>
+<p align="center"><sub>WindTorrent 1.2.6 · Englische Vorschau mit Beispieldaten</sub></p>
 
 ## Weniger wechseln, einfacher verwalten
 
@@ -34,6 +34,12 @@ WindTorrent verbindet sich mit Downloadern, die bereits auf deinem NAS, Server o
 - **Erledige alltägliche Aufgaben.** Füge Links oder Torrent-Dateien hinzu und pausiere, setze fort oder entferne Aufgaben. Die unterstützten Eingaben hängen vom Downloader ab.
 - **Schau bei Bedarf genauer hin.** Prüfe Aufgabendetails und, je nach Downloader, Dateien, Tracker, Peers und Optionen.
 - **Passe die App an.** Wähle Design und Sprache und übertrage Downloader-Einstellungen per lokalem JSON-Export und -Import.
+
+**1.2.6**
+
+- Teile Links über Android oder öffne eine einzelne Torrent-Datei. Auf Tablets stehen Liste und Details nebeneinander.
+- Wähle Dateien nach Ordner aus. Aria2 unterstützt nur die Auswahl, qBittorrent und Transmission auch Prioritäten.
+- Speichere serverübergreifende Filter und prüfe selbstsignierte HTTPS-Zertifikate für jeden Server einzeln.
 
 ## Verbindung herstellen
 
